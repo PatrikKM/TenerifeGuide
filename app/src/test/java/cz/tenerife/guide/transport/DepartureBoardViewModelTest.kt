@@ -171,6 +171,26 @@ class DepartureBoardViewModelTest {
             chromeCollector.cancel()
         }
 
+    @Test
+    fun externalSearchFilterWithStationNamePopulatesGlobalSearchMatches() =
+        runTest(UnconfinedTestDispatcher()) {
+            val viewModel = createViewModel(this, gtfsDao = BoardGlobalSearchFakeDao(fixedNow))
+            val uiCollector = backgroundScope.launch { viewModel.uiState.collect {} }
+            val chromeCollector = backgroundScope.launch { viewModel.chromeState.collect {} }
+            advanceUntilIdle()
+
+            viewModel.onApplyExternalLineFilter("Punta")
+            advanceUntilIdle()
+
+            assertEquals("Punta", viewModel.chromeState.value.searchQuery)
+            val global = viewModel.globalSearchState.value
+            assertTrue(global.matchingStations.any { it.name.contains("HIDALGO", ignoreCase = true) })
+            assertTrue(global.matchingRoutes.any { it.lineNumber == "050" })
+
+            uiCollector.cancel()
+            chromeCollector.cancel()
+        }
+
     private class BoardGlobalSearchFakeDao(now: ZonedDateTime) : GtfsDao {
         private val metadataFlow = MutableStateFlow<GtfsMetadataEntity?>(
             GtfsMetadataEntity(

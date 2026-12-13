@@ -36,7 +36,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DepartureBoard
 import androidx.compose.material.icons.outlined.DirectionsBus
@@ -44,7 +43,6 @@ import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material.icons.outlined.FullscreenExit
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Place
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -55,8 +53,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Surface
@@ -88,8 +84,10 @@ import cz.tenerife.guide.core.data.transport.weather.StationWeatherInfo
 import cz.tenerife.guide.core.di.TransitNavigationBridge
 import cz.tenerife.guide.core.ui.components.AppTopBarBackButton
 import cz.tenerife.guide.core.ui.components.AppTopBarStandardActions
+import cz.tenerife.guide.core.ui.components.FullscreenSearchDialog
 import cz.tenerife.guide.core.ui.components.LineContextMenuDialog
 import cz.tenerife.guide.core.ui.components.LineNumberBadge
+import cz.tenerife.guide.core.ui.components.SearchTriggerField
 import cz.tenerife.guide.core.ui.components.StationContextMenuDialog
 import cz.tenerife.guide.core.ui.components.StationWeatherBadge
 import cz.tenerife.guide.core.ui.i18n.AppLanguage
@@ -155,6 +153,7 @@ fun TitsaLinesRouteScreen(
         onSelectNode = viewModel::onSelectNode,
         onDiagramSearchQueryChange = viewModel::onDiagramSearchQueryChange,
         onClearDiagramSearch = viewModel::onClearDiagramSearch,
+        onDismissDiagramSearch = viewModel::onDismissDiagramSearch,
         onPickDiagramSearchPlace = viewModel::onPickDiagramSearchPlace,
         onOpenLineFromDiagram = viewModel::onOpenLineFromDiagram,
         onRouteSearchQueryChange = viewModel::onRouteSearchQueryChange,
@@ -199,6 +198,7 @@ fun TitsaLinesScreen(
     onSelectNode: (String) -> Unit,
     onDiagramSearchQueryChange: (String) -> Unit = {},
     onClearDiagramSearch: () -> Unit = {},
+    onDismissDiagramSearch: (String) -> Unit = { onClearDiagramSearch() },
     onPickDiagramSearchPlace: (PlannerPlace) -> Unit = {},
     onOpenLineFromDiagram: (String) -> Unit,
     onRouteSearchQueryChange: (String) -> Unit,
@@ -218,6 +218,10 @@ fun TitsaLinesScreen(
     val colors = TenerifeGuideTheme.colors
     var isIslandDiagramFullscreen by rememberSaveable { mutableStateOf(false) }
     var isSelectedRouteFullscreen by rememberSaveable { mutableStateOf(false) }
+    var isDiagramSearchFullscreen by rememberSaveable { mutableStateOf(false) }
+    var diagramSearchSnapshot by rememberSaveable { mutableStateOf("") }
+    var isRouteSearchFullscreen by rememberSaveable { mutableStateOf(false) }
+    var routeSearchSnapshot by rememberSaveable { mutableStateOf("") }
     var stationContextTarget by remember { mutableStateOf<LinesStationContext?>(null) }
     var lineContextTarget by remember { mutableStateOf<LinesLineContext?>(null) }
 
@@ -336,9 +340,11 @@ fun TitsaLinesScreen(
                         uiState = uiState,
                         onSelectCorridor = onSelectCorridor,
                         onSelectNode = onSelectNode,
-                        onDiagramSearchQueryChange = onDiagramSearchQueryChange,
+                        onOpenDiagramSearch = {
+                            diagramSearchSnapshot = uiState.diagramSearchQuery
+                            isDiagramSearchFullscreen = true
+                        },
                         onClearDiagramSearch = onClearDiagramSearch,
-                        onPickDiagramSearchPlace = onPickDiagramSearchPlace,
                         onOpenLineFromDiagram = onOpenLineFromDiagram,
                         onQuickSetOriginFromPlace = onQuickSetOriginFromPlace,
                         onQuickSetDestinationFromPlace = onQuickSetDestinationFromPlace,
@@ -351,7 +357,10 @@ fun TitsaLinesScreen(
                 TitsaLinesTab.ROUTE_LIST -> {
                     BusRoutesListContent(
                         uiState = uiState,
-                        onSearchQueryChange = onRouteSearchQueryChange,
+                        onOpenRouteSearch = {
+                            routeSearchSnapshot = uiState.routeSearchQuery
+                            isRouteSearchFullscreen = true
+                        },
                         onClearSearch = onClearRouteSearch,
                         onSelectRoute = onSelectRoute,
                         onSelectRouteDirection = onSelectRouteDirection,
@@ -414,6 +423,187 @@ fun TitsaLinesScreen(
         )
     }
 
+    if (isDiagramSearchFullscreen) {
+        FullscreenSearchDialog(
+            query = uiState.diagramSearchQuery,
+            onQueryChange = onDiagramSearchQueryChange,
+            onClearQuery = onClearDiagramSearch,
+            placeholder = tr(
+                "Najít stanici nebo zastávku (např. Punta del Hidalgo)…",
+                "Find station or stop (e.g. Punta del Hidalgo)…"
+            ),
+            subtitle = tr(
+                "Výběr místa na diagramu sítě Tenerife",
+                "Pick stop or station on Tenerife network diagram"
+            ),
+            autoFocus = true,
+            onBackClick = {
+                onDismissDiagramSearch(diagramSearchSnapshot)
+                isDiagramSearchFullscreen = false
+            }
+        ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (uiState.diagramSearchQuery.trim().length < 2) {
+                    item(key = "diag_popular_header") {
+                        Text(
+                            text = tr("HLAVNÍ STANICE A CÍLE", "MAIN HUBS & DESTINATIONS"),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.accentAmber
+                        )
+                    }
+                    items(uiState.popularPlaces, key = { "diag_pop_${it.id}" }) { place ->
+                        val weather = place.nodeId?.let { uiState.stationWeatherMap[it] }
+                        DiagramPlaceSearchRow(
+                            place = place,
+                            weather = weather,
+                            onClick = {
+                                onPickDiagramSearchPlace(place)
+                                isDiagramSearchFullscreen = false
+                            }
+                        )
+                    }
+                    item(key = "diag_search_hint") {
+                        Text(
+                            text = tr(
+                                "Zadejte alespoň 2 znaky pro hledání mezi všemi zastávkami TITSA.",
+                                "Type at least 2 characters to search all TITSA stops."
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textMuted,
+                            modifier = Modifier.padding(top = 6.dp)
+                        )
+                    }
+                } else if (uiState.diagramSearchMatches.isEmpty()) {
+                    item(key = "diag_search_empty") {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = colors.boardSurface,
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, colors.boardBorder)
+                        ) {
+                            Text(
+                                text = tr(
+                                    "Žádná zastávka na Tenerife neodpovídá dotazu „${uiState.diagramSearchQuery}“.",
+                                    "No Tenerife stop matches \"${uiState.diagramSearchQuery}\"."
+                                ),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.textSecondary,
+                                modifier = Modifier.padding(16.dp)
+                            )
+                        }
+                    }
+                } else {
+                    item(key = "diag_matches_header") {
+                        Text(
+                            text = tr(
+                                "NALEZENÉ ZASTÁVKY (${uiState.diagramSearchMatches.size})",
+                                "MATCHING STOPS (${uiState.diagramSearchMatches.size})"
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.accentAmber
+                        )
+                    }
+                    items(uiState.diagramSearchMatches, key = { "diag_sug_${it.id}" }) { place ->
+                        val weather = place.nodeId?.let { uiState.stationWeatherMap[it] }
+                        DiagramPlaceSearchRow(
+                            place = place,
+                            weather = weather,
+                            onClick = {
+                                onPickDiagramSearchPlace(place)
+                                isDiagramSearchFullscreen = false
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (isRouteSearchFullscreen) {
+        FullscreenSearchDialog(
+            query = uiState.routeSearchQuery,
+            onQueryChange = onRouteSearchQueryChange,
+            onClearQuery = onClearRouteSearch,
+            placeholder = tr(
+                "Hledat linku nebo obec (např. 050, Punta del Hidalgo)…",
+                "Search line or town (e.g. 050, Punta del Hidalgo)…"
+            ),
+            subtitle = tr(
+                "Nalezeno linek: ${uiState.filteredBusRoutes.size}",
+                "Matching lines: ${uiState.filteredBusRoutes.size}"
+            ),
+            autoFocus = true,
+            onBackClick = {
+                if (routeSearchSnapshot.isBlank()) {
+                    onClearRouteSearch()
+                } else {
+                    onRouteSearchQueryChange(routeSearchSnapshot)
+                }
+                isRouteSearchFullscreen = false
+            }
+        ) {
+            if (uiState.filteredBusRoutes.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = colors.boardSurface,
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, colors.boardBorder)
+                    ) {
+                        Text(
+                            text = tr(
+                                "Žádná autobusová linka TITSA neodpovídá dotazu „${uiState.routeSearchQuery}“.",
+                                "No TITSA bus line matches \"${uiState.routeSearchQuery}\"."
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textSecondary,
+                            modifier = Modifier.padding(16.dp)
+                        )
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    items(
+                        items = uiState.filteredBusRoutes,
+                        key = { "fs_route_${it.routeId}" }
+                    ) { route ->
+                        val isSelected = route.routeId == uiState.selectedRouteId
+                        val normalizedKey = TitsaBusLineFilter.normalizeLineKey(route.shortName)
+                        val isFavorite = normalizedKey in uiState.favoriteLines ||
+                            route.shortName in uiState.favoriteLines
+                        BusRouteSummaryCard(
+                            route = route,
+                            isSelected = isSelected,
+                            isFavorite = isFavorite,
+                            onClick = {
+                                if (uiState.selectedRouteId != route.routeId) {
+                                    onSelectRoute(route.routeId)
+                                }
+                                isRouteSearchFullscreen = false
+                            },
+                            onLongClick = {
+                                lineContextTarget = LinesLineContext(route.shortName, route.longName)
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     stationContextTarget?.let { target ->
         val isFav = target.stationId in uiState.favoriteStationIds
         StationContextMenuDialog(
@@ -424,8 +614,10 @@ fun TitsaLinesScreen(
             onDismiss = { stationContextTarget = null },
             onOpenDepartures = null,
             onInsertIntoSearch = {
+                diagramSearchSnapshot = uiState.diagramSearchQuery
                 onSelectTab(TitsaLinesTab.ISLAND_DIAGRAM)
                 onDiagramSearchQueryChange(target.name)
+                isDiagramSearchFullscreen = true
             },
             onToggleFavorite = { onToggleFavoriteStation(target.stationId) },
             onPlanFromHere = { onQuickSetOriginFromPlace(target.plannerPlace) },
@@ -444,8 +636,10 @@ fun TitsaLinesScreen(
             onOpenDepartures = { onOpenLineOnBoard(target.lineNumber) },
             onOpenLineDetail = { onOpenLineFromDiagram(target.lineNumber) },
             onInsertIntoSearch = {
+                routeSearchSnapshot = uiState.routeSearchQuery
                 onSelectTab(TitsaLinesTab.ROUTE_LIST)
                 onRouteSearchQueryChange(target.lineNumber)
+                isRouteSearchFullscreen = true
             },
             onToggleFavorite = { onToggleFavoriteLine(target.lineNumber) }
         )
@@ -486,9 +680,8 @@ private fun IslandDiagramContent(
     uiState: TitsaLinesUiState,
     onSelectCorridor: (String?) -> Unit,
     onSelectNode: (String) -> Unit,
-    onDiagramSearchQueryChange: (String) -> Unit,
+    onOpenDiagramSearch: () -> Unit,
     onClearDiagramSearch: () -> Unit,
-    onPickDiagramSearchPlace: (PlannerPlace) -> Unit,
     onOpenLineFromDiagram: (String) -> Unit,
     onQuickSetOriginFromPlace: (PlannerPlace) -> Unit,
     onQuickSetDestinationFromPlace: (PlannerPlace) -> Unit,
@@ -503,57 +696,15 @@ private fun IslandDiagramContent(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item(key = "diagram_search") {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(
-                    value = uiState.diagramSearchQuery,
-                    onValueChange = onDiagramSearchQueryChange,
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.textPrimary),
-                    placeholder = {
-                        Text(
-                            text = tr(
-                                "Najít stanici nebo zastávku (např. Punta del Hidalgo)…",
-                                "Find station or stop (e.g. Punta del Hidalgo)…"
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colors.textMuted
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Outlined.Search,
-                            contentDescription = null,
-                            tint = colors.textSecondary
-                        )
-                    },
-                    trailingIcon = {
-                        if (uiState.diagramSearchQuery.isNotEmpty()) {
-                            IconButton(onClick = onClearDiagramSearch) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Clear,
-                                    contentDescription = tr("Vymazat", "Clear"),
-                                    tint = colors.textSecondary
-                                )
-                            }
-                        }
-                    },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = colors.boardSurface,
-                        unfocusedContainerColor = colors.boardSurface,
-                        focusedBorderColor = colors.accentAmber,
-                        unfocusedBorderColor = colors.boardBorder,
-                        cursorColor = colors.accentAmber
-                    )
-                )
-                if (uiState.diagramSearchMatches.isNotEmpty()) {
-                    PlaceSuggestionDropdown(
-                        suggestions = uiState.diagramSearchMatches,
-                        onSelect = onPickDiagramSearchPlace
-                    )
-                }
-            }
+            SearchTriggerField(
+                value = uiState.diagramSearchQuery,
+                placeholder = tr(
+                    "Najít stanici nebo zastávku (např. Punta del Hidalgo)…",
+                    "Find station or stop (e.g. Punta del Hidalgo)…"
+                ),
+                onClick = onOpenDiagramSearch,
+                onClear = onClearDiagramSearch
+            )
         }
 
         item(key = "diagram_controls") {
@@ -1212,11 +1363,10 @@ private fun IslandDiagramFullscreenDialog(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun BusRoutesListContent(
     uiState: TitsaLinesUiState,
-    onSearchQueryChange: (String) -> Unit,
+    onOpenRouteSearch: () -> Unit,
     onClearSearch: () -> Unit,
     onSelectRoute: (String) -> Unit,
     onSelectRouteDirection: (Int) -> Unit,
@@ -1234,48 +1384,14 @@ private fun BusRoutesListContent(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item(key = "route_search") {
-            OutlinedTextField(
+            SearchTriggerField(
                 value = uiState.routeSearchQuery,
-                onValueChange = onSearchQueryChange,
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(10.dp),
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.textPrimary),
-                placeholder = {
-                    Text(
-                        text = tr(
-                            "Hledat linku nebo obec (např. 050, Punta del Hidalgo)…",
-                            "Search line or town (e.g. 050, Punta del Hidalgo)…"
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.textMuted
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Outlined.Search,
-                        contentDescription = null,
-                        tint = colors.textSecondary
-                    )
-                },
-                trailingIcon = {
-                    if (uiState.routeSearchQuery.isNotEmpty()) {
-                        IconButton(onClick = onClearSearch) {
-                            Icon(
-                                imageVector = Icons.Outlined.Clear,
-                                contentDescription = tr("Vymazat", "Clear"),
-                                tint = colors.textSecondary
-                            )
-                        }
-                    }
-                },
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = colors.boardSurface,
-                    unfocusedContainerColor = colors.boardSurface,
-                    focusedBorderColor = colors.accentAmber,
-                    unfocusedBorderColor = colors.boardBorder,
-                    cursorColor = colors.accentAmber
-                )
+                placeholder = tr(
+                    "Hledat linku nebo obec (např. 050, Punta del Hidalgo)…",
+                    "Search line or town (e.g. 050, Punta del Hidalgo)…"
+                ),
+                onClick = onOpenRouteSearch,
+                onClear = onClearSearch
             )
         }
 
@@ -1330,70 +1446,142 @@ private fun BusRoutesListContent(
                 val isSelected = route.routeId == uiState.selectedRouteId
                 val normalizedKey = TitsaBusLineFilter.normalizeLineKey(route.shortName)
                 val isFavorite = normalizedKey in uiState.favoriteLines || route.shortName in uiState.favoriteLines
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .combinedClickable(
-                            onClick = { onSelectRoute(route.routeId) },
-                            onLongClick = { onLongPressRoute(route) }
-                        ),
-                    color = if (isSelected) colors.accentAmberContainer else colors.boardSurface,
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(
-                        width = if (isSelected) 1.5.dp else 1.dp,
-                        color = if (isSelected) colors.accentAmber else colors.boardBorder
-                    )
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        LineNumberBadge(
-                            lineNumber = route.shortName,
-                            colorHex = route.colorHex
+                BusRouteSummaryCard(
+                    route = route,
+                    isSelected = isSelected,
+                    isFavorite = isFavorite,
+                    onClick = { onSelectRoute(route.routeId) },
+                    onLongClick = { onLongPressRoute(route) }
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun BusRouteSummaryCard(
+    route: BusRouteSummary,
+    isSelected: Boolean,
+    isFavorite: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit
+) {
+    val colors = TenerifeGuideTheme.colors
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
+            ),
+        color = if (isSelected) colors.accentAmberContainer else colors.boardSurface,
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(
+            width = if (isSelected) 1.5.dp else 1.dp,
+            color = if (isSelected) colors.accentAmber else colors.boardBorder
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            LineNumberBadge(
+                lineNumber = route.shortName,
+                colorHex = route.colorHex
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = route.longName,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (isSelected) colors.accentAmber else colors.textPrimary,
+                    softWrap = true,
+                    maxLines = Int.MAX_VALUE
+                )
+                Text(
+                    text = if (isSelected) {
+                        tr("Zobrazen diagram trasy výše", "Route diagram shown above")
+                    } else if (route.fromGtfs) {
+                        tr(
+                            "Klepnutím zobrazíte trasu · dlouhý stisk: oblíbené",
+                            "Tap for route · long-press: favorite"
                         )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = route.longName,
-                                style = MaterialTheme.typography.titleSmall,
-                                color = if (isSelected) colors.accentAmber else colors.textPrimary,
-                                softWrap = true,
-                                maxLines = Int.MAX_VALUE
-                            )
-                            Text(
-                                text = if (isSelected) {
-                                    tr("Zobrazen diagram trasy výše", "Route diagram shown above")
-                                } else if (route.fromGtfs) {
-                                    tr(
-                                        "Klepnutím zobrazíte trasu · dlouhý stisk: oblíbené",
-                                        "Tap for route · long-press: favorite"
-                                    )
-                                } else {
-                                    tr(
-                                        "Klepnutím zobrazíte schéma · dlouhý stisk: oblíbené",
-                                        "Tap for schematic · long-press: favorite"
-                                    )
-                                },
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.textSecondary,
-                                softWrap = true,
-                                maxLines = Int.MAX_VALUE
-                            )
-                        }
-                        if (isFavorite) {
-                            Icon(
-                                imageVector = Icons.Filled.Star,
-                                contentDescription = tr("Oblíbená linka", "Favorite line"),
-                                tint = colors.accentAmber,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
-                }
+                    } else {
+                        tr(
+                            "Klepnutím zobrazíte schéma · dlouhý stisk: oblíbené",
+                            "Tap for schematic · long-press: favorite"
+                        )
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textSecondary,
+                    softWrap = true,
+                    maxLines = Int.MAX_VALUE
+                )
+            }
+            if (isFavorite) {
+                Icon(
+                    imageVector = Icons.Filled.Star,
+                    contentDescription = tr("Oblíbená linka", "Favorite line"),
+                    tint = colors.accentAmber,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DiagramPlaceSearchRow(
+    place: PlannerPlace,
+    weather: StationWeatherInfo?,
+    onClick: () -> Unit
+) {
+    val colors = TenerifeGuideTheme.colors
+    val language = LocalAppLanguage.current
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick),
+        color = colors.boardSurface,
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, colors.boardBorder)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Place,
+                contentDescription = null,
+                tint = colors.accentAmber,
+                modifier = Modifier.size(20.dp)
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = place.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colors.textPrimary,
+                    softWrap = true,
+                    maxLines = Int.MAX_VALUE
+                )
+                Text(
+                    text = localizeTransportText(place.subtitle, language),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textSecondary,
+                    softWrap = true,
+                    maxLines = Int.MAX_VALUE
+                )
+            }
+            if (weather != null) {
+                StationWeatherBadge(weather = weather, compact = true)
             }
         }
     }

@@ -9,6 +9,8 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -58,6 +60,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -73,8 +76,10 @@ import cz.tenerife.guide.core.ui.components.BoardEmptyView
 import cz.tenerife.guide.core.ui.components.BoardErrorView
 import cz.tenerife.guide.core.ui.components.BoardLoadingView
 import cz.tenerife.guide.core.ui.components.DemoModeBanner
+import cz.tenerife.guide.core.ui.components.FullscreenSearchDialog
 import cz.tenerife.guide.core.ui.components.LineContextMenuDialog
 import cz.tenerife.guide.core.ui.components.LineNumberBadge
+import cz.tenerife.guide.core.ui.components.SearchTriggerField
 import cz.tenerife.guide.core.ui.components.StationContextMenuDialog
 import cz.tenerife.guide.core.ui.components.StationWeatherBadge
 import cz.tenerife.guide.core.ui.components.resolveWeatherForStation
@@ -87,7 +92,6 @@ import cz.tenerife.guide.core.ui.theme.TenerifeGuideTheme
 import cz.tenerife.guide.feature.board.components.AddStationDialog
 import cz.tenerife.guide.feature.board.components.BoardTopBar
 import cz.tenerife.guide.feature.board.components.DepartureRowCard
-import cz.tenerife.guide.feature.board.components.DepartureSearchBar
 import cz.tenerife.guide.feature.lines.PlannerPlace
 import cz.tenerife.guide.feature.lines.TitsaBusLineFilter
 import cz.tenerife.guide.feature.lines.TitsaIslandNetworkData
@@ -109,6 +113,8 @@ fun DepartureBoardRouteScreen(
     onOpenFavorites: () -> Unit = {},
     onOpenHelp: () -> Unit = {},
     onBackClick: () -> Unit = {},
+    onReturnFromExternalSearch: () -> Unit = onBackClick,
+    onClearExternalSearchReturn: () -> Unit = {},
     onRequestExit: () -> Unit = {},
     viewModel: DepartureBoardViewModel = hiltViewModel()
 ) {
@@ -121,12 +127,18 @@ fun DepartureBoardRouteScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val lifecycleOwner = LocalLifecycleOwner.current
     var showAddStationDialog by remember { mutableStateOf(false) }
+    var isSearchFullscreen by rememberSaveable { mutableStateOf(false) }
+    var searchAutoFocus by remember { mutableStateOf(true) }
+    var openedFromExternalSearch by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(pendingLineFilter) {
         val line = pendingLineFilter
         if (!line.isNullOrBlank()) {
             viewModel.onApplyExternalLineFilter(line)
             navigationBridge.clearPendingBoardLineFilter()
+            openedFromExternalSearch = true
+            searchAutoFocus = false
+            isSearchFullscreen = true
         }
     }
 
@@ -211,6 +223,20 @@ fun DepartureBoardRouteScreen(
         onOpenFavorites = onOpenFavorites,
         onOpenHelp = onOpenHelp,
         onBackClick = onBackClick,
+        onReturnFromExternalSearch = onReturnFromExternalSearch,
+        onClearExternalSearchReturn = onClearExternalSearchReturn,
+        isSearchFullscreen = isSearchFullscreen,
+        searchAutoFocus = searchAutoFocus,
+        openedFromExternalSearch = openedFromExternalSearch,
+        onOpenSearchFullscreen = { autoFocus, fromExternal ->
+            searchAutoFocus = autoFocus
+            openedFromExternalSearch = fromExternal
+            isSearchFullscreen = true
+        },
+        onCloseSearchFullscreen = {
+            isSearchFullscreen = false
+            openedFromExternalSearch = false
+        },
         onRequestExit = onRequestExit
     )
 
@@ -245,7 +271,7 @@ private data class LineContextTarget(
     val longName: String?
 )
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun DepartureBoardScreen(
     uiState: DepartureBoardUiState,
@@ -279,16 +305,33 @@ fun DepartureBoardScreen(
     onOpenFavorites: () -> Unit = {},
     onOpenHelp: () -> Unit = {},
     onBackClick: () -> Unit = {},
+    onReturnFromExternalSearch: () -> Unit = onBackClick,
+    onClearExternalSearchReturn: () -> Unit = {},
+    isSearchFullscreen: Boolean = false,
+    searchAutoFocus: Boolean = true,
+    openedFromExternalSearch: Boolean = false,
+    onOpenSearchFullscreen: (autoFocus: Boolean, fromExternal: Boolean) -> Unit = { _, _ -> },
+    onCloseSearchFullscreen: () -> Unit = {},
     onRequestExit: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = TenerifeGuideTheme.colors
     val scope = rememberCoroutineScope()
+    val focusManager = LocalFocusManager.current
     var showDirectoryList by rememberSaveable { mutableStateOf(false) }
     var lineContextTarget by remember { mutableStateOf<LineContextTarget?>(null) }
     var stationContextTarget by remember { mutableStateOf<StationContextTarget?>(null) }
 
-    BackHandler(enabled = showDirectoryList || chromeState.searchQuery.isNotEmpty()) {
+    fun dismissSearchFullscreen() {
+        val shouldReturnExternal = openedFromExternalSearch
+        onCloseSearchFullscreen()
+        onClearSearch()
+        if (shouldReturnExternal) {
+            onReturnFromExternalSearch()
+        }
+    }
+
+    BackHandler(enabled = !isSearchFullscreen && (showDirectoryList || chromeState.searchQuery.isNotEmpty())) {
         if (showDirectoryList) {
             showDirectoryList = false
         } else {
@@ -360,7 +403,10 @@ fun DepartureBoardScreen(
                     },
                     onRequestExit = onRequestExit,
                     onToggleFavoriteStation = onToggleFavoriteStation,
-                    onInsertStationIntoSearch = { station -> onInsertIntoSearch(station.stationName) },
+                    onInsertStationIntoSearch = { station ->
+                        onInsertIntoSearch(station.stationName)
+                        onOpenSearchFullscreen(false, false)
+                    },
                     onPlanFromStation = { station -> onPlanFromPlace(stationConfigToPlannerPlace(station)) },
                     onPlanToStation = { station -> onPlanToPlace(stationConfigToPlannerPlace(station)) }
                 )
@@ -383,10 +429,14 @@ fun DepartureBoardScreen(
                 )
             }
 
-            DepartureSearchBar(
-                query = chromeState.searchQuery,
-                onQueryChange = onSearchQueryChange,
-                onClearClick = onClearSearch,
+            SearchTriggerField(
+                value = chromeState.searchQuery,
+                placeholder = tr(
+                    "Hledat jakoukoli linku (např. 110) nebo zastávku na Tenerife…",
+                    "Search any bus line (e.g. 110) or Tenerife stop…"
+                ),
+                onClick = { onOpenSearchFullscreen(true, false) },
+                onClear = onClearSearch,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp)
             )
 
@@ -751,6 +801,351 @@ fun DepartureBoardScreen(
         }
     }
 
+    if (isSearchFullscreen) {
+        FullscreenSearchDialog(
+            query = chromeState.searchQuery,
+            onQueryChange = onSearchQueryChange,
+            onClearQuery = onClearSearch,
+            placeholder = tr(
+                "Hledat linku (např. 110) nebo zastávku…",
+                "Search bus line (e.g. 110) or stop…"
+            ),
+            subtitle = if (chromeState.searchQuery.isNotBlank()) {
+                tr(
+                    "Aktivní stanice: ${chromeState.selectedStation.stationName}",
+                    "Active station: ${chromeState.selectedStation.stationName}"
+                )
+            } else {
+                null
+            },
+            autoFocus = searchAutoFocus,
+            onBackClick = ::dismissSearchFullscreen
+        ) {
+            if (chromeState.searchQuery.isBlank()) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    item(key = "search_prompt") {
+                        Text(
+                            text = tr(
+                                "Zadejte číslo linky (např. 110, 050) nebo název zastávky (např. Punta del Hidalgo, Adeje). Výsledky se zobrazí přes celou obrazovku.",
+                                "Enter a bus line (e.g. 110, 050) or stop name (e.g. Punta del Hidalgo, Adeje). Results open in distraction-free fullscreen."
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textSecondary
+                        )
+                    }
+                    if (chromeState.favoriteLines.isNotEmpty()) {
+                        item(key = "quick_fav_lines") {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    text = tr("OBLÍBENÉ LINKY", "FAVORITE LINES"),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.accentAmber
+                                )
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    chromeState.favoriteLines
+                                        .sortedWith(
+                                            compareBy(
+                                                { TitsaBusLineFilter.naturalRouteSortKey(it).first },
+                                                { TitsaBusLineFilter.naturalRouteSortKey(it).second }
+                                            )
+                                        )
+                                        .forEach { line ->
+                                            Box(
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(8.dp))
+                                                    .clickable {
+                                                        focusManager.clearFocus()
+                                                        onOpenGlobalLineDepartures(line)
+                                                    }
+                                            ) {
+                                                LineNumberBadge(
+                                                    lineNumber = line,
+                                                    colorHex = 0xFFF59E0B
+                                                )
+                                            }
+                                        }
+                                }
+                            }
+                        }
+                    }
+                    if (chromeState.stations.isNotEmpty()) {
+                        item(key = "quick_stations_header") {
+                            Text(
+                                text = tr("HLAVNÍ STANICE", "MAIN STATIONS"),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.accentAmber
+                            )
+                        }
+                        items(chromeState.stations.take(8), key = { "quick_st_${it.id}" }) { station ->
+                            val target = StationContextTarget(
+                                stationId = station.id,
+                                name = station.stationName,
+                                subtitle = localizeTransportText(station.subtitle ?: station.city, language),
+                                weather = resolveWeatherForStation(station, chromeState.stationWeatherMap),
+                                isSelectableStation = true,
+                                plannerPlace = stationConfigToPlannerPlace(station)
+                            )
+                            PlainStationRow(
+                                target = target,
+                                isFavorite = station.id in chromeState.favoriteStationIds,
+                                isActive = station.id == chromeState.selectedStation.id,
+                                onClick = {
+                                    onClearExternalSearchReturn()
+                                    onCloseSearchFullscreen()
+                                    onSelectStation(station.id)
+                                },
+                                onLongClick = { stationContextTarget = target }
+                            )
+                        }
+                    }
+                }
+            } else {
+                when (uiState) {
+                    is DepartureBoardUiState.Loading -> BoardLoadingView()
+
+                    is DepartureBoardUiState.Error -> BoardErrorView(
+                        message = uiState.message,
+                        onRetry = onRefreshLiveClick
+                    )
+
+                    is DepartureBoardUiState.Empty -> {
+                        if (hasIndependentMatches) {
+                            IndependentGlobalSearchList(
+                                activeStationName = chromeState.selectedStation.stationName,
+                                matchingRoutes = globalSearchState.matchingRoutes,
+                                matchingStations = globalSearchState.matchingStations,
+                                favoriteLines = chromeState.favoriteLines,
+                                favoriteStationIds = chromeState.favoriteStationIds,
+                                onOpenLineDepartures = { line ->
+                                    focusManager.clearFocus()
+                                    onOpenGlobalLineDepartures(line)
+                                },
+                                onOpenLineDetail = onOpenLineDetail,
+                                onSelectStationMatch = { station ->
+                                    onClearExternalSearchReturn()
+                                    onCloseSearchFullscreen()
+                                    onSelectGlobalStationMatch(station)
+                                },
+                                onLongPressLine = { route ->
+                                    lineContextTarget = LineContextTarget(
+                                        lineNumber = route.lineNumber,
+                                        longName = route.routeLongName
+                                    )
+                                },
+                                onLongPressStation = { station ->
+                                    val stationId = station.existingStationId ?: station.id
+                                    val existing = station.existingStationId?.let { id ->
+                                        chromeState.stations.firstOrNull { it.id == id }
+                                    }
+                                    stationContextTarget = StationContextTarget(
+                                        stationId = stationId,
+                                        name = station.name,
+                                        subtitle = station.subtitle,
+                                        weather = existing?.let {
+                                            resolveWeatherForStation(it, chromeState.stationWeatherMap)
+                                        },
+                                        isSelectableStation = existing != null,
+                                        plannerPlace = existing?.let(::stationConfigToPlannerPlace)
+                                            ?: PlannerPlace(
+                                                id = stationId,
+                                                name = station.name,
+                                                subtitle = station.subtitle,
+                                                stopIds = station.gtfsStopGroup?.allStopIds.orEmpty()
+                                            )
+                                    )
+                                }
+                            )
+                        } else {
+                            BoardEmptyView(
+                                title = tr(
+                                    "Žádný odpovídající spoj ani zastávka",
+                                    "No matching trip or stop"
+                                ),
+                                message = tr(
+                                    "Pro dotaz „${chromeState.searchQuery}“ nebyla na Tenerife nalezena žádná linka ani zastávka.",
+                                    "No bus line or stop matching \"${chromeState.searchQuery}\" was found on Tenerife."
+                                ),
+                                actionLabel = tr("Zrušit hledání", "Clear search"),
+                                onActionClick = onClearSearch
+                            )
+                        }
+                    }
+
+                    is DepartureBoardUiState.Success -> {
+                        when {
+                            uiState.isFilteredEmpty && hasIndependentMatches -> {
+                                IndependentGlobalSearchList(
+                                    activeStationName = chromeState.selectedStation.stationName,
+                                    matchingRoutes = globalSearchState.matchingRoutes,
+                                    matchingStations = globalSearchState.matchingStations,
+                                    favoriteLines = chromeState.favoriteLines,
+                                    favoriteStationIds = chromeState.favoriteStationIds,
+                                    onOpenLineDepartures = { line ->
+                                        focusManager.clearFocus()
+                                        onOpenGlobalLineDepartures(line)
+                                    },
+                                    onOpenLineDetail = onOpenLineDetail,
+                                    onSelectStationMatch = { station ->
+                                        onClearExternalSearchReturn()
+                                        onCloseSearchFullscreen()
+                                        onSelectGlobalStationMatch(station)
+                                    },
+                                    onLongPressLine = { route ->
+                                        lineContextTarget = LineContextTarget(
+                                            lineNumber = route.lineNumber,
+                                            longName = route.routeLongName
+                                        )
+                                    },
+                                    onLongPressStation = { station ->
+                                        val stationId = station.existingStationId ?: station.id
+                                        val existing = station.existingStationId?.let { id ->
+                                            chromeState.stations.firstOrNull { it.id == id }
+                                        }
+                                        stationContextTarget = StationContextTarget(
+                                            stationId = stationId,
+                                            name = station.name,
+                                            subtitle = station.subtitle,
+                                            weather = existing?.let {
+                                                resolveWeatherForStation(it, chromeState.stationWeatherMap)
+                                            },
+                                            isSelectableStation = existing != null,
+                                            plannerPlace = existing?.let(::stationConfigToPlannerPlace)
+                                                ?: PlannerPlace(
+                                                    id = stationId,
+                                                    name = station.name,
+                                                    subtitle = station.subtitle,
+                                                    stopIds = station.gtfsStopGroup?.allStopIds.orEmpty()
+                                                )
+                                        )
+                                    }
+                                )
+                            }
+
+                            uiState.isFilteredEmpty -> {
+                                BoardEmptyView(
+                                    title = tr("Žádný odpovídající spoj", "No matching connection"),
+                                    message = tr(
+                                        "Pro dotaz „${chromeState.searchQuery}“ nebyla na této stanici ani v databázi nalezena žádná linka či zastávka.",
+                                        "No line or stop matching \"${chromeState.searchQuery}\" was found at this station or in the database."
+                                    ),
+                                    actionLabel = tr("Zrušit filtr", "Clear filter"),
+                                    onActionClick = onClearSearch
+                                )
+                            }
+
+                            else -> {
+                                Column(modifier = Modifier.fillMaxSize()) {
+                                    BoardColumnsHeader(
+                                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)
+                                    )
+                                    LazyColumn(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxWidth(),
+                                        contentPadding = PaddingValues(
+                                            start = 16.dp,
+                                            end = 16.dp,
+                                            top = 4.dp,
+                                            bottom = 24.dp
+                                        ),
+                                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        items(
+                                            items = uiState.filteredDepartures,
+                                            key = { "fs_${it.id}" }
+                                        ) { departure ->
+                                            DepartureRowCard(
+                                                departure = departure,
+                                                currentCanaryTime = chromeState.currentCanaryTime,
+                                                onClick = { onDepartureClick(departure.id) },
+                                                onToggleFavorite = { onToggleFavoriteLine(departure.lineNumber) },
+                                                onLongClickLine = {
+                                                    lineContextTarget = LineContextTarget(
+                                                        lineNumber = departure.lineNumber,
+                                                        longName = departure.destination
+                                                    )
+                                                }
+                                            )
+                                        }
+
+                                        if (hasActiveGlobalQuery &&
+                                            (otherStationMatches.isNotEmpty() || globalSearchState.matchingRoutes.isNotEmpty())
+                                        ) {
+                                            item(key = "fs_global_section_divider") {
+                                                Spacer(modifier = Modifier.height(6.dp))
+                                                HorizontalDivider(color = colors.boardDivider)
+                                                Spacer(modifier = Modifier.height(6.dp))
+                                                Text(
+                                                    text = tr(
+                                                        "DALŠÍ SHODY NA CELÉM TENERIFE",
+                                                        "MORE MATCHES ACROSS TENERIFE"
+                                                    ),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = colors.accentAmber
+                                                )
+                                            }
+                                            globalSearchItems(
+                                                matchingRoutes = globalSearchState.matchingRoutes,
+                                                matchingStations = otherStationMatches,
+                                                favoriteLines = chromeState.favoriteLines,
+                                                favoriteStationIds = chromeState.favoriteStationIds,
+                                                onOpenLineDepartures = { line ->
+                                                    focusManager.clearFocus()
+                                                    onOpenGlobalLineDepartures(line)
+                                                },
+                                                onOpenLineDetail = onOpenLineDetail,
+                                                onSelectStationMatch = { station ->
+                                                    onClearExternalSearchReturn()
+                                                    onCloseSearchFullscreen()
+                                                    onSelectGlobalStationMatch(station)
+                                                },
+                                                onLongPressLine = { route ->
+                                                    lineContextTarget = LineContextTarget(
+                                                        lineNumber = route.lineNumber,
+                                                        longName = route.routeLongName
+                                                    )
+                                                },
+                                                onLongPressStation = { station ->
+                                                    val stationId = station.existingStationId ?: station.id
+                                                    val existing = station.existingStationId?.let { id ->
+                                                        chromeState.stations.firstOrNull { it.id == id }
+                                                    }
+                                                    stationContextTarget = StationContextTarget(
+                                                        stationId = stationId,
+                                                        name = station.name,
+                                                        subtitle = station.subtitle,
+                                                        weather = existing?.let {
+                                                            resolveWeatherForStation(it, chromeState.stationWeatherMap)
+                                                        },
+                                                        isSelectableStation = existing != null,
+                                                        plannerPlace = existing?.let(::stationConfigToPlannerPlace)
+                                                            ?: PlannerPlace(
+                                                                id = stationId,
+                                                                name = station.name,
+                                                                subtitle = station.subtitle,
+                                                                stopIds = station.gtfsStopGroup?.allStopIds.orEmpty()
+                                                            )
+                                                    )
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     lineContextTarget?.let { target ->
         val normalized = TitsaBusLineFilter.normalizeLineKey(target.lineNumber)
         val isFav = normalized in chromeState.favoriteLines || target.lineNumber in chromeState.favoriteLines
@@ -760,13 +1155,13 @@ fun DepartureBoardScreen(
             isFavorite = isFav,
             onDismiss = { lineContextTarget = null },
             onOpenDepartures = {
-                showDirectoryList = false
                 onOpenGlobalLineDepartures(target.lineNumber)
+                onOpenSearchFullscreen(false, openedFromExternalSearch)
             },
             onOpenLineDetail = { onOpenLineDetail(target.lineNumber) },
             onInsertIntoSearch = {
-                showDirectoryList = false
                 onInsertIntoSearch(target.lineNumber)
+                onOpenSearchFullscreen(false, openedFromExternalSearch)
             },
             onToggleFavorite = { onToggleFavoriteLine(target.lineNumber) }
         )
@@ -783,17 +1178,19 @@ fun DepartureBoardScreen(
             onOpenDepartures = if (target.isSelectableStation) {
                 {
                     showDirectoryList = false
+                    onClearExternalSearchReturn()
+                    onCloseSearchFullscreen()
                     onSelectStation(target.stationId)
                 }
             } else {
                 {
-                    showDirectoryList = false
                     onInsertIntoSearch(target.name)
+                    onOpenSearchFullscreen(false, openedFromExternalSearch)
                 }
             },
             onInsertIntoSearch = {
-                showDirectoryList = false
                 onInsertIntoSearch(target.name)
+                onOpenSearchFullscreen(false, openedFromExternalSearch)
             },
             onToggleFavorite = { onToggleFavoriteStation(target.stationId) },
             onPlanFromHere = { onPlanFromPlace(target.plannerPlace) },

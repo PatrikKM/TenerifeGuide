@@ -60,6 +60,7 @@ fun AppNavHost(
         currentDestination?.route?.startsWith(item.routeClassName) == true
     }
     val tabHistory = remember { NavigationBackHistory<Any>(DepartureBoardRoute) }
+    var externalBoardSearchReturnTarget by remember { mutableStateOf<Any?>(null) }
     var showExitDialog by remember { mutableStateOf(false) }
     val colors = TenerifeGuideTheme.colors
 
@@ -95,9 +96,13 @@ fun AppNavHost(
         }
     }
 
-    fun navigateToBoardWithLine(lineNumber: String) {
+    fun navigateToBoardWithLine(
+        lineNumber: String,
+        returnTarget: Any? = null
+    ) {
+        externalBoardSearchReturnTarget = returnTarget
         navigationBridge.requestBoardLineFilter(lineNumber)
-        navigateToTopLevel(DepartureBoardRoute)
+        navigateToTopLevel(DepartureBoardRoute, recordInHistory = returnTarget == null)
     }
 
     fun handleBackNavigation() {
@@ -110,6 +115,16 @@ fun AppNavHost(
         val previous = tabHistory.popBack()
         if (previous != null) {
             navigateToTopLevel(previous, recordInHistory = false)
+        }
+    }
+
+    fun handleReturnFromExternalBoardSearch() {
+        val target = externalBoardSearchReturnTarget
+        externalBoardSearchReturnTarget = null
+        when (target) {
+            is FavoritesRoute -> openFavoritesScreen()
+            is TitsaLineInspectRoute -> navController.navigate(target) { launchSingleTop = true }
+            else -> handleBackNavigation()
         }
     }
 
@@ -203,6 +218,8 @@ fun AppNavHost(
                         onOpenFavorites = ::openFavoritesScreen,
                         onOpenHelp = ::openHelpReadmeScreen,
                         onBackClick = ::handleBackNavigation,
+                        onReturnFromExternalSearch = ::handleReturnFromExternalBoardSearch,
+                        onClearExternalSearchReturn = { externalBoardSearchReturnTarget = null },
                         onRequestExit = { showExitDialog = true }
                     )
                 }
@@ -280,7 +297,10 @@ fun AppNavHost(
                             navigateToTopLevel(TripPlannerRoute)
                         },
                         onOpenLineOnBoard = { lineNumber ->
-                            navigateToBoardWithLine(lineNumber)
+                            navigateToBoardWithLine(
+                                lineNumber = lineNumber,
+                                returnTarget = TitsaLineInspectRoute(lineNumber = route.lineNumber)
+                            )
                         }
                     )
                 }
@@ -343,7 +363,7 @@ fun AppNavHost(
                             navigateToTopLevel(DepartureBoardRoute)
                         },
                         onOpenBoardWithQuery = { query ->
-                            navigateToBoardWithLine(query)
+                            navigateToBoardWithLine(query, returnTarget = FavoritesRoute)
                         },
                         onOpenLineDetail = { lineNumber ->
                             navController.navigate(TitsaLineInspectRoute(lineNumber = lineNumber)) {

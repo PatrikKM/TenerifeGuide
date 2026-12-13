@@ -26,9 +26,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material.icons.outlined.FullscreenExit
+import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -41,8 +41,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,6 +52,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,11 +68,15 @@ import cz.tenerife.guide.core.di.TransitNavigationBridge
 import cz.tenerife.guide.core.ui.components.AppTopBarBackButton
 import cz.tenerife.guide.core.ui.components.AppTopBarStandardActions
 import cz.tenerife.guide.core.ui.components.DemoModeBanner
+import cz.tenerife.guide.core.ui.components.FullscreenResultsHeaderDialog
+import cz.tenerife.guide.core.ui.components.FullscreenSearchDialog
 import cz.tenerife.guide.core.ui.components.LineContextMenuDialog
 import cz.tenerife.guide.core.ui.components.LineNumberBadge
+import cz.tenerife.guide.core.ui.components.SearchTriggerField
 import cz.tenerife.guide.core.ui.components.StationWeatherBadge
 import cz.tenerife.guide.core.ui.i18n.AppLanguage
 import cz.tenerife.guide.core.ui.i18n.LocalAppLanguage
+import cz.tenerife.guide.core.ui.i18n.localizeTransportText
 import cz.tenerife.guide.core.ui.i18n.tr
 import cz.tenerife.guide.core.ui.theme.TenerifeGuideTheme
 import cz.tenerife.guide.feature.lines.components.SelectedRouteMapCanvas
@@ -117,6 +120,8 @@ fun TripPlannerRouteScreen(
         onDestinationQueryChange = viewModel::onPlannerDestinationQueryChange,
         onSelectOrigin = viewModel::onSelectPlannerOrigin,
         onSelectDestination = viewModel::onSelectPlannerDestination,
+        onRestoreOrigin = viewModel::onRestorePlannerOrigin,
+        onRestoreDestination = viewModel::onRestorePlannerDestination,
         onSwapPlaces = viewModel::onSwapPlannerPlaces,
         onPlanJourney = viewModel::onPlanJourney,
         onShowJourneyOnDiagram = viewModel::onShowJourneyOnDiagram,
@@ -137,6 +142,11 @@ fun TripPlannerRouteScreen(
     )
 }
 
+private enum class PlannerPickerField {
+    ORIGIN,
+    DESTINATION
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TripPlannerScreen(
@@ -145,6 +155,8 @@ fun TripPlannerScreen(
     onDestinationQueryChange: (String) -> Unit,
     onSelectOrigin: (PlannerPlace) -> Unit,
     onSelectDestination: (PlannerPlace) -> Unit,
+    onRestoreOrigin: (PlannerPlace?, String) -> Unit = { _, _ -> },
+    onRestoreDestination: (PlannerPlace?, String) -> Unit = { _, _ -> },
     onSwapPlaces: () -> Unit,
     onPlanJourney: () -> Unit,
     onShowJourneyOnDiagram: (PlannedJourney) -> Unit,
@@ -166,6 +178,10 @@ fun TripPlannerScreen(
 ) {
     val colors = TenerifeGuideTheme.colors
     var contextLineTarget by remember { mutableStateOf<Pair<String, String?>?>(null) }
+    var showResultsFullscreen by rememberSaveable { mutableStateOf(false) }
+    var activePickerField by remember { mutableStateOf<PlannerPickerField?>(null) }
+    var pickerSnapshotQuery by remember { mutableStateOf("") }
+    var pickerSnapshotPlace by remember { mutableStateOf<PlannerPlace?>(null) }
 
     BackHandler(enabled = uiState.activeJourneyForDiagram != null) {
         onDismissJourneyDiagram()
@@ -253,20 +269,242 @@ fun TripPlannerScreen(
                 }
                 TripPlannerContent(
                     uiState = uiState,
+                    onOpenOriginPicker = {
+                        pickerSnapshotQuery = uiState.plannerOriginQuery
+                        pickerSnapshotPlace = uiState.plannerOrigin
+                        activePickerField = PlannerPickerField.ORIGIN
+                    },
+                    onOpenDestinationPicker = {
+                        pickerSnapshotQuery = uiState.plannerDestinationQuery
+                        pickerSnapshotPlace = uiState.plannerDestination
+                        activePickerField = PlannerPickerField.DESTINATION
+                    },
                     onOriginQueryChange = onOriginQueryChange,
                     onDestinationQueryChange = onDestinationQueryChange,
                     onSelectOrigin = onSelectOrigin,
                     onSelectDestination = onSelectDestination,
                     onSwapPlaces = onSwapPlaces,
-                    onPlanJourney = onPlanJourney,
-                    onShowJourneyOnDiagram = onShowJourneyOnDiagram,
-                    resolveTransferWeather = resolveTransferWeather,
-                    onOpenLineDetail = onOpenLineDetail,
-                    onOpenLineOnBoard = onOpenLineOnBoard,
-                    onLongPressLine = { line, longName ->
-                        contextLineTarget = line to longName
-                    }
+                    onPlanJourney = {
+                        onPlanJourney()
+                        showResultsFullscreen = true
+                    },
+                    onShowExistingResults = { showResultsFullscreen = true }
                 )
+            }
+        }
+    }
+
+    activePickerField?.let { field ->
+        val isOrigin = field == PlannerPickerField.ORIGIN
+        val currentQuery = if (isOrigin) uiState.plannerOriginQuery else uiState.plannerDestinationQuery
+        val currentSuggestions = if (isOrigin) uiState.plannerOriginSuggestions else uiState.plannerDestinationSuggestions
+
+        FullscreenSearchDialog(
+            query = currentQuery,
+            onQueryChange = { next ->
+                if (isOrigin) onOriginQueryChange(next) else onDestinationQueryChange(next)
+            },
+            onClearQuery = {
+                if (isOrigin) onOriginQueryChange("") else onDestinationQueryChange("")
+            },
+            placeholder = if (isOrigin) {
+                tr("Odkud (zastávka / obec)…", "From (stop / town)…")
+            } else {
+                tr("Kam (zastávka / obec)…", "To (stop / town)…")
+            },
+            subtitle = if (isOrigin) {
+                tr("Výběr výchozí zastávky pro trasu", "Choose starting stop for journey")
+            } else {
+                tr("Výběr cílové zastávky pro trasu", "Choose destination stop for journey")
+            },
+            autoFocus = true,
+            onBackClick = {
+                if (isOrigin) {
+                    onRestoreOrigin(pickerSnapshotPlace, pickerSnapshotQuery)
+                } else {
+                    onRestoreDestination(pickerSnapshotPlace, pickerSnapshotQuery)
+                }
+                activePickerField = null
+            }
+        ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (currentQuery.trim().length < 2) {
+                    item(key = "picker_popular_header") {
+                        Text(
+                            text = tr("HLAVNÍ STANICE A OBLÍBENÉ CÍLE", "MAIN HUBS & POPULAR STOPS"),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.accentAmber
+                        )
+                    }
+                    items(uiState.popularPlaces, key = { "pop_${it.id}" }) { place ->
+                        val weather = place.nodeId?.let { uiState.stationWeatherMap[it] }
+                        PlannerPlacePickerRow(
+                            place = place,
+                            weather = weather,
+                            onClick = {
+                                if (isOrigin) onSelectOrigin(place) else onSelectDestination(place)
+                                activePickerField = null
+                            }
+                        )
+                    }
+                    item(key = "picker_type_hint") {
+                        Text(
+                            text = tr(
+                                "Zadejte alespoň 2 znaky pro hledání mezi všemi zastávkami TITSA.",
+                                "Type at least 2 characters to search all TITSA stops."
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textMuted,
+                            modifier = Modifier.padding(top = 6.dp)
+                        )
+                    }
+                } else if (currentSuggestions.isEmpty()) {
+                    item(key = "picker_empty") {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = colors.boardSurface,
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, colors.boardBorder)
+                        ) {
+                            Text(
+                                text = tr(
+                                    "Žádná zastávka na Tenerife neodpovídá dotazu „$currentQuery“.",
+                                    "No Tenerife stop matches \"$currentQuery\"."
+                                ),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.textSecondary,
+                                modifier = Modifier.padding(16.dp)
+                            )
+                        }
+                    }
+                } else {
+                    item(key = "picker_matches_header") {
+                        Text(
+                            text = tr(
+                                "NALEZENÉ ZASTÁVKY (${currentSuggestions.size})",
+                                "MATCHING STOPS (${currentSuggestions.size})"
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.accentAmber
+                        )
+                    }
+                    items(currentSuggestions, key = { "sug_${it.id}" }) { place ->
+                        val weather = place.nodeId?.let { uiState.stationWeatherMap[it] }
+                        PlannerPlacePickerRow(
+                            place = place,
+                            weather = weather,
+                            onClick = {
+                                if (isOrigin) onSelectOrigin(place) else onSelectDestination(place)
+                                activePickerField = null
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (showResultsFullscreen) {
+        val originLabel = uiState.plannerOrigin?.name ?: uiState.plannerOriginQuery.ifBlank { "—" }
+        val destinationLabel = uiState.plannerDestination?.name ?: uiState.plannerDestinationQuery.ifBlank { "—" }
+        val subtitleText = when {
+            uiState.isPlanningJourney -> tr("Hledám spojení a přestupy…", "Searching routes & transfers…")
+            uiState.plannerResults.isEmpty() -> tr("Žádné nalezené trasy", "No routes found")
+            else -> tr("Nalezeno tras: ${uiState.plannerResults.size}", "Routes found: ${uiState.plannerResults.size}")
+        }
+
+        FullscreenResultsHeaderDialog(
+            title = "$originLabel → $destinationLabel",
+            subtitle = subtitleText,
+            onBackClick = { showResultsFullscreen = false }
+        ) {
+            when {
+                uiState.isPlanningJourney -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            CircularProgressIndicator(color = colors.accentAmber)
+                            Text(
+                                text = tr("Počítám přímé i přestupní trasy…", "Calculating direct & transfer routes…"),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.textSecondary
+                            )
+                        }
+                    }
+                }
+
+                uiState.plannerResults.isEmpty() -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = colors.boardSurface,
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, colors.boardBorder)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(20.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = tr(
+                                        "Pro zvolenou dvojici zastávek nebyla nalezena žádná přímá ani přestupní trasa.",
+                                        "No direct or transfer route was found between the selected stops."
+                                    ),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = colors.textSecondary
+                                )
+                                OutlinedButton(
+                                    onClick = { showResultsFullscreen = false },
+                                    border = BorderStroke(1.dp, colors.accentAmber)
+                                ) {
+                                    Text(
+                                        text = tr("Upravit zadání", "Edit search"),
+                                        color = colors.accentAmber
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(
+                            items = uiState.plannerResults,
+                            key = { it.id }
+                        ) { journey ->
+                            PlannedJourneyCard(
+                                journey = journey,
+                                resolveTransferWeather = resolveTransferWeather,
+                                onShowOnDiagram = { onShowJourneyOnDiagram(journey) },
+                                onOpenLineDetail = onOpenLineDetail,
+                                onOpenLineOnBoard = onOpenLineOnBoard,
+                                onLongPressLine = { line, longName ->
+                                    contextLineTarget = line to longName
+                                }
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -304,17 +542,15 @@ fun TripPlannerScreen(
 @Composable
 private fun TripPlannerContent(
     uiState: TitsaLinesUiState,
+    onOpenOriginPicker: () -> Unit,
+    onOpenDestinationPicker: () -> Unit,
     onOriginQueryChange: (String) -> Unit,
     onDestinationQueryChange: (String) -> Unit,
     onSelectOrigin: (PlannerPlace) -> Unit,
     onSelectDestination: (PlannerPlace) -> Unit,
     onSwapPlaces: () -> Unit,
     onPlanJourney: () -> Unit,
-    onShowJourneyOnDiagram: (PlannedJourney) -> Unit,
-    resolveTransferWeather: (String) -> StationWeatherInfo?,
-    onOpenLineDetail: (String) -> Unit,
-    onOpenLineOnBoard: (String) -> Unit,
-    onLongPressLine: (String, String?) -> Unit
+    onShowExistingResults: () -> Unit
 ) {
     val colors = TenerifeGuideTheme.colors
     LazyColumn(
@@ -340,8 +576,8 @@ private fun TripPlannerContent(
                     )
                     Text(
                         text = tr(
-                            "Vyhledá přímé autobusy i trasy s přestupem bez API. Dlouhým stiskem linky ji přidáte do oblíbených.",
-                            "Finds direct buses and transfer journeys offline without APIs. Long-press any line to favorite it."
+                            "Vyhledá přímé autobusy i trasy s přestupem bez API. Výsledky se otevřou přes celou obrazovku.",
+                            "Finds direct buses and transfer journeys offline without APIs. Results open fullscreen."
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.textSecondary
@@ -354,69 +590,31 @@ private fun TripPlannerContent(
                     ) {
                         Column(
                             modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            OutlinedTextField(
+                            SearchTriggerField(
+                                label = tr("Odkud (zastávka / obec)", "From (stop / town)"),
                                 value = uiState.plannerOriginQuery,
-                                onValueChange = onOriginQueryChange,
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(10.dp),
-                                label = { Text(tr("Odkud (zastávka / obec)", "From (stop / town)")) },
-                                placeholder = { Text(tr("např. Santa Cruz nebo Punta del Hidalgo", "e.g. Santa Cruz or Punta del Hidalgo")) },
-                                trailingIcon = {
-                                    if (uiState.plannerOriginQuery.isNotEmpty()) {
-                                        IconButton(onClick = { onOriginQueryChange("") }) {
-                                            Icon(Icons.Outlined.Clear, contentDescription = tr("Vymazat", "Clear"))
-                                        }
-                                    }
-                                },
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedContainerColor = colors.boardSurfaceElevated,
-                                    unfocusedContainerColor = colors.boardSurfaceElevated,
-                                    focusedBorderColor = colors.accentAmber,
-                                    unfocusedBorderColor = colors.boardBorder,
-                                    focusedTextColor = colors.textPrimary,
-                                    unfocusedTextColor = colors.textPrimary
-                                )
+                                placeholder = tr(
+                                    "např. Santa Cruz nebo Punta del Hidalgo",
+                                    "e.g. Santa Cruz or Punta del Hidalgo"
+                                ),
+                                onClick = onOpenOriginPicker,
+                                onClear = { onOriginQueryChange("") },
+                                containerColorElevated = true
                             )
-                            if (uiState.plannerOriginSuggestions.isNotEmpty()) {
-                                PlaceSuggestionDropdown(
-                                    suggestions = uiState.plannerOriginSuggestions,
-                                    onSelect = onSelectOrigin
-                                )
-                            }
 
-                            OutlinedTextField(
+                            SearchTriggerField(
+                                label = tr("Kam (zastávka / obec)", "To (stop / town)"),
                                 value = uiState.plannerDestinationQuery,
-                                onValueChange = onDestinationQueryChange,
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(10.dp),
-                                label = { Text(tr("Kam (zastávka / obec)", "To (stop / town)")) },
-                                placeholder = { Text(tr("např. Punta del Hidalgo nebo Masca", "e.g. Punta del Hidalgo or Masca")) },
-                                trailingIcon = {
-                                    if (uiState.plannerDestinationQuery.isNotEmpty()) {
-                                        IconButton(onClick = { onDestinationQueryChange("") }) {
-                                            Icon(Icons.Outlined.Clear, contentDescription = tr("Vymazat", "Clear"))
-                                        }
-                                    }
-                                },
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedContainerColor = colors.boardSurfaceElevated,
-                                    unfocusedContainerColor = colors.boardSurfaceElevated,
-                                    focusedBorderColor = colors.accentAmber,
-                                    unfocusedBorderColor = colors.boardBorder,
-                                    focusedTextColor = colors.textPrimary,
-                                    unfocusedTextColor = colors.textPrimary
-                                )
+                                placeholder = tr(
+                                    "např. Punta del Hidalgo nebo Masca",
+                                    "e.g. Punta del Hidalgo or Masca"
+                                ),
+                                onClick = onOpenDestinationPicker,
+                                onClear = { onDestinationQueryChange("") },
+                                containerColorElevated = true
                             )
-                            if (uiState.plannerDestinationSuggestions.isNotEmpty()) {
-                                PlaceSuggestionDropdown(
-                                    suggestions = uiState.plannerDestinationSuggestions,
-                                    onSelect = onSelectDestination
-                                )
-                            }
                         }
 
                         IconButton(onClick = onSwapPlaces) {
@@ -500,42 +698,83 @@ private fun TripPlannerContent(
                             Text(tr("Najít spojení s přestupy", "Find routes & transfers"), style = MaterialTheme.typography.labelMedium)
                         }
                     }
+
+                    if (uiState.plannerHasSearched && !uiState.isPlanningJourney && uiState.plannerResults.isNotEmpty()) {
+                        OutlinedButton(
+                            onClick = onShowExistingResults,
+                            modifier = Modifier.fillMaxWidth(),
+                            border = BorderStroke(1.dp, colors.accentAmber.copy(alpha = 0.7f)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentAmber)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Fullscreen,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = tr(
+                                    "Zobrazit nalezené trasy (${uiState.plannerResults.size})",
+                                    "Show found routes (${uiState.plannerResults.size})"
+                                ),
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+                    }
                 }
             }
         }
+    }
+}
 
-        if (uiState.plannerHasSearched && !uiState.isPlanningJourney && uiState.plannerResults.isEmpty()) {
-            item(key = "planner_empty") {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = colors.boardSurface,
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, colors.boardBorder)
-                ) {
-                    Text(
-                        text = tr(
-                            "Pro zvolenou dvojici zastávek nebyla nalezena žádná přímá ani přestupní trasa.",
-                            "No direct or transfer route was found between the selected stops."
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.textSecondary,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
-            }
-        } else {
-            items(
-                items = uiState.plannerResults,
-                key = { it.id }
-            ) { journey ->
-                PlannedJourneyCard(
-                    journey = journey,
-                    resolveTransferWeather = resolveTransferWeather,
-                    onShowOnDiagram = { onShowJourneyOnDiagram(journey) },
-                    onOpenLineDetail = onOpenLineDetail,
-                    onOpenLineOnBoard = onOpenLineOnBoard,
-                    onLongPressLine = onLongPressLine
+@Composable
+private fun PlannerPlacePickerRow(
+    place: PlannerPlace,
+    weather: StationWeatherInfo?,
+    onClick: () -> Unit
+) {
+    val colors = TenerifeGuideTheme.colors
+    val language = LocalAppLanguage.current
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick),
+        color = colors.boardSurface,
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, colors.boardBorder)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Place,
+                contentDescription = null,
+                tint = colors.accentAmber,
+                modifier = Modifier.size(20.dp)
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = place.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colors.textPrimary,
+                    softWrap = true,
+                    maxLines = Int.MAX_VALUE
                 )
+                Text(
+                    text = localizeTransportText(place.subtitle, language),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textSecondary,
+                    softWrap = true,
+                    maxLines = Int.MAX_VALUE
+                )
+            }
+            if (weather != null) {
+                StationWeatherBadge(weather = weather, compact = true)
             }
         }
     }

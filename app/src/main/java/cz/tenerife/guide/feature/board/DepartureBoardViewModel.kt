@@ -315,6 +315,7 @@ class DepartureBoardViewModel(
 
     fun onApplyExternalLineFilter(lineNumber: String) {
         onOpenGlobalLineDepartures(lineNumber)
+        scheduleGlobalSearch(lineNumber)
     }
 
     fun onClearSearch() {

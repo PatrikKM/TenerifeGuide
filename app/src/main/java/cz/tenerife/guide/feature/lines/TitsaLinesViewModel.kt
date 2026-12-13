@@ -275,8 +275,18 @@ class TitsaLinesViewModel(
         }
         diagramSearchJob = activeScope.launch {
             if (searchDebounceMs > 0L) delay(searchDebounceMs)
-            val matches = findPlacesMatching(query, limit = 15)
+            val matches = findPlacesMatching(query, limit = 40)
             _uiState.update { it.copy(diagramSearchMatches = matches) }
+        }
+    }
+
+    fun onDismissDiagramSearch(restoreQuery: String) {
+        diagramSearchJob?.cancel()
+        _uiState.update {
+            it.copy(
+                diagramSearchQuery = restoreQuery,
+                diagramSearchMatches = emptyList()
+            )
         }
     }
 
@@ -544,7 +554,7 @@ class TitsaLinesViewModel(
         }
         plannerOriginSearchJob = activeScope.launch {
             if (searchDebounceMs > 0L) delay(searchDebounceMs)
-            val suggestions = findPlacesMatching(query, limit = 15)
+            val suggestions = findPlacesMatching(query, limit = 40)
             _uiState.update { it.copy(plannerOriginSuggestions = suggestions) }
         }
     }
@@ -563,8 +573,30 @@ class TitsaLinesViewModel(
         }
         plannerDestSearchJob = activeScope.launch {
             if (searchDebounceMs > 0L) delay(searchDebounceMs)
-            val suggestions = findPlacesMatching(query, limit = 15)
+            val suggestions = findPlacesMatching(query, limit = 40)
             _uiState.update { it.copy(plannerDestinationSuggestions = suggestions) }
+        }
+    }
+
+    fun onRestorePlannerOrigin(place: PlannerPlace?, query: String) {
+        plannerOriginSearchJob?.cancel()
+        _uiState.update {
+            it.copy(
+                plannerOrigin = place,
+                plannerOriginQuery = query,
+                plannerOriginSuggestions = emptyList()
+            )
+        }
+    }
+
+    fun onRestorePlannerDestination(place: PlannerPlace?, query: String) {
+        plannerDestSearchJob?.cancel()
+        _uiState.update {
+            it.copy(
+                plannerDestination = place,
+                plannerDestinationQuery = query,
+                plannerDestinationSuggestions = emptyList()
+            )
         }
     }
 
