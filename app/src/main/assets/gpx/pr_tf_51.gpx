@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>PR-TF 51 San José de Los Llanos – Punta de Teno</name></metadata>
+  <trk><name>PR-TF 51</name><trkseg>
+    <trkpt lat="28.3292" lon="-16.7833"><ele>1070</ele></trkpt>
+    <trkpt lat="28.3289" lon="-16.8044"><ele>1015</ele></trkpt>
+    <trkpt lat="28.3382" lon="-16.8295"><ele>960</ele></trkpt>
+    <trkpt lat="28.3333" lon="-16.8333"><ele>760</ele></trkpt>
+    <trkpt lat="28.3408" lon="-16.8504"><ele>510</ele></trkpt>
+    <trkpt lat="28.3414" lon="-16.8780"><ele>795</ele></trkpt>
+    <trkpt lat="28.3422" lon="-16.9225"><ele>18</ele></trkpt>
+  </trkseg></trk>
+</gpx>

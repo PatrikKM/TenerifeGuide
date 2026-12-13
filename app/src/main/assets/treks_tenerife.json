@@ -1219,6 +1219,335 @@
           { "latitude": 28.5250, "longitude": -16.2580 }
         ]
       }
+    },
+    {
+      "id": "teno_pr_tf_51_san_jose_punta_teno",
+      "name": "PR-TF 51: San José de Los Llanos – Punta de Teno",
+      "trailCode": "PR-TF 51",
+      "region": "TENO",
+      "routeType": "ONE_WAY",
+      "distanceKm": 22.1,
+      "elevationGainM": 590,
+      "estimatedDurationMinutes": 450,
+      "difficulty": "HARD",
+      "startPointName": "San José de Los Llanos (rekreační oblast)",
+      "endPointName": "Punta de Teno (maják / zastávka TITSA)",
+      "titsaBusLines": ["460", "325", "369"],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Na start u San José / Erjos jezdí linka 460 a vybrané spoje 325; z Punta de Teno zpět do Buenavisty jezdí kyvadlová linka TITSA 369.",
+      "description": "Královský hřebenový a horský přechod napříč celým pohořím Parque Rural de Teno z borových lesů v San José přes vavřínový les Monte del Agua, údolí El Palmar a Teno Alto až k nejzápadnějšímu majáku na Punta de Teno.",
+      "fieldWarnings": [
+        "Celodenní délka: 22.1 km vyžaduje časný start, dostatek vody a plánování návaznosti na poslední autobus 369 z Punta de Teno.",
+        "Počasí a vítr: Přechod prochází chladným mlžným lesem i silně větrným pobřežím."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/pr_tf_51.gpx",
+      "coordinates": {
+        "start": { "latitude": 28.3292, "longitude": -16.7833 },
+        "end": { "latitude": 28.3422, "longitude": -16.9225 },
+        "waypoints": [
+          { "latitude": 28.3289, "longitude": -16.8044 },
+          { "latitude": 28.3382, "longitude": -16.8295 },
+          { "latitude": 28.3408, "longitude": -16.8504 },
+          { "latitude": 28.3414, "longitude": -16.8780 }
+        ]
+      }
+    },
+    {
+      "id": "teno_pr_tf_53_los_silos_cuevas_negras_erjos",
+      "name": "PR-TF 53: Los Silos – Erjos (přes Cuevas Negras)",
+      "trailCode": "PR-TF 53",
+      "region": "TENO",
+      "routeType": "ONE_WAY",
+      "distanceKm": 5.2,
+      "elevationGainM": 890,
+      "estimatedDurationMinutes": 165,
+      "difficulty": "MODERATE",
+      "startPointName": "Los Silos (historické centrum)",
+      "endPointName": "Erjos (náměstíčko u kostela)",
+      "titsaBusLines": ["363", "460", "325"],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Do Los Silos jezdí páteřní linka 363 z Puerto de la Cruz a Buenavisty; z Erjos odjíždí linky 460 a 325.",
+      "description": "Historická kamenitá cesta Los Caminos Reales prudce stoupající z pobřežního Los Silos do staré osady Cuevas Negras a dále do horského sedla Erjos. Směrem dolů z Erjos do Los Silos je trasa pohodlnější pro kolena při dobrém obutí.",
+      "fieldWarnings": [
+        "Prudké převýšení: Na pouhých 5.2 km trasa nastoupá téměř 900 výškových metrů.",
+        "Kluzké kameny: Stará dlážděná cesta bývá po dešti nebo ranní rose kluzká."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/pr_tf_53.gpx",
+      "coordinates": {
+        "start": { "latitude": 28.3662, "longitude": -16.8173 },
+        "end": { "latitude": 28.3289, "longitude": -16.8044 },
+        "waypoints": [
+          { "latitude": 28.3568, "longitude": -16.8152 },
+          { "latitude": 28.3490, "longitude": -16.8130 },
+          { "latitude": 28.3376, "longitude": -16.8092 }
+        ]
+      }
+    },
+    {
+      "id": "teno_pr_tf_54_los_silos_las_moradas_erjos",
+      "name": "PR-TF 54: Los Silos – Erjos (Las Moradas)",
+      "trailCode": "PR-TF 54",
+      "region": "TENO",
+      "routeType": "ONE_WAY",
+      "distanceKm": 10.8,
+      "elevationGainM": 960,
+      "estimatedDurationMinutes": 255,
+      "difficulty": "HARD",
+      "startPointName": "Los Silos (centrum / Isla Baja)",
+      "endPointName": "Erjos (vesnice)",
+      "titsaBusLines": ["363", "460", "325"],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Start v Los Silos obsluhuje linka 363; z horního konce v Erjos jezdí autobusy 460 a 325.",
+      "description": "Rozmanitější a delší horská alternativa mezi Los Silos a Erjos vedená úbočím Las Moradas a okrajem pralesa Monte del Agua s výhledy na severozápadní pobřeží Isla Baja.",
+      "fieldWarnings": [
+        "Velké převýšení: Téměř 1 000 m souvislého stoupání z pobřeží do horského sedla.",
+        "Mlha a chlad: Horní úsek u Monte del Agua bývá zahalen v pasátové oblačnosti."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/pr_tf_54.gpx",
+      "coordinates": {
+        "start": { "latitude": 28.3662, "longitude": -16.8173 },
+        "end": { "latitude": 28.3289, "longitude": -16.8044 },
+        "waypoints": [
+          { "latitude": 28.3592, "longitude": -16.8224 },
+          { "latitude": 28.3525, "longitude": -16.8265 },
+          { "latitude": 28.3382, "longitude": -16.8295 },
+          { "latitude": 28.3320, "longitude": -16.8178 }
+        ]
+      }
+    },
+    {
+      "id": "teno_pr_tf_55_el_palmar_talavera_los_silos",
+      "name": "PR-TF 55: El Palmar – Los Silos (přes Talavera)",
+      "trailCode": "PR-TF 55",
+      "region": "TENO",
+      "routeType": "ONE_WAY",
+      "distanceKm": 4.9,
+      "elevationGainM": 190,
+      "estimatedDurationMinutes": 135,
+      "difficulty": "MODERATE",
+      "startPointName": "El Palmar (centrum údolí)",
+      "endPointName": "Los Silos (historické náměstí)",
+      "titsaBusLines": ["355", "363"],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Do El Palmar zajíždí linka 355 (omezený jízdní řád); z Los Silos odjíždí častá pobřežní linka 363.",
+      "description": "Malebný přechod ze zemědělského údolí El Palmar přes horskou vyhlídkovou osadu Talavera se starými usedlostmi a sestupem kamennou stezkou dolů do Los Silos.",
+      "fieldWarnings": [
+        "Prudký závěrečný sestup: Z Talavery do Los Silos klesá kamenitá cesta s vysokými schody.",
+        "Bez vody na trase: V osadě Talavera není běžně otevřený obchod ani zdroj pitné vody."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/pr_tf_55.gpx",
+      "coordinates": {
+        "start": { "latitude": 28.3408, "longitude": -16.8504 },
+        "end": { "latitude": 28.3662, "longitude": -16.8173 },
+        "waypoints": [
+          { "latitude": 28.3468, "longitude": -16.8432 },
+          { "latitude": 28.3515, "longitude": -16.8355 },
+          { "latitude": 28.3590, "longitude": -16.8260 }
+        ]
+      }
+    },
+    {
+      "id": "teno_pr_tf_56_el_palmar_bolico",
+      "name": "PR-TF 56: El Palmar – Casas de La Cumbre (Bolico)",
+      "trailCode": "PR-TF 56",
+      "region": "TENO",
+      "routeType": "ONE_WAY",
+      "distanceKm": 5.6,
+      "elevationGainM": 480,
+      "estimatedDurationMinutes": 155,
+      "difficulty": "MODERATE",
+      "startPointName": "El Palmar (údolí Buenavista)",
+      "endPointName": "Casas de La Cumbre / Bolico",
+      "titsaBusLines": ["355"],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Do El Palmar jezdí horská linka 355; z Bolico lze navázat pěšky do Las Portelas nebo sedla Cumbre de Bolico (linka 355).",
+      "description": "Poklidná horská trasa spojující dno údolí El Palmar s tradiční zemědělskou lokalitou Casas de La Cumbre de Bolico přes pastviny a zelené hřebeny.",
+      "fieldWarnings": [
+        "Málo spojů na horním konci: Před výšlapem si ověřte odjezdy linky 355 z El Palmar či Las Portelas.",
+        "Vítr na hřebeni: Horní partie nad Bolico bývají větrné."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/pr_tf_56.gpx",
+      "coordinates": {
+        "start": { "latitude": 28.3408, "longitude": -16.8504 },
+        "end": { "latitude": 28.3218, "longitude": -16.8425 },
+        "waypoints": [
+          { "latitude": 28.3340, "longitude": -16.8475 },
+          { "latitude": 28.3275, "longitude": -16.8445 }
+        ]
+      }
+    },
+    {
+      "id": "teno_pr_tf_57_el_palmar_teno_alto",
+      "name": "PR-TF 57: El Palmar – Teno Alto (Callejón de Teno)",
+      "trailCode": "PR-TF 57",
+      "region": "TENO",
+      "routeType": "ONE_WAY",
+      "distanceKm": 3.9,
+      "elevationGainM": 340,
+      "estimatedDurationMinutes": 115,
+      "difficulty": "MODERATE",
+      "startPointName": "El Palmar (zastávka TITSA)",
+      "endPointName": "Teno Alto (vesnice)",
+      "titsaBusLines": ["355"],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Výchozí bod v El Palmar obsluhuje linka TITSA 355; z Teno Alto pokračuje sestup po PR-TF 58 do Buenavisty.",
+      "description": "Krátké, ale výživné stoupání dramatickou skalní soutěskou Callejón de Teno z úrodného údolí El Palmar až na odlehlou náhorní plošinu pastevců v Teno Alto.",
+      "fieldWarnings": [
+        "Prudké stoupání: Strmý skalnatý chodník bez stínu ve spodní části.",
+        "Odlehlá plošina: Z Teno Alto nejezdí pravidelná linka TITSA, je nutný pěší sestup."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/pr_tf_57.gpx",
+      "coordinates": {
+        "start": { "latitude": 28.3408, "longitude": -16.8504 },
+        "end": { "latitude": 28.3414, "longitude": -16.8780 },
+        "waypoints": [
+          { "latitude": 28.3412, "longitude": -16.8605 },
+          { "latitude": 28.3411, "longitude": -16.8716 }
+        ]
+      }
+    },
+    {
+      "id": "teno_pr_tf_58_teno_alto_buenavista",
+      "name": "PR-TF 58: Teno Alto – Buenavista del Norte (Camino del Risco)",
+      "trailCode": "PR-TF 58",
+      "region": "TENO",
+      "routeType": "ONE_WAY",
+      "distanceKm": 3.7,
+      "elevationGainM": 70,
+      "estimatedDurationMinutes": 110,
+      "difficulty": "MODERATE",
+      "startPointName": "Teno Alto (náves / sýrárna)",
+      "endPointName": "Buenavista del Norte (autobusové nádraží)",
+      "titsaBusLines": ["363", "355", "369"],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Cíl v Buenavista del Norte je hlavním dopravním uzlem západu ostrova (linky 363, 355 a 369).",
+      "description": "Vzdušný sestup po historickém útesovém chodníku Camino del Risco s dechberoucími panoramaty na pobřežní plošinu Isla Baja, Buenavista del Norte a oceán.",
+      "fieldWarnings": [
+        "Exponovaný sestup: Úzká horská stezka s prudkým klesáním podél útesu vyžaduje pevnou obuv.",
+        "Kolena a teplo: Dlouhé klesání po kamenných stupních na slunném svahu."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/pr_tf_58.gpx",
+      "coordinates": {
+        "start": { "latitude": 28.3414, "longitude": -16.8780 },
+        "end": { "latitude": 28.3718, "longitude": -16.8515 },
+        "waypoints": [
+          { "latitude": 28.3510, "longitude": -16.8695 },
+          { "latitude": 28.3620, "longitude": -16.8605 }
+        ]
+      }
+    },
+    {
+      "id": "teno_pr_tf_59_las_portelas_masca",
+      "name": "PR-TF 59: Las Portelas – Masca",
+      "trailCode": "PR-TF 59",
+      "region": "TENO",
+      "routeType": "ONE_WAY",
+      "distanceKm": 3.7,
+      "elevationGainM": 260,
+      "estimatedDurationMinutes": 105,
+      "difficulty": "MODERATE",
+      "startPointName": "Las Portelas (vesnice)",
+      "endPointName": "Masca (vesnice / náměstíčko)",
+      "titsaBusLines": ["355"],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Mezi Las Portelas a vesnicí Masca jezdí horská linka 355 (v omezených intervalech).",
+      "description": "Krásné bezplatné propojení vesničky Las Portelas s vyhlídkovou horskou vesnicí Masca přes zelené sedlo Cruz de Hilda s dramatickými pohledy do okolních roklí.",
+      "fieldWarnings": [
+        "Bez permitu do vesnice: Tato trasa končí ve vesnici Masca a nevyžaduje permit do soutěsky, pokud do samotného kaňonu nesestupujete.",
+        "Úzká horská silnice: Při přechodu kolem Mirador Cruz de Hilda dbejte zvýšené opatrnosti."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/pr_tf_59.gpx",
+      "coordinates": {
+        "start": { "latitude": 28.3333, "longitude": -16.8333 },
+        "end": { "latitude": 28.3054, "longitude": -16.8404 },
+        "waypoints": [
+          { "latitude": 28.3245, "longitude": -16.8365 },
+          { "latitude": 28.3150, "longitude": -16.8385 }
+        ]
+      }
+    },
+    {
+      "id": "teno_alto_self_guided_loop",
+      "name": "Okruh Teno Alto (Self-Guided Loop Trail)",
+      "trailCode": "TENO-ALTO",
+      "region": "TENO",
+      "routeType": "LOOP",
+      "distanceKm": 2.8,
+      "elevationGainM": 115,
+      "estimatedDurationMinutes": 75,
+      "difficulty": "EASY",
+      "startPointName": "Teno Alto (vesnice / sýrárna)",
+      "endPointName": "Teno Alto (vesnice / sýrárna)",
+      "titsaBusLines": ["355", "363"],
+      "titsaAccessible": false,
+      "titsaAccessNotes": "Přímo na plošinu Teno Alto autobus nejezdí; nejbližší přístup je pěšky z El Palmar (355) po PR-TF 57 nebo z Buenavisty (363) po PR-TF 58.",
+      "description": "Nenáročný naučný okruh kolem tradiční horské vesničky Teno Alto s kamennými chlévy, mlaty a nádhernými výhledy na maják Punta de Teno i sousední ostrov La Gomera.",
+      "fieldWarnings": [
+        "Silný vítr: Na otevřené náhorní plošině bývá i v létě silnější vítr.",
+        "Přístupová chůze: K samotnému okruhu je nutné započítat pěší výstup nebo jízdu autem po úzké silničce."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/teno_alto.gpx",
+      "coordinates": {
+        "start": { "latitude": 28.3414, "longitude": -16.8780 },
+        "end": { "latitude": 28.3414, "longitude": -16.8780 },
+        "waypoints": [
+          { "latitude": 28.3465, "longitude": -16.8835 },
+          { "latitude": 28.3425, "longitude": -16.8895 },
+          { "latitude": 28.3372, "longitude": -16.8832 }
+        ]
+      }
+    },
+    {
+      "id": "teno_masca_gorge",
+      "name": "Camino del Barranco de Masca (Soutěska Masca)",
+      "trailCode": "MASCA-GORGE",
+      "region": "TENO",
+      "routeType": "ONE_WAY",
+      "distanceKm": 4.8,
+      "elevationGainM": 120,
+      "estimatedDurationMinutes": 210,
+      "difficulty": "HARD",
+      "startPointName": "Masca (návštěvnické centrum / kontrola vstupu)",
+      "endPointName": "Playa de Masca (molo pro vodní taxi do Los Gigantes)",
+      "titsaBusLines": ["355"],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Do vesnice Masca musíte přijet autobusem TITSA 355 (ze Santiago del Teide nebo Buenavisty); soukromá auta návštěvníků soutěsky mají omezení a hrozí odmítnutí vstupu.",
+      "description": "Ikonický sestup hlubokou skalní soutěskou Barranco de Masca z horské vesničky Masca až k útesové zátoce Playa de Masca s nutným předem koupeným povolením a lodním lístkem do Los Gigantes.",
+      "fieldWarnings": [
+        "POZOR: Nutný placený permit přes caminobarrancodemasca.com + povinný předem koupený lístek na loď do Los Gigantes, příjezd jen busem TITSA (355), pevná horská obuv, QR kód offline a doklad totožnosti.",
+        "Kontrola výstroje: Strážci parku nepustí na stezku turisty bez pevné pohorkové obuvi s hlubokým vzorkem.",
+        "Offline QR a pas: V kaňonu není signál – permit i lodní lístek mějte stažené offline spolu s pasem / OP."
+      ],
+      "permitFree": false,
+      "permitNote": "POZOR: Nutný placený permit přes caminobarrancodemasca.com + povinný předem koupený lístek na loď do Los Gigantes, příjezd jen busem TITSA (355), pevná horská obuv, QR kód offline a doklad totožnosti.",
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/masca_gorge.gpx",
+      "coordinates": {
+        "start": { "latitude": 28.3054, "longitude": -16.8404 },
+        "end": { "latitude": 28.2940, "longitude": -16.8669 },
+        "waypoints": [
+          { "latitude": 28.3022, "longitude": -16.8488 },
+          { "latitude": 28.2988, "longitude": -16.8575 }
+        ]
+      }
     }
   ]
 }

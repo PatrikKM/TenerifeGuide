@@ -23,6 +23,7 @@ object TenerifeLocationHelper {
     const val MAPY_COM_PACKAGE = "cz.seznam.mapy"
     const val MAPY_COM_PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=cz.seznam.mapy"
     const val TENERIFE_ON_URL = "https://www.tenerifeon.es"
+    const val MASCA_PERMIT_URL = "https://www.caminobarrancodemasca.com"
 
     /**
      * Representative Demo Mode starting position in Santa Cruz de Tenerife (Intercambiador).

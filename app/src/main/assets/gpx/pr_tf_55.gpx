@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>PR-TF 55 El Palmar – Los Silos (přes Talavera)</name></metadata>
+  <trk><name>PR-TF 55</name><trkseg>
+    <trkpt lat="28.3408" lon="-16.8504"><ele>510</ele></trkpt>
+    <trkpt lat="28.3468" lon="-16.8432"><ele>540</ele></trkpt>
+    <trkpt lat="28.3515" lon="-16.8355"><ele>410</ele></trkpt>
+    <trkpt lat="28.3590" lon="-16.8260"><ele>250</ele></trkpt>
+    <trkpt lat="28.3662" lon="-16.8173"><ele>110</ele></trkpt>
+  </trkseg></trk>
+</gpx>

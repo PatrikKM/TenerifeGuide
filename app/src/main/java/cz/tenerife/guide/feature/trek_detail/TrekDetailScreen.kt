@@ -225,8 +225,8 @@ fun TrekDetailRouteScreen(
         onDownloadMapyComClick = {
             launchExternalUrl(TenerifeLocationHelper.MAPY_COM_PLAY_STORE_URL)
         },
-        onOpenPermitPortalClick = {
-            launchExternalUrl(TenerifeLocationHelper.TENERIFE_ON_URL)
+        onOpenPermitPortalClick = { portalUrl ->
+            launchExternalUrl(portalUrl)
         },
         onEvent = viewModel::onEvent
     )
@@ -375,7 +375,7 @@ fun TrekDetailScreen(
     onRequestExit: () -> Unit = {},
     onRouteFromMyLocationClick: () -> Unit = {},
     onDownloadMapyComClick: () -> Unit = {},
-    onOpenPermitPortalClick: () -> Unit = {},
+    onOpenPermitPortalClick: (String) -> Unit = {},
     onEvent: (TrekDetailUiEvent) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -496,6 +496,15 @@ fun TrekDetailScreen(
                                 modifier = Modifier.padding(14.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
+                                val isMascaPermit = trek.permitNote?.contains(
+                                    "caminobarrancodemasca.com",
+                                    ignoreCase = true
+                                ) == true
+                                val permitPortalUrl = if (isMascaPermit) {
+                                    TenerifeLocationHelper.MASCA_PERMIT_URL
+                                } else {
+                                    TenerifeLocationHelper.TENERIFE_ON_URL
+                                }
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -507,8 +516,8 @@ fun TrekDetailScreen(
                                     )
                                     Text(
                                         text = tr(
-                                            "NUTNÝ PERMIT K VSTUPU (Anaga)",
-                                            "MANDATORY TRAIL PERMIT (Anaga)"
+                                            "NUTNÝ PERMIT K VSTUPU (${trek.region.localizedLabel(language)})",
+                                            "MANDATORY TRAIL PERMIT (${trek.region.localizedLabel(language)})"
                                         ),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold,
@@ -525,13 +534,22 @@ fun TrekDetailScreen(
                                     color = MaterialTheme.colorScheme.onErrorContainer
                                 )
                                 OutlinedButton(
-                                    onClick = onOpenPermitPortalClick,
+                                    onClick = { onOpenPermitPortalClick(permitPortalUrl) },
                                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
                                     colors = ButtonDefaults.outlinedButtonColors(
                                         contentColor = MaterialTheme.colorScheme.onErrorContainer
                                     )
                                 ) {
-                                    Text(tr("Otevřít portál Tenerife ON", "Open Tenerife ON portal"))
+                                    Text(
+                                        if (isMascaPermit) {
+                                            tr(
+                                                "Otevřít caminobarrancodemasca.com",
+                                                "Open caminobarrancodemasca.com"
+                                            )
+                                        } else {
+                                            tr("Otevřít portál Tenerife ON", "Open Tenerife ON portal")
+                                        }
+                                    )
                                 }
                             }
                         }

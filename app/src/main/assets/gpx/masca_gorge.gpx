@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>MASCA-GORGE Camino del Barranco de Masca (Soutěska Masca)</name></metadata>
+  <trk><name>MASCA-GORGE</name><trkseg>
+    <trkpt lat="28.3054" lon="-16.8404"><ele>650</ele></trkpt>
+    <trkpt lat="28.3022" lon="-16.8488"><ele>430</ele></trkpt>
+    <trkpt lat="28.2988" lon="-16.8575"><ele>215</ele></trkpt>
+    <trkpt lat="28.2940" lon="-16.8669"><ele>5</ele></trkpt>
+  </trkseg></trk>
+</gpx>

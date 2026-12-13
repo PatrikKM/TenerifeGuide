@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>PR-TF 58 Teno Alto – Buenavista del Norte (Camino del Risco)</name></metadata>
+  <trk><name>PR-TF 58</name><trkseg>
+    <trkpt lat="28.3414" lon="-16.8780"><ele>795</ele></trkpt>
+    <trkpt lat="28.3510" lon="-16.8695"><ele>580</ele></trkpt>
+    <trkpt lat="28.3620" lon="-16.8605"><ele>290</ele></trkpt>
+    <trkpt lat="28.3718" lon="-16.8515"><ele>115</ele></trkpt>
+  </trkseg></trk>
+</gpx>

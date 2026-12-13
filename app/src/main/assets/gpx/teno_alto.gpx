@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>TENO-ALTO Okruh Teno Alto (Self-Guided Loop Trail)</name></metadata>
+  <trk><name>TENO-ALTO</name><trkseg>
+    <trkpt lat="28.3414" lon="-16.8780"><ele>795</ele></trkpt>
+    <trkpt lat="28.3465" lon="-16.8835"><ele>830</ele></trkpt>
+    <trkpt lat="28.3425" lon="-16.8895"><ele>775</ele></trkpt>
+    <trkpt lat="28.3372" lon="-16.8832"><ele>750</ele></trkpt>
+    <trkpt lat="28.3414" lon="-16.8780"><ele>795</ele></trkpt>
+  </trkseg></trk>
+</gpx>

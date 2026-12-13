@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>PR-TF 53 Los Silos – Erjos (přes Cuevas Negras)</name></metadata>
+  <trk><name>PR-TF 53</name><trkseg>
+    <trkpt lat="28.3662" lon="-16.8173"><ele>110</ele></trkpt>
+    <trkpt lat="28.3568" lon="-16.8152"><ele>430</ele></trkpt>
+    <trkpt lat="28.3490" lon="-16.8130"><ele>690</ele></trkpt>
+    <trkpt lat="28.3376" lon="-16.8092"><ele>890</ele></trkpt>
+    <trkpt lat="28.3289" lon="-16.8044"><ele>1015</ele></trkpt>
+  </trkseg></trk>
+</gpx>

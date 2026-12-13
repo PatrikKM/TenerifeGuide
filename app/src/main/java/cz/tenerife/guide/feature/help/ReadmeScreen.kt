@@ -95,7 +95,7 @@ fun ReadmeScreen(
                                     color = colors.textPrimary
                                 )
                                 Text(
-                                    text = "Tenerife Průvodce v1.1.0",
+                                    text = "Tenerife Průvodce v1.2.0",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = colors.accentAmber
                                 )
@@ -146,12 +146,12 @@ fun ReadmeScreen(
                             "• Odjezdy: Živé i offline GTFS odjezdy a nezávislé hledání linek/zastávek po celém ostrově.\n" +
                             "• Od–Do: Vyhledávač přímých i přestupních tras (včetně menších zastávek jako Punta del Hidalgo).\n" +
                             "• Linky: Schéma ostrova (hlavní uzly T + důležité cíle) a detailní trasa každé linky na celou obrazovku.\n" +
-                            "• Treky: 36 tras s offline GPX soubory, upozorněním na permit (PRA-72 / PRA-18) a navigací.",
+                            "• Treky: 46 tras (23 Anaga, 12 Teno, 7 Los Gigantes, 4 Teide) s offline GPX soubory, upozorněním na permit (PRA-72 / PRA-18 / MASCA-GORGE) a navigací.",
                         "Tenerife Guide unifies TITSA bus timetables and Tenerife hiking trails (Anaga, Teide, Teno, Los Gigantes) with zero paid APIs, zero ads, and no accounts.\n" +
                             "• Departures: Live + offline GTFS departure board with island-wide stop/line search.\n" +
                             "• From–To: Direct and multi-transfer bus planner across small stops and hubs.\n" +
                             "• Lines: Interactive island schematic and fullscreen route diagrams.\n" +
-                            "• Treks: 36 trails with bundled offline GPX tracks, permit warnings (PRA-72 / PRA-18), and navigation."
+                            "• Treks: 46 trails (23 Anaga, 12 Teno, 7 Los Gigantes, 4 Teide) with bundled offline GPX tracks, permit warnings (PRA-72 / PRA-18 / MASCA-GORGE), and navigation."
                     )
                 )
             }
@@ -291,6 +291,17 @@ fun ReadmeScreen(
                     body = tr(
                         "U každé přestupní stanice (T) se zobrazuje ikonka počasí a teplota. Základem je okamžitý offline model podle nadmořské výšky, denní doby a mikroklimatu Tenerife (sever/jih/Teide) doplněný volitelným bezklíčovým textovým dotazem.",
                         "Every (T) transfer hub displays weather condition icons and temperature (°C) from an instant offline Tenerife altitude & microclimate estimator, optionally enriched without API keys."
+                    )
+                )
+            }
+
+            item(key = "readme_license") {
+                ReadmeSectionCard(
+                    icon = Icons.Outlined.Info,
+                    title = tr("Licence (MIT)", "License (MIT)"),
+                    body = tr(
+                        "© 2026 Patrik Mohler · Zdrojový kód aplikace Tenerife Průvodce je uvolněn pod svobodnou licencí MIT (viz soubor LICENSE v GitHub repozitáři).",
+                        "© 2026 Patrik Mohler · Tenerife Guide source code is released under the MIT License (see LICENSE in the GitHub repository)."
                     )
                 )
             }

@@ -22,33 +22,32 @@ class TrekCatalogJsonTest {
     private val buildMapyComUrl = BuildMapyComUrlUseCase()
 
     @Test
-    fun `bundled treks json parses cleanly with 36 treks, local GPX files and valid Tenerife coordinates`() {
+    fun `bundled treks json parses cleanly with 46 treks, local GPX files and valid Tenerife coordinates`() {
         val assetFile = locateCatalogAsset()
         val assetsRoot = assetFile.parentFile
         val catalog = json.decodeFromString<TrekCatalogDto>(assetFile.readText(Charsets.UTF_8))
 
         assertEquals(1, catalog.schemaVersion)
         assertEquals("Tenerife", catalog.island)
-        assertEquals(36, catalog.treks.size)
+        assertEquals(46, catalog.treks.size)
 
         val treks = catalog.treks.map { it.toDomain() }
         assertEquals(treks.size, treks.map { it.id }.toSet().size)
         assertEquals(23, treks.count { it.region == TrekRegion.ANAGA })
         assertEquals(7, treks.count { it.region == TrekRegion.LOS_GIGANTES })
         assertEquals(4, treks.count { it.region == TrekRegion.TEIDE })
-        assertEquals(2, treks.count { it.region == TrekRegion.TENO })
+        assertEquals(12, treks.count { it.region == TrekRegion.TENO })
         assertEquals(8, treks.count { it.gpxSource == "Wikiloc GPX" })
-        assertEquals(10, treks.count { it.gpxSource == "Offline GPX" })
-        assertEquals(34, treks.count { it.permitFree })
+        assertEquals(20, treks.count { it.gpxSource == "Offline GPX" })
+        assertEquals(43, treks.count { it.permitFree })
 
         val permitRequiredIds = treks.filterNot { it.permitFree }.map { it.id }.toSet()
         assertEquals(
-            setOf("anaga_pra_72_el_pijaral", "anaga_pra_18_monte_de_aguirre"),
+            setOf("anaga_pra_72_el_pijaral", "anaga_pra_18_monte_de_aguirre", "teno_masca_gorge"),
             permitRequiredIds
         )
 
         val bannedNonAnagaKeywords = listOf(
-            "masca",
             "barranco del infierno",
             "pico del teide",
             "pnt 10",
