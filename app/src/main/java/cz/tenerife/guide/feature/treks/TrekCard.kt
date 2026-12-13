@@ -105,9 +105,9 @@ fun TrekCard(
                     Icon(
                         imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                         contentDescription = if (isFavorite) {
-                            "Odebrat z oblíbených"
+                            tr("Odebrat z oblíbených", "Remove from favorites")
                         } else {
-                            "Přidat do oblíbených"
+                            tr("Přidat do oblíbených", "Add to favorites")
                         },
                         tint = if (isFavorite) {
                             MaterialTheme.colorScheme.error
@@ -119,13 +119,13 @@ fun TrekCard(
             }
 
             Text(
-                text = trek.name,
+                text = trek.localizedName(language),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
             Text(
-                text = "${trek.startPointName} → ${trek.endPointName}",
+                text = "${trek.localizedStartPoint(language)} → ${trek.localizedEndPoint(language)}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
@@ -153,7 +153,7 @@ fun TrekCard(
                             tint = MaterialTheme.colorScheme.error
                         )
                         Text(
-                            text = trek.permitNote
+                            text = trek.localizedPermitNote(language)
                                 ?: tr(
                                     "POZOR: Na tuto trasu je nutný bezplatný permit přes Tenerife ON.",
                                     "WARNING: This protected trail requires a free permit via Tenerife ON."

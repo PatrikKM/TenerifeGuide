@@ -25,6 +25,10 @@ import androidx.compose.ui.unit.dp
 import cz.tenerife.guide.core.model.transport.UpcomingTrip
 import cz.tenerife.guide.core.time.SystemCanaryClock
 import cz.tenerife.guide.core.ui.components.DelayStatusBadge
+import cz.tenerife.guide.core.ui.i18n.LocalAppLanguage
+import cz.tenerife.guide.core.ui.i18n.formatCountdownLocalized
+import cz.tenerife.guide.core.ui.i18n.localizeTransportText
+import cz.tenerife.guide.core.ui.i18n.tr
 import cz.tenerife.guide.core.ui.theme.BoardMonoStyles
 import cz.tenerife.guide.core.ui.theme.TenerifeGuideTheme
 import java.time.ZonedDateTime
@@ -42,6 +46,7 @@ fun UpcomingDeparturesSection(
     modifier: Modifier = Modifier
 ) {
     val colors = TenerifeGuideTheme.colors
+    val language = LocalAppLanguage.current
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -53,9 +58,9 @@ fun UpcomingDeparturesSection(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 val heading = if (upcomingTrips.size == 5 || upcomingTrips.isEmpty()) {
-                    "Následujících 5 spojů"
+                    tr("Následujících 5 spojů", "Next 5 departures")
                 } else {
-                    "Následující spoje (${upcomingTrips.size})"
+                    tr("Následující spoje (${upcomingTrips.size})", "Upcoming departures (${upcomingTrips.size})")
                 }
                 Text(
                     text = heading,
@@ -64,11 +69,20 @@ fun UpcomingDeparturesSection(
                 )
                 val subtitle = when {
                     isLastTripOfDay && upcomingTrips.isNotEmpty() ->
-                        "Poslední dnešní spoj · níže jsou první spoje zítra"
+                        tr(
+                            "Poslední dnešní spoj · níže jsou první spoje zítra",
+                            "Last trip today · first departures tomorrow below"
+                        )
                     upcomingTrips.isEmpty() ->
-                        "Linka $lineNumber · dnes již další spoje nejedou"
+                        tr(
+                            "Linka $lineNumber · dnes již další spoje nejedou",
+                            "Line $lineNumber · no further departures today"
+                        )
                     else ->
-                        "Linka $lineNumber · kliknutím přepnete trasu spoje"
+                        tr(
+                            "Linka $lineNumber · kliknutím přepnete trasu spoje",
+                            "Line $lineNumber · tap to inspect trip route"
+                        )
                 }
                 Text(
                     text = subtitle,
@@ -85,7 +99,7 @@ fun UpcomingDeparturesSection(
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentAmber)
                 ) {
                     Text(
-                        text = "Původní spoj",
+                        text = tr("Původní spoj", "Original trip"),
                         style = MaterialTheme.typography.labelMedium
                     )
                 }
@@ -100,7 +114,10 @@ fun UpcomingDeparturesSection(
                 border = BorderStroke(1.dp, colors.boardBorder)
             ) {
                 Text(
-                    text = "Toto je poslední naplánovaný spoj této linky ve zvoleném směru v aktuálním jízdním řádu.",
+                    text = tr(
+                        "Toto je poslední naplánovaný spoj této linky ve zvoleném směru v aktuálním jízdním řádu.",
+                        "This is the last scheduled departure of this line in the selected direction for today."
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textSecondary,
                     modifier = Modifier.padding(14.dp)
@@ -114,7 +131,7 @@ fun UpcomingDeparturesSection(
                 val isSelected = trip.tripId == activeTripId
                 val scheduledText = trip.scheduledDeparture.format(SystemCanaryClock.TIME_FORMATTER)
                 val minutesUntil = trip.minutesUntilDeparture(currentCanaryTime)
-                val countdownText = SystemCanaryClock.formatCountdown(minutesUntil)
+                val countdownText = SystemCanaryClock.formatCountdownLocalized(minutesUntil, language)
 
                 Surface(
                     modifier = Modifier
@@ -168,7 +185,7 @@ fun UpcomingDeparturesSection(
 
                                 trip.dayNote?.let { note ->
                                     Text(
-                                        text = note,
+                                        text = localizeTransportText(note, language),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = colors.modeSimulation,
                                         maxLines = 1,
@@ -204,9 +221,9 @@ fun UpcomingDeparturesSection(
                         ) {
                             Text(
                                 text = if (isSelected) {
-                                    "Zobrazeno na časové ose"
+                                    tr("Zobrazeno na časové ose", "Shown on timeline")
                                 } else {
-                                    "Zobrazit trasu spoje"
+                                    tr("Zobrazit trasu spoje", "View trip route")
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.textSecondary,

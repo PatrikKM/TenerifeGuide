@@ -50,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cz.tenerife.guide.core.data.transport.gtfs.GtfsSyncState
 import cz.tenerife.guide.core.data.transport.weather.StationWeatherInfo
@@ -67,6 +68,7 @@ import cz.tenerife.guide.core.ui.components.StationWeatherBadge
 import cz.tenerife.guide.core.ui.components.resolveWeatherForStation
 import cz.tenerife.guide.core.ui.i18n.AppLanguage
 import cz.tenerife.guide.core.ui.i18n.LocalAppLanguage
+import cz.tenerife.guide.core.ui.i18n.localizeTransportText
 import cz.tenerife.guide.core.ui.i18n.tr
 import cz.tenerife.guide.core.ui.theme.BoardMonoStyles
 import cz.tenerife.guide.core.ui.theme.TenerifeGuideTheme
@@ -118,7 +120,7 @@ fun BoardTopBar(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 AppTopBarBackButton(
                     onClick = onBackClick,
@@ -133,14 +135,15 @@ fun BoardTopBar(
                         .clickable(onClick = onOpenHelp)
                         .padding(horizontal = 4.dp, vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     AppTopBarBrandIcon(onClick = onOpenHelp)
                     Text(
                         text = tr("Tenerife Průvodce", "Tenerife Guide"),
                         style = MaterialTheme.typography.titleMedium,
                         color = colors.textPrimary,
-                        maxLines = 1
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
@@ -349,9 +352,9 @@ fun BoardTopBar(
                             Icon(
                                 imageVector = Icons.Rounded.Contrast,
                                 contentDescription = if (chromeState.highContrastEnabled) {
-                                    "Vypnout vysoký kontrast na slunce"
+                                    tr("Vypnout vysoký kontrast na slunce", "Disable high sunlight contrast")
                                 } else {
-                                    "Zapnout vysoký kontrast na slunce"
+                                    tr("Zapnout vysoký kontrast na slunce", "Enable high sunlight contrast")
                                 },
                                 tint = if (chromeState.highContrastEnabled) {
                                     colors.accentAmber
@@ -376,7 +379,7 @@ fun BoardTopBar(
                             } else {
                                 Icon(
                                     imageVector = Icons.Outlined.Refresh,
-                                    contentDescription = "Obnovit živá data",
+                                    contentDescription = tr("Obnovit živá data", "Refresh live data"),
                                     tint = colors.textPrimary,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -391,7 +394,7 @@ fun BoardTopBar(
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.MoreVert,
-                                    contentDescription = "Další možnosti",
+                                    contentDescription = tr("Další možnosti", "More options"),
                                     tint = colors.textPrimary,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -406,13 +409,19 @@ fun BoardTopBar(
                                     text = {
                                         Column {
                                             Text(
-                                                text = "Aktualizovat jízdní řády GTFS",
+                                                text = tr(
+                                                    "Aktualizovat jízdní řády GTFS",
+                                                    "Update GTFS timetables"
+                                                ),
                                                 style = MaterialTheme.typography.titleSmall,
                                                 color = colors.textPrimary
                                             )
                                             val subtitle = chromeState.gtfsLastUpdatedFormatted
-                                                ?.let { "Naposledy: $it" }
-                                                ?: "Stáhnout offline databázi TITSA"
+                                                ?.let { tr("Naposledy: $it", "Last updated: $it") }
+                                                ?: tr(
+                                                    "Stáhnout offline databázi TITSA",
+                                                    "Download offline TITSA database"
+                                                )
                                             Text(
                                                 text = subtitle,
                                                 style = MaterialTheme.typography.labelSmall,
@@ -436,7 +445,7 @@ fun BoardTopBar(
                                 DropdownMenuItem(
                                     text = {
                                         Text(
-                                            text = "Přidat stanici z GTFS",
+                                            text = tr("Přidat stanici z GTFS", "Add stop from GTFS"),
                                             style = MaterialTheme.typography.titleSmall,
                                             color = colors.textPrimary
                                         )
@@ -463,7 +472,7 @@ fun BoardTopBar(
                     if (chromeState.dataSourceMode == DataSourceMode.LIVE_TITSA &&
                         chromeState.lastLiveUpdatedFormatted != null
                     ) {
-                        add("Živě: ${chromeState.lastLiveUpdatedFormatted}")
+                        add(tr("Živě: ${chromeState.lastLiveUpdatedFormatted}", "Live: ${chromeState.lastLiveUpdatedFormatted}"))
                     }
                     chromeState.gtfsLastUpdatedFormatted?.let { updatedText ->
                         add("GTFS: $updatedText")
@@ -486,7 +495,7 @@ fun BoardTopBar(
     contextStation?.let { station ->
         StationContextMenuDialog(
             stationName = station.stationName,
-            subtitle = station.subtitle ?: station.city,
+            subtitle = localizeTransportText(station.subtitle ?: station.city, language),
             weather = resolveWeatherForStation(station, chromeState.stationWeatherMap),
             isFavorite = station.id in chromeState.favoriteStationIds,
             onDismiss = { contextStation = null },
@@ -527,21 +536,29 @@ private fun GtfsSyncProgressBanner(
                     tint = colors.accentAmber,
                     modifier = Modifier.size(18.dp)
                 )
+                val language = LocalAppLanguage.current
                 val statusLabel = when (syncState) {
                     is GtfsSyncState.Downloading -> {
                         val pct = syncState.progressPercent
                         if (pct != null) {
-                            "Stahování jízdních řádů TITSA… $pct %"
+                            tr(
+                                "Stahování jízdních řádů TITSA… $pct %",
+                                "Downloading TITSA timetables… $pct %"
+                            )
                         } else {
                             val mb = syncState.bytesDownloaded / (1024.0 * 1024.0)
-                            "Stahování jízdních řádů TITSA… %.1f MB".format(mb)
+                            tr(
+                                "Stahování jízdních řádů TITSA… %.1f MB".format(mb),
+                                "Downloading TITSA timetables… %.1f MB".format(mb)
+                            )
                         }
                     }
                     is GtfsSyncState.Importing -> {
+                        val translatedStage = localizeTransportText(syncState.stageLabel, language)
                         if (syncState.processedRows > 0) {
-                            "${syncState.stageLabel} (${syncState.processedRows} řádků)"
+                            "$translatedStage (${syncState.processedRows} ${tr("řádků", "rows")})"
                         } else {
-                            syncState.stageLabel
+                            translatedStage
                         }
                     }
                     else -> ""
@@ -620,7 +637,10 @@ private fun StationSelectorButton(
             )
             Spacer(modifier = Modifier.height(1.dp))
             Text(
-                text = selectedStation.subtitle ?: selectedStation.city,
+                text = localizeTransportText(
+                    selectedStation.subtitle ?: selectedStation.city,
+                    LocalAppLanguage.current
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.textSecondary,
                 softWrap = true,
@@ -632,7 +652,7 @@ private fun StationSelectorButton(
         }
         Icon(
             imageVector = Icons.Outlined.KeyboardArrowDown,
-            contentDescription = "Vybrat stanici",
+            contentDescription = tr("Vybrat stanici", "Select station"),
             tint = colors.textSecondary
         )
     }

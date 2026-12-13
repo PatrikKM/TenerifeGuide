@@ -59,6 +59,13 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    fun onSelectLanguage(language: AppLanguage) {
+        if (themeState.value.language == language) return
+        viewModelScope.launch {
+            trekPreferencesRepository.setLanguage(language)
+        }
+    }
+
     fun onToggleDemoMode(enabled: Boolean) {
         adaptiveDepartureRepository.enableSimulationPreview(enabled)
         viewModelScope.launch {

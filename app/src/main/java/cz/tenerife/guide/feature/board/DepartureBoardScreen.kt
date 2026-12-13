@@ -81,6 +81,7 @@ import cz.tenerife.guide.core.ui.components.resolveWeatherForStation
 import cz.tenerife.guide.core.ui.components.stationConfigToPlannerPlace
 import cz.tenerife.guide.core.ui.i18n.AppLanguage
 import cz.tenerife.guide.core.ui.i18n.LocalAppLanguage
+import cz.tenerife.guide.core.ui.i18n.localizeTransportText
 import cz.tenerife.guide.core.ui.i18n.tr
 import cz.tenerife.guide.core.ui.theme.TenerifeGuideTheme
 import cz.tenerife.guide.feature.board.components.AddStationDialog
@@ -158,8 +159,8 @@ fun DepartureBoardRouteScreen(
     LaunchedEffect(viewModel) {
         viewModel.syncErrorEvents.collectLatest { message ->
             val result = snackbarHostState.showSnackbar(
-                message = message,
-                actionLabel = "Opakovat",
+                message = localizeTransportText(message, language),
+                actionLabel = tr(language, "Opakovat", "Retry"),
                 duration = SnackbarDuration.Long
             )
             if (result == SnackbarResult.ActionPerformed) {
@@ -306,7 +307,11 @@ fun DepartureBoardScreen(
         scope.launch {
             snackbarHostState.currentSnackbarData?.dismiss()
             snackbarHostState.showSnackbar(
-                message = "Pro přechod vložte položku do vyhledávání nebo na ní dlouze podržte prst.",
+                message = tr(
+                    language,
+                    "Pro přechod vložte položku do vyhledávání nebo na ní dlouze podržte prst.",
+                    "To jump there, enter the item in Search above or long-press the row."
+                ),
                 duration = SnackbarDuration.Short
             )
         }
@@ -398,7 +403,11 @@ fun DepartureBoardScreen(
                     onClick = onToggleFavoritesFilter,
                     label = {
                         Text(
-                            text = if (favCount > 0) "Jen oblíbené ($favCount)" else "Jen oblíbené",
+                            text = if (favCount > 0) {
+                                tr("Jen oblíbené ($favCount)", "Favorites only ($favCount)")
+                            } else {
+                                tr("Jen oblíbené", "Favorites only")
+                            },
                             style = MaterialTheme.typography.labelMedium
                         )
                     },
@@ -434,7 +443,7 @@ fun DepartureBoardScreen(
                     onClick = { showDirectoryList = !showDirectoryList },
                     label = {
                         Text(
-                            text = "Stanice a oblíbené",
+                            text = tr("Stanice a oblíbené", "Stations & Favorites"),
                             style = MaterialTheme.typography.labelMedium
                         )
                     },
@@ -540,16 +549,22 @@ fun DepartureBoardScreen(
                                 }
                                 hasActiveGlobalQuery -> {
                                     BoardEmptyView(
-                                        title = "Žádný odpovídající spoj ani zastávka",
-                                        message = "Pro dotaz „${chromeState.searchQuery}“ nebyla na Tenerife nalezena žádná linka ani zastávka.",
-                                        actionLabel = "Zrušit hledání",
+                                        title = tr(
+                                            "Žádný odpovídající spoj ani zastávka",
+                                            "No matching trip or stop"
+                                        ),
+                                        message = tr(
+                                            "Pro dotaz „${chromeState.searchQuery}“ nebyla na Tenerife nalezena žádná linka ani zastávka.",
+                                            "No bus line or stop matching \"${chromeState.searchQuery}\" was found on Tenerife."
+                                        ),
+                                        actionLabel = tr("Zrušit hledání", "Clear search"),
                                         onActionClick = onClearSearch
                                     )
                                 }
                                 uiState.isMissingGtfsData -> {
                                     MissingGtfsPromptView(
                                         stationName = uiState.stationName,
-                                        description = uiState.reason,
+                                        description = localizeTransportText(uiState.reason, language),
                                         isDownloading = chromeState.isRefreshing,
                                         onDownloadGtfsClick = onDownloadGtfsClick,
                                         onPreviewSimulationClick = onPreviewSimulationClick
@@ -557,9 +572,9 @@ fun DepartureBoardScreen(
                                 }
                                 else -> {
                                     BoardEmptyView(
-                                        title = "Žádné naplánované odjezdy",
-                                        message = uiState.reason,
-                                        actionLabel = "Obnovit data",
+                                        title = tr("Žádné naplánované odjezdy", "No scheduled departures"),
+                                        message = localizeTransportText(uiState.reason, language),
+                                        actionLabel = tr("Obnovit data", "Refresh data"),
                                         onActionClick = onRefreshLiveClick
                                     )
                                 }
@@ -577,9 +592,18 @@ fun DepartureBoardScreen(
                             when {
                                 uiState.isFavoritesFilterEmpty -> {
                                     BoardEmptyView(
-                                        title = "Žádná oblíbená linka na této stanici",
-                                        message = "Dlouhým podržením přidejte linku nebo stanici do oblíbených.",
-                                        actionLabel = "Vypnout filtr oblíbených",
+                                        title = tr(
+                                            "Žádná oblíbená linka na této stanici",
+                                            "No favorite lines at this station"
+                                        ),
+                                        message = tr(
+                                            "Dlouhým podržením přidejte linku nebo stanici do oblíbených.",
+                                            "Long-press any line or station to add it to favorites."
+                                        ),
+                                        actionLabel = tr(
+                                            "Vypnout filtr oblíbených",
+                                            "Disable favorites filter"
+                                        ),
                                         onActionClick = onDisableFavoritesFilter
                                     )
                                 }
@@ -625,9 +649,12 @@ fun DepartureBoardScreen(
                                 }
                                 uiState.isFilteredEmpty -> {
                                     BoardEmptyView(
-                                        title = "Žádný odpovídající spoj",
-                                        message = "Pro dotaz „${chromeState.searchQuery}“ nebyla na této stanici ani v databázi nalezena žádná linka či zastávka.",
-                                        actionLabel = "Zrušit filtr",
+                                        title = tr("Žádný odpovídající spoj", "No matching connection"),
+                                        message = tr(
+                                            "Pro dotaz „${chromeState.searchQuery}“ nebyla na této stanici ani v databázi nalezena žádná linka či zastávka.",
+                                            "No line or stop matching \"${chromeState.searchQuery}\" was found at this station or in the database."
+                                        ),
+                                        actionLabel = tr("Zrušit filtr", "Clear filter"),
                                         onActionClick = onClearSearch
                                     )
                                 }
@@ -668,7 +695,10 @@ fun DepartureBoardScreen(
                                                 HorizontalDivider(color = colors.boardDivider)
                                                 Spacer(modifier = Modifier.height(6.dp))
                                                 Text(
-                                                    text = "DALŠÍ SHODY NA CELÉM TENERIFE",
+                                                    text = tr(
+                                                        "DALŠÍ SHODY NA CELÉM TENERIFE",
+                                                        "MORE MATCHES ACROSS TENERIFE"
+                                                    ),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = colors.accentAmber
                                                 )
@@ -746,7 +776,7 @@ fun DepartureBoardScreen(
         val isFav = target.stationId in chromeState.favoriteStationIds
         StationContextMenuDialog(
             stationName = target.name,
-            subtitle = target.subtitle,
+            subtitle = target.subtitle?.let { localizeTransportText(it, language) },
             weather = target.weather,
             isFavorite = isFav,
             onDismiss = { stationContextTarget = null },
@@ -782,7 +812,8 @@ private fun PlainFavoritesAndStationsList(
     modifier: Modifier = Modifier
 ) {
     val colors = TenerifeGuideTheme.colors
-    val favoriteStations = remember(chromeState.favoriteStationIds, chromeState.stations, chromeState.stationWeatherMap) {
+    val language = LocalAppLanguage.current
+    val favoriteStations = remember(chromeState.favoriteStationIds, chromeState.stations, chromeState.stationWeatherMap, language) {
         val stationById = chromeState.stations.associateBy { it.id }
         val nodeById = TitsaIslandNetworkData.nodes.associateBy { it.id }
         chromeState.favoriteStationIds.map { favId ->
@@ -792,7 +823,7 @@ private fun PlainFavoritesAndStationsList(
                 st != null -> StationContextTarget(
                     stationId = st.id,
                     name = st.stationName,
-                    subtitle = st.subtitle ?: st.city,
+                    subtitle = localizeTransportText(st.subtitle ?: st.city, language),
                     weather = resolveWeatherForStation(st, chromeState.stationWeatherMap),
                     isSelectableStation = true,
                     plannerPlace = stationConfigToPlannerPlace(st)
@@ -800,13 +831,13 @@ private fun PlainFavoritesAndStationsList(
                 node != null -> StationContextTarget(
                     stationId = node.id,
                     name = node.name,
-                    subtitle = node.region,
+                    subtitle = localizeTransportText(node.region, language),
                     weather = if (node.isTransferHub) chromeState.stationWeatherMap[node.id] else null,
                     isSelectableStation = false,
                     plannerPlace = PlannerPlace(
                         id = "node_${node.id}",
                         name = node.name,
-                        subtitle = node.region,
+                        subtitle = localizeTransportText(node.region, language),
                         nodeId = node.id,
                         x = node.x,
                         y = node.y
@@ -815,10 +846,14 @@ private fun PlainFavoritesAndStationsList(
                 else -> StationContextTarget(
                     stationId = favId,
                     name = favId,
-                    subtitle = "Oblíbená stanice",
+                    subtitle = tr(language, "Oblíbená stanice", "Favorite station"),
                     weather = chromeState.stationWeatherMap[favId],
                     isSelectableStation = false,
-                    plannerPlace = PlannerPlace(id = favId, name = favId, subtitle = "Oblíbená stanice")
+                    plannerPlace = PlannerPlace(
+                        id = favId,
+                        name = favId,
+                        subtitle = tr(language, "Oblíbená stanice", "Favorite station")
+                    )
                 )
             }
         }.sortedBy { it.name }
@@ -844,7 +879,10 @@ private fun PlainFavoritesAndStationsList(
                 border = BorderStroke(1.dp, colors.boardBorder)
             ) {
                 Text(
-                    text = "Prostý seznam: pro přechod na konkrétní stanici nebo linku ji vložte do vyhledávacího pole nebo na ní dlouze podržte prst.",
+                    text = tr(
+                        "Prostý seznam: pro přechod na konkrétní stanici nebo linku ji vložte do vyhledávacího pole nebo na ní dlouze podržte prst.",
+                        "Plain list: to open a station or line, type it in the search field or long-press the row."
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.textSecondary,
                     modifier = Modifier
@@ -856,7 +894,10 @@ private fun PlainFavoritesAndStationsList(
 
         item(key = "header_fav_stations") {
             Text(
-                text = "OBLÍBENÉ STANICE (${favoriteStations.size})",
+                text = tr(
+                    "OBLÍBENÉ STANICE (${favoriteStations.size})",
+                    "FAVORITE STATIONS (${favoriteStations.size})"
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.accentAmber
             )
@@ -864,7 +905,10 @@ private fun PlainFavoritesAndStationsList(
         if (favoriteStations.isEmpty()) {
             item(key = "empty_fav_stations") {
                 Text(
-                    text = "Zatím žádné oblíbené stanice. Dlouze podržte prst na libovolné stanici.",
+                    text = tr(
+                        "Zatím žádné oblíbené stanice. Dlouze podržte prst na libovolné stanici.",
+                        "No favorite stations yet. Long-press any station to add it."
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textMuted,
                     modifier = Modifier.padding(vertical = 4.dp)
@@ -885,7 +929,10 @@ private fun PlainFavoritesAndStationsList(
         item(key = "header_fav_lines") {
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "OBLÍBENÉ LINKY (${favoriteLines.size})",
+                text = tr(
+                    "OBLÍBENÉ LINKY (${favoriteLines.size})",
+                    "FAVORITE LINES (${favoriteLines.size})"
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.accentAmber
             )
@@ -893,7 +940,10 @@ private fun PlainFavoritesAndStationsList(
         if (favoriteLines.isEmpty()) {
             item(key = "empty_fav_lines") {
                 Text(
-                    text = "Zatím žádné oblíbené linky. Dlouze podržte prst na čísle linky.",
+                    text = tr(
+                        "Zatím žádné oblíbené linky. Dlouze podržte prst na čísle linky.",
+                        "No favorite lines yet. Long-press any bus line number."
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textMuted,
                     modifier = Modifier.padding(vertical = 4.dp)
@@ -929,14 +979,14 @@ private fun PlainFavoritesAndStationsList(
                             colorHex = route?.colorHex ?: 0xFFF59E0B
                         )
                         Text(
-                            text = route?.longName ?: "Autobusová linka TITSA $line",
+                            text = route?.longName ?: tr("Autobusová linka TITSA $line", "TITSA Bus Line $line"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.textPrimary,
                             modifier = Modifier.weight(1f)
                         )
                         Icon(
                             imageVector = Icons.Filled.Star,
-                            contentDescription = "Oblíbená linka",
+                            contentDescription = tr("Oblíbená linka", "Favorite line"),
                             tint = colors.accentAmber,
                             modifier = Modifier.size(18.dp)
                         )
@@ -948,7 +998,10 @@ private fun PlainFavoritesAndStationsList(
         item(key = "header_main_stations") {
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "HLAVNÍ STANICE (T) (${chromeState.stations.size})",
+                text = tr(
+                    "HLAVNÍ STANICE (T) (${chromeState.stations.size})",
+                    "MAIN STATIONS (T) (${chromeState.stations.size})"
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.accentAmber
             )
@@ -957,7 +1010,7 @@ private fun PlainFavoritesAndStationsList(
             val target = StationContextTarget(
                 stationId = station.id,
                 name = station.stationName,
-                subtitle = station.subtitle ?: station.city,
+                subtitle = localizeTransportText(station.subtitle ?: station.city, language),
                 weather = resolveWeatherForStation(station, chromeState.stationWeatherMap),
                 isSelectableStation = true,
                 plannerPlace = stationConfigToPlannerPlace(station)
@@ -1033,7 +1086,7 @@ private fun PlainStationRow(
             if (isFavorite) {
                 Icon(
                     imageVector = Icons.Filled.Star,
-                    contentDescription = "Oblíbená stanice",
+                    contentDescription = tr("Oblíbená stanice", "Favorite station"),
                     tint = colors.accentAmber,
                     modifier = Modifier.size(18.dp)
                 )
@@ -1069,7 +1122,10 @@ private fun IndependentGlobalSearchList(
                 border = BorderStroke(1.dp, colors.accentAmber.copy(alpha = 0.5f))
             ) {
                 Text(
-                    text = "Na stanici $activeStationName tento spoj neodjíždí — výsledky nezávislého vyhledávání na Tenerife:",
+                    text = tr(
+                        "Na stanici $activeStationName tento spoj neodjíždí — výsledky nezávislého vyhledávání na Tenerife:",
+                        "Not departing from $activeStationName — independent Tenerife-wide search results:"
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textPrimary,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
@@ -1105,7 +1161,7 @@ private fun LazyListScope.globalSearchItems(
     if (matchingRoutes.isNotEmpty()) {
         item(key = "global_routes_header") {
             Text(
-                text = "LINKY TITSA (${matchingRoutes.size})",
+                text = tr("LINKY TITSA (${matchingRoutes.size})", "TITSA LINES (${matchingRoutes.size})"),
                 style = MaterialTheme.typography.labelSmall,
                 color = TenerifeGuideTheme.colors.textSecondary
             )
@@ -1128,7 +1184,10 @@ private fun LazyListScope.globalSearchItems(
     if (matchingStations.isNotEmpty()) {
         item(key = "global_stations_header") {
             Text(
-                text = "STANICE A ZASTÁVKY (${matchingStations.size})",
+                text = tr(
+                    "STANICE A ZASTÁVKY (${matchingStations.size})",
+                    "STATIONS & STOPS (${matchingStations.size})"
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = TenerifeGuideTheme.colors.textSecondary
             )
@@ -1190,7 +1249,10 @@ private fun GlobalRouteMatchCard(
                     maxLines = Int.MAX_VALUE
                 )
                 Text(
-                    text = "Klepnutím zobrazíte odjezdy · dlouhý stisk: menu",
+                    text = tr(
+                        "Klepnutím zobrazíte odjezdy · dlouhý stisk: menu",
+                        "Tap for departures · long-press: menu"
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.textSecondary
                 )
@@ -1198,14 +1260,14 @@ private fun GlobalRouteMatchCard(
             if (isFavorite) {
                 Icon(
                     imageVector = Icons.Filled.Star,
-                    contentDescription = "Oblíbená linka",
+                    contentDescription = tr("Oblíbená linka", "Favorite line"),
                     tint = colors.accentAmber,
                     modifier = Modifier.size(16.dp)
                 )
             }
             TextButton(onClick = onOpenLineDetail) {
                 Text(
-                    text = "Trasa",
+                    text = tr("Trasa", "Route"),
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.accentAmber
                 )
@@ -1257,7 +1319,7 @@ private fun GlobalStationMatchCard(
                     maxLines = Int.MAX_VALUE
                 )
                 Text(
-                    text = match.subtitle,
+                    text = localizeTransportText(match.subtitle, LocalAppLanguage.current),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.textSecondary,
                     softWrap = true,
@@ -1267,13 +1329,13 @@ private fun GlobalStationMatchCard(
             if (isFavorite) {
                 Icon(
                     imageVector = Icons.Filled.Star,
-                    contentDescription = "Oblíbená stanice",
+                    contentDescription = tr("Oblíbená stanice", "Favorite station"),
                     tint = colors.accentAmber,
                     modifier = Modifier.size(16.dp)
                 )
             }
             Text(
-                text = "Odjezdy",
+                text = tr("Odjezdy", "Departures"),
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.accentAmber
             )
@@ -1316,7 +1378,10 @@ private fun MissingGtfsPromptView(
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    text = "Reálná data TITSA zatím nejsou stažena",
+                    text = tr(
+                        "Reálná data TITSA zatím nejsou stažena",
+                        "Live/offline TITSA timetables not downloaded yet"
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary,
                     textAlign = TextAlign.Center
@@ -1340,9 +1405,9 @@ private fun MissingGtfsPromptView(
                 ) {
                     Text(
                         text = if (isDownloading) {
-                            "Probíhá stahování GTFS…"
+                            tr("Probíhá stahování GTFS…", "Downloading GTFS…")
                         } else {
-                            "Stáhnout jízdní řády TITSA"
+                            tr("Stáhnout jízdní řády TITSA", "Download TITSA timetables")
                         },
                         style = MaterialTheme.typography.labelMedium
                     )
@@ -1356,7 +1421,10 @@ private fun MissingGtfsPromptView(
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.textPrimary)
                 ) {
                     Text(
-                        text = "Zobrazit testovací data (Simulace)",
+                        text = tr(
+                            "Zobrazit testovací data (Simulace)",
+                            "Show sample departures (Demo)"
+                        ),
                         style = MaterialTheme.typography.labelMedium
                     )
                 }
@@ -1386,7 +1454,7 @@ private fun SimulationNoticeStrip(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Zobrazena testovací data",
+                text = tr("Zobrazena testovací data", "Showing demo departures"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary,
                 modifier = Modifier.weight(1f)
@@ -1397,7 +1465,7 @@ private fun SimulationNoticeStrip(
                 enabled = !isBusy
             ) {
                 Text(
-                    text = "Stáhnout GTFS",
+                    text = tr("Stáhnout GTFS", "Download GTFS"),
                     color = colors.accentAmber,
                     style = MaterialTheme.typography.labelMedium
                 )
@@ -1414,12 +1482,12 @@ private fun BoardColumnsHeader(modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
-            text = "LINKA · CÍL · DÁRSENA",
+            text = tr("LINKA · CÍL · DÁRSENA", "LINE · DESTINATION · BAY"),
             style = MaterialTheme.typography.labelSmall,
             color = colors.textMuted
         )
         Text(
-            text = "ODJEZD · ODPOČET",
+            text = tr("ODJEZD · ODPOČET", "DEPARTS · COUNTDOWN"),
             style = MaterialTheme.typography.labelSmall,
             color = colors.textSecondary
         )

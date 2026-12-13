@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import cz.tenerife.guide.core.data.transport.gtfs.StopGroupingHelper
+import cz.tenerife.guide.core.ui.i18n.tr
 import cz.tenerife.guide.core.ui.theme.TenerifeGuideTheme
 import cz.tenerife.guide.feature.lines.JourneyLeg
 import cz.tenerife.guide.feature.lines.RouteDiagramStop
@@ -381,7 +382,7 @@ fun SelectedRouteMapCanvas(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Add,
-                        contentDescription = "Přiblížit",
+                        contentDescription = tr("Přiblížit", "Zoom in"),
                         tint = colors.textPrimary,
                         modifier = Modifier.size(17.dp)
                     )
@@ -399,7 +400,7 @@ fun SelectedRouteMapCanvas(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Remove,
-                        contentDescription = "Oddálit",
+                        contentDescription = tr("Oddálit", "Zoom out"),
                         tint = colors.textPrimary,
                         modifier = Modifier.size(17.dp)
                     )
@@ -414,7 +415,7 @@ fun SelectedRouteMapCanvas(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.RestartAlt,
-                            contentDescription = "Obnovit pohled",
+                            contentDescription = tr("Obnovit pohled", "Reset view"),
                             tint = colors.accentAmber,
                             modifier = Modifier.size(17.dp)
                         )
@@ -431,7 +432,11 @@ fun SelectedRouteMapCanvas(
                             } else {
                                 Icons.Outlined.Fullscreen
                             },
-                            contentDescription = if (isFullscreen) "Ukončit celou obrazovku" else "Celá obrazovka",
+                            contentDescription = if (isFullscreen) {
+                                tr("Ukončit celou obrazovku", "Exit fullscreen")
+                            } else {
+                                tr("Celá obrazovka", "Fullscreen")
+                            },
                             tint = colors.accentAmber,
                             modifier = Modifier.size(17.dp)
                         )
@@ -442,9 +447,15 @@ fun SelectedRouteMapCanvas(
             val totalStops = plottedLegs.sumOf { it.points.size }
             Text(
                 text = if (isFullscreen) {
-                    "Přiblížit prsty ($totalStops zastávek) · Klepnutím zobrazíte detail zastávky"
+                    tr(
+                        "Přiblížit prsty ($totalStops zastávek) · Klepnutím zobrazíte detail zastávky",
+                        "Pinch to zoom ($totalStops stops) · Tap stop for details"
+                    )
                 } else {
-                    "Mapa trasy ($totalStops zastávek)"
+                    tr(
+                        "Mapa trasy ($totalStops zastávek)",
+                        "Route map ($totalStops stops)"
+                    )
                 },
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.textSecondary,

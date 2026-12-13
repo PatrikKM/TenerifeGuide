@@ -72,6 +72,7 @@ import cz.tenerife.guide.core.ui.components.resolveWeatherForStation
 import cz.tenerife.guide.core.ui.components.stationConfigToPlannerPlace
 import cz.tenerife.guide.core.ui.i18n.AppLanguage
 import cz.tenerife.guide.core.ui.i18n.LocalAppLanguage
+import cz.tenerife.guide.core.ui.i18n.localizeTransportText
 import cz.tenerife.guide.core.ui.i18n.tr
 import cz.tenerife.guide.core.ui.theme.TenerifeGuideTheme
 import cz.tenerife.guide.feature.lines.PlannerPlace
@@ -179,7 +180,7 @@ fun FavoritesScreen(
                 st != null -> FavoritesStationTarget(
                     stationId = st.id,
                     name = st.stationName,
-                    subtitle = st.subtitle ?: st.city,
+                    subtitle = localizeTransportText(st.subtitle ?: st.city, language),
                     weather = resolveWeatherForStation(st, uiState.stationWeatherMap),
                     isSelectableStation = true,
                     plannerPlace = stationConfigToPlannerPlace(st)
@@ -187,13 +188,13 @@ fun FavoritesScreen(
                 node != null -> FavoritesStationTarget(
                     stationId = node.id,
                     name = node.name,
-                    subtitle = node.region,
+                    subtitle = localizeTransportText(node.region, language),
                     weather = if (node.isTransferHub) uiState.stationWeatherMap[node.id] else null,
                     isSelectableStation = false,
                     plannerPlace = PlannerPlace(
                         id = "node_${node.id}",
                         name = node.name,
-                        subtitle = node.region,
+                        subtitle = localizeTransportText(node.region, language),
                         nodeId = node.id,
                         x = node.x,
                         y = node.y
@@ -202,10 +203,14 @@ fun FavoritesScreen(
                 else -> FavoritesStationTarget(
                     stationId = favId,
                     name = favId,
-                    subtitle = "Oblíbená stanice",
+                    subtitle = tr(language, "Oblíbená stanice", "Favorite station"),
                     weather = uiState.stationWeatherMap[favId],
                     isSelectableStation = false,
-                    plannerPlace = PlannerPlace(id = favId, name = favId, subtitle = "Oblíbená stanice")
+                    plannerPlace = PlannerPlace(
+                        id = favId,
+                        name = favId,
+                        subtitle = tr(language, "Oblíbená stanice", "Favorite station")
+                    )
                 )
             }
         }.sortedBy { it.name }
@@ -224,7 +229,11 @@ fun FavoritesScreen(
         scope.launch {
             snackbarHostState.currentSnackbarData?.dismiss()
             snackbarHostState.showSnackbar(
-                message = "Pro přechod vložte položku do vyhledávání nebo na ní dlouze podržte prst.",
+                message = tr(
+                    language,
+                    "Pro přechod vložte položku do vyhledávání nebo na ní dlouze podržte prst.",
+                    "To jump there, enter the item in Search above or long-press the row."
+                ),
                 duration = SnackbarDuration.Short
             )
         }
@@ -311,14 +320,17 @@ fun FavoritesScreen(
                             singleLine = true,
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(10.dp),
-                            placeholder = { Text("Zadejte stanici nebo linku…") },
+                            placeholder = { Text(tr("Zadejte stanici nebo linku…", "Enter stop or line…")) },
                             leadingIcon = {
                                 Icon(Icons.Outlined.Search, contentDescription = null)
                             },
                             trailingIcon = {
                                 if (searchInput.isNotEmpty()) {
                                     IconButton(onClick = { searchInput = "" }) {
-                                        Icon(Icons.Outlined.Clear, contentDescription = "Vymazat")
+                                        Icon(
+                                            Icons.Outlined.Clear,
+                                            contentDescription = tr("Vymazat", "Clear")
+                                        )
                                     }
                                 }
                             },
@@ -344,7 +356,7 @@ fun FavoritesScreen(
                                 contentColor = colors.boardBackground
                             )
                         ) {
-                            Text("Přejít")
+                            Text(tr("Přejít", "Go"))
                         }
                     }
 
@@ -354,7 +366,10 @@ fun FavoritesScreen(
                         border = BorderStroke(1.dp, colors.boardBorder)
                     ) {
                         Text(
-                            text = "Prostý seznam: krátké klepnutí nepřepíná. Pro přechod vložte položku výše do vyhledávání nebo dlouze podržte prst.",
+                            text = tr(
+                                "Prostý seznam: krátké klepnutí nepřepíná. Pro přechod vložte položku výše do vyhledávání nebo dlouze podržte prst.",
+                                "Plain list: short tap does not navigate. Type an item in Search above or long-press a row."
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.textSecondary,
                             modifier = Modifier
@@ -367,7 +382,10 @@ fun FavoritesScreen(
 
             item(key = "header_fav_stations") {
                 Text(
-                    text = "OBLÍBENÉ STANICE (${favoriteStationTargets.size})",
+                    text = tr(
+                        "OBLÍBENÉ STANICE (${favoriteStationTargets.size})",
+                        "FAVORITE STATIONS (${favoriteStationTargets.size})"
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.accentAmber
                 )
@@ -375,7 +393,10 @@ fun FavoritesScreen(
             if (favoriteStationTargets.isEmpty()) {
                 item(key = "empty_fav_stations") {
                     Text(
-                        text = "Zatím žádné oblíbené stanice. Dlouze podržte prst na libovolné stanici.",
+                        text = tr(
+                            "Zatím žádné oblíbené stanice. Dlouze podržte prst na libovolné stanici.",
+                            "No favorite stations yet. Long-press any station to add it."
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.textMuted
                     )
@@ -394,7 +415,10 @@ fun FavoritesScreen(
             item(key = "header_fav_lines") {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "OBLÍBENÉ LINKY (${sortedFavoriteLines.size})",
+                    text = tr(
+                        "OBLÍBENÉ LINKY (${sortedFavoriteLines.size})",
+                        "FAVORITE LINES (${sortedFavoriteLines.size})"
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.accentAmber
                 )
@@ -402,7 +426,10 @@ fun FavoritesScreen(
             if (sortedFavoriteLines.isEmpty()) {
                 item(key = "empty_fav_lines") {
                     Text(
-                        text = "Zatím žádné oblíbené linky. Dlouze podržte prst na čísle linky.",
+                        text = tr(
+                            "Zatím žádné oblíbené linky. Dlouze podržte prst na čísle linky.",
+                            "No favorite lines yet. Long-press any bus line number."
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.textMuted
                     )
@@ -442,14 +469,14 @@ fun FavoritesScreen(
                                 colorHex = route?.colorHex ?: 0xFFF59E0B
                             )
                             Text(
-                                text = route?.longName ?: "Linka TITSA $line",
+                                text = route?.longName ?: tr("Linka TITSA $line", "TITSA Line $line"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.textPrimary,
                                 modifier = Modifier.weight(1f)
                             )
                             Icon(
                                 imageVector = Icons.Filled.Star,
-                                contentDescription = "Oblíbená linka",
+                                contentDescription = tr("Oblíbená linka", "Favorite line"),
                                 tint = colors.accentAmber,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -461,7 +488,10 @@ fun FavoritesScreen(
             item(key = "header_fav_treks") {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "OBLÍBENÉ TREKY (${uiState.favoriteTreks.size})",
+                    text = tr(
+                        "OBLÍBENÉ TREKY (${uiState.favoriteTreks.size})",
+                        "FAVORITE TREKS (${uiState.favoriteTreks.size})"
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.accentAmber
                 )
@@ -469,7 +499,7 @@ fun FavoritesScreen(
             if (uiState.favoriteTreks.isEmpty()) {
                 item(key = "empty_fav_treks") {
                     Text(
-                        text = "Zatím žádné oblíbené treky.",
+                        text = tr("Zatím žádné oblíbené treky.", "No favorite treks yet."),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.textMuted
                     )
@@ -503,19 +533,19 @@ fun FavoritesScreen(
                             )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = trek.name,
+                                    text = trek.localizedName(language),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = colors.textPrimary
                                 )
                                 Text(
-                                    text = trek.trailCode.ifBlank { "Trek Tenerife" },
+                                    text = trek.trailCode.ifBlank { tr("Trek Tenerife", "Tenerife Trek") },
                                     style = MaterialTheme.typography.labelSmall,
                                     color = colors.textSecondary
                                 )
                             }
                             Icon(
                                 imageVector = Icons.Rounded.Favorite,
-                                contentDescription = "Oblíbený trek",
+                                contentDescription = tr("Oblíbený trek", "Favorite trek"),
                                 tint = MaterialTheme.colorScheme.error,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -527,7 +557,10 @@ fun FavoritesScreen(
             item(key = "header_main_stations") {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "HLAVNÍ STANICE (T) (${uiState.stations.size})",
+                    text = tr(
+                        "HLAVNÍ STANICE (T) (${uiState.stations.size})",
+                        "MAIN STATIONS (T) (${uiState.stations.size})"
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.accentAmber
                 )
@@ -536,7 +569,7 @@ fun FavoritesScreen(
                 val target = FavoritesStationTarget(
                     stationId = station.id,
                     name = station.stationName,
-                    subtitle = station.subtitle ?: station.city,
+                    subtitle = localizeTransportText(station.subtitle ?: station.city, language),
                     weather = resolveWeatherForStation(station, uiState.stationWeatherMap),
                     isSelectableStation = true,
                     plannerPlace = stationConfigToPlannerPlace(station)
@@ -589,7 +622,7 @@ fun FavoritesScreen(
     trekContextTarget?.let { trek ->
         AlertDialog(
             onDismissRequest = { trekContextTarget = null },
-            title = { Text(trek.name, style = MaterialTheme.typography.titleMedium) },
+            title = { Text(trek.localizedName(language), style = MaterialTheme.typography.titleMedium) },
             text = {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     TextButton(
@@ -603,7 +636,7 @@ fun FavoritesScreen(
                         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Rounded.Terrain, contentDescription = null)
                             Spacer(modifier = Modifier.width(10.dp))
-                            Text("Otevřít detail treku", modifier = Modifier.weight(1f))
+                            Text(tr("Otevřít detail treku", "Open trail details"), modifier = Modifier.weight(1f))
                         }
                     }
                     TextButton(
@@ -617,14 +650,14 @@ fun FavoritesScreen(
                         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Filled.Star, contentDescription = null)
                             Spacer(modifier = Modifier.width(10.dp))
-                            Text("Odebrat z oblíbených", modifier = Modifier.weight(1f))
+                            Text(tr("Odebrat z oblíbených", "Remove from favorites"), modifier = Modifier.weight(1f))
                         }
                     }
                 }
             },
             confirmButton = {
                 TextButton(onClick = { trekContextTarget = null }) {
-                    Text("Zavřít")
+                    Text(tr("Zavřít", "Close"))
                 }
             }
         )
@@ -687,7 +720,7 @@ private fun FavoritesStationRow(
             if (isFavorite) {
                 Icon(
                     imageVector = Icons.Filled.Star,
-                    contentDescription = "Oblíbená stanice",
+                    contentDescription = tr("Oblíbená stanice", "Favorite station"),
                     tint = colors.accentAmber,
                     modifier = Modifier.size(18.dp)
                 )

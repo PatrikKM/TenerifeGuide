@@ -26,6 +26,8 @@ enum class AppLanguage(
 
 val LocalAppLanguage = staticCompositionLocalOf { AppLanguage.CS }
 
+val LocalSelectLanguage = staticCompositionLocalOf<((AppLanguage) -> Unit)?> { null }
+
 /**
  * Returns the localized Czech or English string matching the current [LocalAppLanguage].
  */

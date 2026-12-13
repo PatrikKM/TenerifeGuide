@@ -54,6 +54,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import cz.tenerife.guide.core.data.transport.weather.StationWeatherInfo
+import cz.tenerife.guide.core.ui.i18n.LocalAppLanguage
+import cz.tenerife.guide.core.ui.i18n.localizeTransportText
+import cz.tenerife.guide.core.ui.i18n.tr
 import cz.tenerife.guide.core.ui.theme.TenerifeGuideTheme
 import cz.tenerife.guide.feature.lines.BusCorridor
 import cz.tenerife.guide.feature.lines.MinorMapStop
@@ -85,6 +88,7 @@ fun IslandTransitDiagram(
     onToggleFullscreen: (() -> Unit)? = null
 ) {
     val colors = TenerifeGuideTheme.colors
+    val language = LocalAppLanguage.current
     val density = LocalDensity.current
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
@@ -400,7 +404,7 @@ fun IslandTransitDiagram(
                     if (focusedMinorStop != null) {
                         val pos = project(focusedMinorStop.x, focusedMinorStop.y)
                         tryDrawLabel(
-                            text = focusedMinorStop.shortLabel,
+                            text = localizeTransportText(focusedMinorStop.shortLabel, language),
                             pos = pos,
                             textPx = 10.5.dp.toPx() * inverseDetailScale,
                             yOffset = 15.dp.toPx() * inverseDetailScale,
@@ -429,7 +433,7 @@ fun IslandTransitDiagram(
                         }
 
                         tryDrawLabel(
-                            text = node.shortLabel,
+                            text = localizeTransportText(node.shortLabel, language),
                             pos = pos,
                             textPx = textPx,
                             yOffset = yOffset,
@@ -473,7 +477,7 @@ fun IslandTransitDiagram(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Add,
-                        contentDescription = "Přiblížit",
+                        contentDescription = tr("Přiblížit", "Zoom in"),
                         tint = colors.textPrimary,
                         modifier = Modifier.size(18.dp)
                     )
@@ -491,7 +495,7 @@ fun IslandTransitDiagram(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Remove,
-                        contentDescription = "Oddálit",
+                        contentDescription = tr("Oddálit", "Zoom out"),
                         tint = colors.textPrimary,
                         modifier = Modifier.size(18.dp)
                     )
@@ -506,7 +510,7 @@ fun IslandTransitDiagram(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.RestartAlt,
-                            contentDescription = "Obnovit pohled",
+                            contentDescription = tr("Obnovit pohled", "Reset view"),
                             tint = colors.accentAmber,
                             modifier = Modifier.size(18.dp)
                         )
@@ -523,7 +527,11 @@ fun IslandTransitDiagram(
                             } else {
                                 Icons.Outlined.Fullscreen
                             },
-                            contentDescription = if (isFullscreen) "Ukončit celou obrazovku" else "Celá obrazovka",
+                            contentDescription = if (isFullscreen) {
+                                tr("Ukončit celou obrazovku", "Exit fullscreen")
+                            } else {
+                                tr("Celá obrazovka", "Fullscreen")
+                            },
                             tint = colors.accentAmber,
                             modifier = Modifier.size(18.dp)
                         )
@@ -532,7 +540,10 @@ fun IslandTransitDiagram(
             }
 
             Text(
-                text = "Hlavní uzly (T) a důležité cíle · Klepněte na bod",
+                text = tr(
+                    "Hlavní uzly (T) a důležité cíle · Klepněte na bod",
+                    "Transfer hubs (T) & key destinations · Tap a node"
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.textSecondary,
                 modifier = Modifier

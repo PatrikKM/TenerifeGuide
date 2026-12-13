@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import cz.tenerife.guide.core.ui.i18n.tr
 
 @Composable
 fun FieldWarningBox(
@@ -47,7 +48,7 @@ fun FieldWarningBox(
                     modifier = Modifier.size(22.dp)
                 )
                 Text(
-                    text = "Terénní poznámky a varování",
+                    text = tr("Terénní poznámky a varování", "Trail Notes & Warnings"),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onTertiaryContainer
                 )

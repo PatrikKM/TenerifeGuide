@@ -15,7 +15,10 @@
       "difficulty": "HARD",
       "startPointName": "Afur (náměstíčko u kostela)",
       "endPointName": "Afur (náměstíčko u kostela)",
-      "titsaBusLines": ["076", "946"],
+      "titsaBusLines": [
+        "076",
+        "946"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Linka 076 jezdí z La Laguny přes Cruz del Carmen přímo do Afuru (omezený počet spojů denně, nutno zkontrolovat návrat). Alternativně linka 946 do Taganany a začít okruh tam.",
       "description": "Královský horský a pobřežní okruh pohořím Anaga. Z horské osady Afur klesá zelenou roklí Barranco de Afur k divoké oblázkové pláži Playa de Tamadite, pokračuje po útesové stezce do historické Taganany a stoupá zpět přes mlžný hřeben a les Monte de las Vueltas.",
@@ -27,15 +30,44 @@
       ],
       "permitFree": true,
       "coordinates": {
-        "start": { "latitude": 28.5407, "longitude": -16.2313 },
-        "end": { "latitude": 28.5407, "longitude": -16.2313 },
+        "start": {
+          "latitude": 28.5407,
+          "longitude": -16.2313
+        },
+        "end": {
+          "latitude": 28.5407,
+          "longitude": -16.2313
+        },
         "waypoints": [
-          { "latitude": 28.5485, "longitude": -16.2225 },
-          { "latitude": 28.5558, "longitude": -16.2114 },
-          { "latitude": 28.5589, "longitude": -16.2289 },
-          { "latitude": 28.5468, "longitude": -16.2392 }
+          {
+            "latitude": 28.5485,
+            "longitude": -16.2225
+          },
+          {
+            "latitude": 28.5558,
+            "longitude": -16.2114
+          },
+          {
+            "latitude": 28.5589,
+            "longitude": -16.2289
+          },
+          {
+            "latitude": 28.5468,
+            "longitude": -16.2392
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 08: Afur – Playa de Tamadite – Taganana (Full Loop)",
+      "startPointNameEn": "Afur (church square)",
+      "endPointNameEn": "Afur (church square)",
+      "titsaAccessNotesEn": "Bus 076 runs from La Laguna via Cruz del Carmen directly to Afur (limited daily departures, check return times). Alternatively take bus 946 to Taganana and start the loop there.",
+      "descriptionEn": "Signature mountain and coastal loop in Anaga. Descends from mountain hamlet Afur along green Barranco de Afur to wild pebble beach Playa de Tamadite, traverses sea cliffs to historic Taganana, and climbs back via misty ridges and Monte de las Vueltas forest.",
+      "fieldWarningsEn": [
+        "Shade and water: A stream runs through Barranco de Afur, but drinking water is only available in Afur and Taganana. The beach section and climb above Taganana are exposed to sun — bring at least 2.5 L of water.",
+        "Exposed sections: The coastal traverse between Playa de Tamadite and Taganana runs above sea cliffs (unsuitable for severe vertigo).",
+        "Fog and slippery trail: Ridge above Afur is often covered in trade-wind mist; rocks and laurel forest roots get very slippery after rain.",
+        "Swimming: Strong rip currents and heavy surf year-round at Playa de Tamadite — swimming is strongly discouraged."
+      ]
     },
     {
       "id": "anaga_pr_tf_08_short",
@@ -49,7 +81,9 @@
       "difficulty": "MODERATE",
       "startPointName": "Taganana (centrum / zastávka TITSA)",
       "endPointName": "Taganana (centrum / zastávka TITSA)",
-      "titsaBusLines": ["946"],
+      "titsaBusLines": [
+        "946"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Přímá linka 946 ze Santa Cruz de Tenerife (Intercambiador) až do Taganany a na pobřeží Almáciga. Spolehlivé spojení během celého dne.",
       "description": "Kratší, ale velmi dramatická pobřežní varianta slavné stezky PR-TF 08. Z Taganany vede po starých kamenných chodnících nad rozbouřeným Atlantikem až k odlehlé pláži Playa de Tamadite u ústí rokle Afur a stejnou pobřežní linií se vrací zpět.",
@@ -61,14 +95,40 @@
       ],
       "permitFree": true,
       "coordinates": {
-        "start": { "latitude": 28.5589, "longitude": -16.2289 },
-        "end": { "latitude": 28.5589, "longitude": -16.2289 },
+        "start": {
+          "latitude": 28.5589,
+          "longitude": -16.2289
+        },
+        "end": {
+          "latitude": 28.5589,
+          "longitude": -16.2289
+        },
         "waypoints": [
-          { "latitude": 28.5612, "longitude": -16.2205 },
-          { "latitude": 28.5558, "longitude": -16.2114 },
-          { "latitude": 28.5605, "longitude": -16.2195 }
+          {
+            "latitude": 28.5612,
+            "longitude": -16.2205
+          },
+          {
+            "latitude": 28.5558,
+            "longitude": -16.2114
+          },
+          {
+            "latitude": 28.5605,
+            "longitude": -16.2195
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 08 (Shorter Variant): Taganana – Playa de Tamadite Out & Back",
+      "startPointNameEn": "Taganana (village center / TITSA stop)",
+      "endPointNameEn": "Taganana (village center / TITSA stop)",
+      "titsaAccessNotesEn": "Direct bus 946 from Santa Cruz de Tenerife (Intercambiador) to Taganana and the Almáciga coast. Reliable departures throughout the day.",
+      "descriptionEn": "Shorter yet dramatic coastal variant of famous trail PR-TF 08. Follows historic stone paths from Taganana high above the Atlantic waves to remote Playa de Tamadite at the mouth of Barranco de Afur and returns along the same clifftop route.",
+      "fieldWarningsEn": [
+        "Sun exposure: Almost the entire trail traverses open coastal slopes without tree shade. Bring a hat and high-SPF sunscreen.",
+        "Water and food: Small shops and restaurants are in Taganana; there is no water source along the trail.",
+        "Wind and exposure: Strong ocean winds blow on El Chorro cliff sections with narrow traverses assisted by chains.",
+        "Ocean danger: Entering the water at Playa de Tamadite is dangerous due to strong surf and currents."
+      ]
     },
     {
       "id": "anaga_pr_tf_10_full",
@@ -82,7 +142,12 @@
       "difficulty": "MODERATE",
       "startPointName": "Cruz del Carmen (návštěvnické centrum)",
       "endPointName": "Punta del Hidalgo (pobřeží / maják)",
-      "titsaBusLines": ["076", "273", "050", "105"],
+      "titsaBusLines": [
+        "076",
+        "273",
+        "050",
+        "105"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Ideální na autobus! Nahoru do Cruz del Carmen linky 076 nebo 273 z La Laguny. Z cíle v Punta del Hidalgo jezdí velmi často linka 050 (La Laguna) a 105 (Santa Cruz).",
       "description": "Jeden z nejkrásnějších jednosměrných přechodů na Kanárských ostrovech. Začíná v mlžném vavřínovém pralese u Cruz del Carmen, pokračuje přes vesničku Las Carboneras do jeskynní osady Chinamada a následně strmě klesá po útesové stezce až k oceánu v Punta del Hidalgo.",
@@ -94,15 +159,44 @@
       ],
       "permitFree": true,
       "coordinates": {
-        "start": { "latitude": 28.5308, "longitude": -16.2799 },
-        "end": { "latitude": 28.5738, "longitude": -16.3292 },
+        "start": {
+          "latitude": 28.5308,
+          "longitude": -16.2799
+        },
+        "end": {
+          "latitude": 28.5738,
+          "longitude": -16.3292
+        },
         "waypoints": [
-          { "latitude": 28.5522, "longitude": -16.2862 },
-          { "latitude": 28.5650, "longitude": -16.2950 },
-          { "latitude": 28.5665, "longitude": -16.3012 },
-          { "latitude": 28.5698, "longitude": -16.3168 }
+          {
+            "latitude": 28.5522,
+            "longitude": -16.2862
+          },
+          {
+            "latitude": 28.565,
+            "longitude": -16.295
+          },
+          {
+            "latitude": 28.5665,
+            "longitude": -16.3012
+          },
+          {
+            "latitude": 28.5698,
+            "longitude": -16.3168
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 10: Cruz del Carmen – Chinamada – Punta del Hidalgo",
+      "startPointNameEn": "Cruz del Carmen (Visitor Center)",
+      "endPointNameEn": "Punta del Hidalgo (coast / lighthouse)",
+      "titsaAccessNotesEn": "Ideal by bus! Take 076 or 273 from La Laguna up to Cruz del Carmen. Frequent buses 050 (La Laguna) and 105 (Santa Cruz) return from Punta del Hidalgo.",
+      "descriptionEn": "One of the finest point-to-point hikes in the Canary Islands. Starts in misty laurel forest at Cruz del Carmen, passes hamlet Las Carboneras and cave village Chinamada, then descends steeply down coastal cliffs to the ocean in Punta del Hidalgo.",
+      "fieldWarningsEn": [
+        "Knee strain: Over 1,300 m total descent down stone steps — trekking poles greatly reduce knee load.",
+        "Weather contrast: Cruz del Carmen is often cool, windy and misty (12–15 °C), while Punta del Hidalgo below is sunny and over 25 °C.",
+        "Water: Refreshments available in Las Carboneras and Chinamada; the lower descent below Mirador Aguaide has no shade.",
+        "Steep descent: Hairpin bends below Aguaide viewpoint drop beside steep slopes and stones get slick in rain."
+      ]
     },
     {
       "id": "anaga_pr_tf_10_short",
@@ -116,7 +210,10 @@
       "difficulty": "MODERATE",
       "startPointName": "Chinamada (jeskynní osada)",
       "endPointName": "Punta del Hidalgo (pobřeží)",
-      "titsaBusLines": ["050", "105"],
+      "titsaBusLines": [
+        "050",
+        "105"
+      ],
       "titsaAccessible": false,
       "titsaAccessNotes": "Chinamada nemá přímou zastávku TITSA – na start je nutný odvoz autem/taxi nebo cca 3,5 km chůze z Las Carboneras (linka 275). Z cíle v Punta del Hidalgo odjíždí linky 050 a 105.",
       "description": "Druhá, vyhlídkově nejatraktivnější polovina trasy PR-TF 10. Od unikátních skalních obydlí v Chinamadě prochází přes vyhlídku Mirador Aguaide s panoramatem na skalní masiv Los Dos Hermanos a strmou stezkou schází až k oceánu.",
@@ -127,13 +224,35 @@
       ],
       "permitFree": true,
       "coordinates": {
-        "start": { "latitude": 28.5650, "longitude": -16.2950 },
-        "end": { "latitude": 28.5738, "longitude": -16.3292 },
+        "start": {
+          "latitude": 28.565,
+          "longitude": -16.295
+        },
+        "end": {
+          "latitude": 28.5738,
+          "longitude": -16.3292
+        },
         "waypoints": [
-          { "latitude": 28.5665, "longitude": -16.3012 },
-          { "latitude": 28.5698, "longitude": -16.3168 }
+          {
+            "latitude": 28.5665,
+            "longitude": -16.3012
+          },
+          {
+            "latitude": 28.5698,
+            "longitude": -16.3168
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 10 (Lower Section): Chinamada – Punta del Hidalgo",
+      "startPointNameEn": "Chinamada (cave hamlet)",
+      "endPointNameEn": "Punta del Hidalgo (coast)",
+      "titsaAccessNotesEn": "Chinamada has no direct TITSA bus stop — arrive by car/taxi or walk ~3.5 km from Las Carboneras (bus 275). Buses 050 and 105 depart frequently from Punta del Hidalgo.",
+      "descriptionEn": "The most scenic lower half of PR-TF 10. From the iconic cave dwellings of Chinamada, crosses Mirador Aguaide overlooking rock spires Los Dos Hermanos and descends a steep coastal ridge to the Atlantic.",
+      "fieldWarningsEn": [
+        "Shade: Almost the entire descent follows an open western slope with no tree cover.",
+        "Knees and footwear: Very steep ~600 m descent over uneven stone steps; sturdy boots recommended.",
+        "Wind: Strong gusts frequently sweep across the ridge near Mirador Aguaide."
+      ]
     },
     {
       "id": "anaga_benijo_draguillo_faro",
@@ -147,7 +266,10 @@
       "difficulty": "HARD",
       "startPointName": "Benijo (horní část obce / rozcestník)",
       "endPointName": "Benijo (horní část obce / rozcestník)",
-      "titsaBusLines": ["946", "947"],
+      "titsaBusLines": [
+        "946",
+        "947"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Linka 946 jezdí ze Santa Cruz do sousední Almácigy (cca 1 km pěšky po pobřeží do Benija, vybrané spoje zajíždí až do Benija). Linka 947 obsluhuje horní Chamorgu na okruhu.",
       "description": "Divoký okruh na nejvýchodnějším cípu Tenerife. Z Benija vede nad mořskými útesy do zapadlé osady El Draguillo a přes palmovou oázu Las Palmas de Anaga k majáku Faro de Anaga, odkud stoupá do horské Chamorgy a hřebenem zpět nad Benijo.",
@@ -159,15 +281,44 @@
       ],
       "permitFree": true,
       "coordinates": {
-        "start": { "latitude": 28.5725, "longitude": -16.1942 },
-        "end": { "latitude": 28.5725, "longitude": -16.1942 },
+        "start": {
+          "latitude": 28.5725,
+          "longitude": -16.1942
+        },
+        "end": {
+          "latitude": 28.5725,
+          "longitude": -16.1942
+        },
         "waypoints": [
-          { "latitude": 28.5784, "longitude": -16.1747 },
-          { "latitude": 28.5802, "longitude": -16.1565 },
-          { "latitude": 28.5752, "longitude": -16.1356 },
-          { "latitude": 28.5733, "longitude": -16.1822 }
+          {
+            "latitude": 28.5784,
+            "longitude": -16.1747
+          },
+          {
+            "latitude": 28.5802,
+            "longitude": -16.1565
+          },
+          {
+            "latitude": 28.5752,
+            "longitude": -16.1356
+          },
+          {
+            "latitude": 28.5733,
+            "longitude": -16.1822
+          }
         ]
-      }
+      },
+      "nameEn": "Benijo – El Draguillo Loop (with Faro de Anaga Detour)",
+      "startPointNameEn": "Benijo (upper village trailhead)",
+      "endPointNameEn": "Benijo (upper village trailhead)",
+      "titsaAccessNotesEn": "Bus 946 runs from Santa Cruz to Almáciga (~1 km coastal walk to Benijo; selected trips continue directly to Benijo). Bus 947 serves upper Chamorga.",
+      "descriptionEn": "Wild loop on Tenerife's northeastern tip. Traverses sea cliffs from Benijo to tucked-away El Draguillo and palm oasis Las Palmas de Anaga toward Faro de Anaga lighthouse, climbing via Chamorga and the mountain crest back over Benijo.",
+      "fieldWarningsEn": [
+        "Distance and water: Long hike in a remote area with no shops along the way (only in Benijo and occasionally Chamorga). Carry 2.5–3 L of water.",
+        "Exposed cliffs: Coastal traverse between El Draguillo and Las Palmas de Anaga is narrow above ocean drops.",
+        "Fog and navigation: Dense mist and cold wind form quickly on the ridge above Chamorga (Roque Bermejo / Cruz del Draguillo).",
+        "Heat: The coastal stretch toward the lighthouse has zero shade and gets hot in summer."
+      ]
     },
     {
       "id": "anaga_roque_taborno",
@@ -181,7 +332,9 @@
       "difficulty": "MODERATE",
       "startPointName": "Taborno (náměstí u kostela)",
       "endPointName": "Taborno (náměstí u kostela)",
-      "titsaBusLines": ["275"],
+      "titsaBusLines": [
+        "275"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Linka 275 z La Laguny (Intercambiador) jezdí přímo do horské osady Taborno, několik spojů denně.",
       "description": "Krátký, ale dechberoucí okruh kolem ikonické čedičové věže Roque de Taborno přezdívané ‚Matterhorn Tenerife‘. Startuje přímo od kostelíka v Tabornu, obchází skalní masiv úzkou pěšinou nad propastí a nabízí výhledy na severní pobřeží Anagy.",
@@ -193,14 +346,40 @@
       ],
       "permitFree": true,
       "coordinates": {
-        "start": { "latitude": 28.5628, "longitude": -16.2667 },
-        "end": { "latitude": 28.5628, "longitude": -16.2667 },
+        "start": {
+          "latitude": 28.5628,
+          "longitude": -16.2667
+        },
+        "end": {
+          "latitude": 28.5628,
+          "longitude": -16.2667
+        },
         "waypoints": [
-          { "latitude": 28.5648, "longitude": -16.2662 },
-          { "latitude": 28.5666, "longitude": -16.2654 },
-          { "latitude": 28.5652, "longitude": -16.2644 }
+          {
+            "latitude": 28.5648,
+            "longitude": -16.2662
+          },
+          {
+            "latitude": 28.5666,
+            "longitude": -16.2654
+          },
+          {
+            "latitude": 28.5652,
+            "longitude": -16.2644
+          }
         ]
-      }
+      },
+      "nameEn": "Roque de Taborno Loop Trail",
+      "startPointNameEn": "Taborno (church square)",
+      "endPointNameEn": "Taborno (church square)",
+      "titsaAccessNotesEn": "Bus 275 from La Laguna Intercambiador runs directly to mountain hamlet Taborno several times daily.",
+      "descriptionEn": "Short yet breathtaking loop encircling the iconic basalt spire Roque de Taborno, dubbed 'the Matterhorn of Tenerife'. Starts at Taborno chapel, skirts precipitous ridges along a narrow path, and opens vast views over northern Anaga.",
+      "fieldWarningsEn": [
+        "Severe exposure: Northern and eastern traverses below Roque de Taborno are narrow above steep drops — unsuitable if you suffer from vertigo or in strong wind.",
+        "Footing: Sections lack guardrails and wet volcanic soil turns extremely slippery after rain.",
+        "Shade and water: No shade or public water tap on the loop; small bar/restaurant in Taborno village.",
+        "Parking: Very limited spaces in Taborno — arrive early or take bus 275."
+      ]
     },
     {
       "id": "anaga_pr_tf_05_chamorga_igueste",
@@ -214,7 +393,10 @@
       "difficulty": "MODERATE",
       "startPointName": "Chamorga (náměstíčko / zastávka TITSA)",
       "endPointName": "Igueste de San Andrés (zastávka TITSA)",
-      "titsaBusLines": ["947", "945"],
+      "titsaBusLines": [
+        "947",
+        "945"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Ze Santa Cruz do Chamorgy jede horská linka 947 (málo spojů denně, doporučujeme ranní odjezd). Z Igueste de San Andrés jezdí pravidelně linka 945 přes San Andrés zpět do Santa Cruz.",
       "description": "Klasický hřebenově-údolní přechod ze samého konce silnice v Chamorze přes vavřínové hřebeny Cabezo del Tejo a sedlo La Cumbrilla dolů malebným kaňonem Barranco de Igueste až k moři v Igueste de San Andrés.",
@@ -226,14 +408,40 @@
       ],
       "permitFree": true,
       "coordinates": {
-        "start": { "latitude": 28.5733, "longitude": -16.1822 },
-        "end": { "latitude": 28.5290, "longitude": -16.1550 },
+        "start": {
+          "latitude": 28.5733,
+          "longitude": -16.1822
+        },
+        "end": {
+          "latitude": 28.529,
+          "longitude": -16.155
+        },
         "waypoints": [
-          { "latitude": 28.5590, "longitude": -16.1748 },
-          { "latitude": 28.5468, "longitude": -16.1660 },
-          { "latitude": 28.5365, "longitude": -16.1602 }
+          {
+            "latitude": 28.559,
+            "longitude": -16.1748
+          },
+          {
+            "latitude": 28.5468,
+            "longitude": -16.166
+          },
+          {
+            "latitude": 28.5365,
+            "longitude": -16.1602
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 05: Chamorga – Igueste de San Andrés",
+      "startPointNameEn": "Chamorga (village square / TITSA stop)",
+      "endPointNameEn": "Igueste de San Andrés (TITSA stop)",
+      "titsaAccessNotesEn": "Bus 947 connects Santa Cruz and Chamorga (few trips daily, morning departure advised). Frequent bus 945 returns from Igueste de San Andrés via San Andrés to Santa Cruz.",
+      "descriptionEn": "Classic ridge-to-coast crossing from road's end in Chamorga over the laurel-clad crests of Cabezo del Tejo and La Cumbrilla pass, descending scenic Barranco de Igueste down to the sea.",
+      "fieldWarningsEn": [
+        "Microclimates: Upper Cabezo del Tejo section sits in dense laurel forest mist; lower Igueste gorge is hot and sun-exposed.",
+        "Water: No potable water along the route; carry sufficient supply from the start.",
+        "Descent: Long rocky downhill into Igueste stresses ankles and knees.",
+        "Bus 947: Check sparse departures of line 947 from Santa Cruz ahead of time."
+      ]
     },
     {
       "id": "anaga_bosque_enigmas",
@@ -247,7 +455,11 @@
       "difficulty": "EASY",
       "startPointName": "Mirador de Zapata / Cruz del Carmen",
       "endPointName": "Mirador de Zapata / Cruz del Carmen",
-      "titsaBusLines": ["076", "273", "275"],
+      "titsaBusLines": [
+        "076",
+        "273",
+        "275"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Snadno dostupné linkami 076, 273 a 275 z La Laguny (zastávka Cruz del Carmen, od ní cca 600 m k nástupu u Mirador de Zapata).",
       "description": "Nejoblíbenější volně přístupný okruh vavřínovým lesem (laurisilva) bez nutnosti permitu. Vede mechem porostlým pralesem s informačními tabulemi, vyhlídkou Llano de los Loros a hustým porostem vřesovců v oblasti El Moquinal.",
@@ -258,14 +470,39 @@
       ],
       "permitFree": true,
       "coordinates": {
-        "start": { "latitude": 28.5265, "longitude": -16.2819 },
-        "end": { "latitude": 28.5265, "longitude": -16.2819 },
+        "start": {
+          "latitude": 28.5265,
+          "longitude": -16.2819
+        },
+        "end": {
+          "latitude": 28.5265,
+          "longitude": -16.2819
+        },
         "waypoints": [
-          { "latitude": 28.5308, "longitude": -16.2799 },
-          { "latitude": 28.5295, "longitude": -16.2725 },
-          { "latitude": 28.5248, "longitude": -16.2768 }
+          {
+            "latitude": 28.5308,
+            "longitude": -16.2799
+          },
+          {
+            "latitude": 28.5295,
+            "longitude": -16.2725
+          },
+          {
+            "latitude": 28.5248,
+            "longitude": -16.2768
+          }
         ]
-      }
+      },
+      "nameEn": "Cruz del Carmen: Bosque de los Enigmas (Loop)",
+      "startPointNameEn": "Mirador de Zapata / Cruz del Carmen",
+      "endPointNameEn": "Mirador de Zapata / Cruz del Carmen",
+      "titsaAccessNotesEn": "Easily reached on buses 076, 273, and 275 from La Laguna (stop Cruz del Carmen, ~600 m walk to Mirador de Zapata trailhead).",
+      "descriptionEn": "Most popular permit-free laurel forest (laurisilva) loop in Anaga. Winds through moss-draped ancient woodland with interpretive panels, Llano de los Loros viewpoint, and dense tree heather in El Moquinal.",
+      "fieldWarningsEn": [
+        "Cool shade: Entire trail runs under deep canopy at ~900 m altitude. Pack a windproof jacket even when coastal beaches are hot.",
+        "Slippery path: Wooden steps and clay tracks are often damp from trade-wind fog.",
+        "No permit needed: Unlike nearby El Pijaral, this forest loop requires no reservation or fee."
+      ]
     },
     {
       "id": "anaga_sentidos_hiedras",
@@ -279,7 +516,11 @@
       "difficulty": "EASY",
       "startPointName": "Cruz del Carmen (návštěvnické centrum)",
       "endPointName": "Cruz del Carmen (návštěvnické centrum)",
-      "titsaBusLines": ["076", "273", "275"],
+      "titsaBusLines": [
+        "076",
+        "273",
+        "275"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Zastávka Cruz del Carmen přímo na startu trasy – linky 076, 273 a 275 z La Laguny jezdí pravidelně.",
       "description": "Spojení bezbariérové ‚Stezky smyslů‘ (Sendero de los Sentidos, okruh 3) s klidnou lesní trasou Pista de las Hiedras podél břečťanem obrostlých kmenů pralesa. Ideální pro pohodové poznání vavřínového lesa bez davů a bez permitu.",
@@ -290,15 +531,43 @@
       ],
       "permitFree": true,
       "coordinates": {
-        "start": { "latitude": 28.5308, "longitude": -16.2799 },
-        "end": { "latitude": 28.5308, "longitude": -16.2799 },
+        "start": {
+          "latitude": 28.5308,
+          "longitude": -16.2799
+        },
+        "end": {
+          "latitude": 28.5308,
+          "longitude": -16.2799
+        },
         "waypoints": [
-          { "latitude": 28.5322, "longitude": -16.2825 },
-          { "latitude": 28.5356, "longitude": -16.2925 },
-          { "latitude": 28.5378, "longitude": -16.2985 },
-          { "latitude": 28.5335, "longitude": -16.2875 }
+          {
+            "latitude": 28.5322,
+            "longitude": -16.2825
+          },
+          {
+            "latitude": 28.5356,
+            "longitude": -16.2925
+          },
+          {
+            "latitude": 28.5378,
+            "longitude": -16.2985
+          },
+          {
+            "latitude": 28.5335,
+            "longitude": -16.2875
+          }
         ]
-      }
+      },
+      "nameEn": "Cruz del Carmen: Path of the Senses & Pista de las Hiedras",
+      "startPointNameEn": "Cruz del Carmen (Visitor Center)",
+      "endPointNameEn": "Cruz del Carmen (Visitor Center)",
+      "titsaAccessNotesEn": "Cruz del Carmen bus stop is right at the trailhead — regular departures on buses 076, 273, and 275 from La Laguna.",
+      "descriptionEn": "Combines the accessible Path of the Senses (Trail 3) with peaceful forest track Pista de las Hiedras past ivy-wrapped laurel trunks. Ideal for experiencing laurisilva without crowds or permits.",
+      "fieldWarningsEn": [
+        "Mist and breeze: Cruz del Carmen sits right in the trade-wind cloud belt — expect mist, humidity, and breezy viewpoints.",
+        "Footwear: Sendero de los Sentidos uses wooden boardwalks, whereas Pista de las Hiedras is a natural muddy root track.",
+        "Facilities: Café, restrooms, and water fountain at Cruz del Carmen Visitor Center."
+      ]
     },
     {
       "id": "teide_pnt_03_roques_garcia",
@@ -312,7 +581,10 @@
       "difficulty": "EASY",
       "startPointName": "Mirador de la Ruleta (u Paradoru Teide)",
       "endPointName": "Mirador de la Ruleta (u Paradoru Teide)",
-      "titsaBusLines": ["342", "348"],
+      "titsaBusLines": [
+        "342",
+        "348"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Zastávka Parador del Teide přímo u startu: linka 342 z Costa Adeje a linka 348 z Puerto de la Cruz (jezdí obvykle 1–2x denně).",
       "description": "Nejslavnější volně přístupný okruh v kaldeře Las Cañadas přímo pod masivem sopky Teide. Prochází kolem skalního útvaru Roque Cinchado, skalní věže La Catedral a lávových polí Llano de Ucanca.",
@@ -323,14 +595,39 @@
       ],
       "permitFree": true,
       "coordinates": {
-        "start": { "latitude": 28.2232, "longitude": -16.6307 },
-        "end": { "latitude": 28.2232, "longitude": -16.6307 },
+        "start": {
+          "latitude": 28.2232,
+          "longitude": -16.6307
+        },
+        "end": {
+          "latitude": 28.2232,
+          "longitude": -16.6307
+        },
         "waypoints": [
-          { "latitude": 28.2238, "longitude": -16.6318 },
-          { "latitude": 28.2194, "longitude": -16.6352 },
-          { "latitude": 28.2175, "longitude": -16.6288 }
+          {
+            "latitude": 28.2238,
+            "longitude": -16.6318
+          },
+          {
+            "latitude": 28.2194,
+            "longitude": -16.6352
+          },
+          {
+            "latitude": 28.2175,
+            "longitude": -16.6288
+          }
         ]
-      }
+      },
+      "nameEn": "Teide NP – PNT 03: Roques de García (Loop)",
+      "startPointNameEn": "Mirador de la Ruleta (at Parador del Teide)",
+      "endPointNameEn": "Mirador de la Ruleta (at Parador del Teide)",
+      "titsaAccessNotesEn": "Parador del Teide stop is right at the start: bus 342 from Costa Adeje and bus 348 from Puerto de la Cruz (typically 1–2 trips daily).",
+      "descriptionEn": "Most famous permit-free loop in Las Cañadas caldera directly beneath Mount Teide. Circles Roque Cinchado pinnacle, La Catedral rock tower, and Llano de Ucanca lava plains.",
+      "fieldWarningsEn": [
+        "Altitude and UV: Trail sits around 2,100 m elevation — zero shade, intense UV radiation, and very dry air.",
+        "Cold wind: Mornings at Parador can be chilly and windy even when coasts are hot.",
+        "Loose gravel: Final climb from La Catedral back to Mirador de la Ruleta is steep on loose volcanic grit."
+      ]
     },
     {
       "id": "teide_pnt_02_arenas_negras",
@@ -344,7 +641,10 @@
       "difficulty": "MODERATE",
       "startPointName": "Návštěvnické centrum El Portillo",
       "endPointName": "Návštěvnické centrum El Portillo",
-      "titsaBusLines": ["342", "348"],
+      "titsaBusLines": [
+        "342",
+        "348"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Zastávka El Portillo na obou horských linkách 342 (Costa Adeje) a 348 (Puerto de la Cruz). Nutné hlídat odpolední odjezd zpět.",
       "description": "Působivý okruh sopečnou krajinou na severovýchodě kaldery. Stoupá přes pole bílé kručinky pod Montaña del Cerrillar k výhledům na Llano de Maja a klesá po svazích černého sopečného písku zpět do El Portillo.",
@@ -355,14 +655,39 @@
       ],
       "permitFree": true,
       "coordinates": {
-        "start": { "latitude": 28.3046, "longitude": -16.5666 },
-        "end": { "latitude": 28.3046, "longitude": -16.5666 },
+        "start": {
+          "latitude": 28.3046,
+          "longitude": -16.5666
+        },
+        "end": {
+          "latitude": 28.3046,
+          "longitude": -16.5666
+        },
         "waypoints": [
-          { "latitude": 28.3088, "longitude": -16.5782 },
-          { "latitude": 28.3012, "longitude": -16.5885 },
-          { "latitude": 28.2965, "longitude": -16.5762 }
+          {
+            "latitude": 28.3088,
+            "longitude": -16.5782
+          },
+          {
+            "latitude": 28.3012,
+            "longitude": -16.5885
+          },
+          {
+            "latitude": 28.2965,
+            "longitude": -16.5762
+          }
         ]
-      }
+      },
+      "nameEn": "Teide NP – PNT 02: Arenas Negras (Loop)",
+      "startPointNameEn": "El Portillo Visitor Center",
+      "endPointNameEn": "El Portillo Visitor Center",
+      "titsaAccessNotesEn": "El Portillo stop is served by mountain buses 342 (Costa Adeje) and 348 (Puerto de la Cruz). Watch afternoon return schedules carefully.",
+      "descriptionEn": "Striking volcanic loop on the northeast side of the caldera. Climbs past white broom scrub below Montaña del Cerrillar overlooking Llano de Maja and descends black volcanic ash slopes back to El Portillo.",
+      "fieldWarningsEn": [
+        "Zero shade: Entire route between 2,050–2,300 m elevation is under direct mountain sun. Bring at least 2 L water, sunglasses, and sunscreen.",
+        "Volcanic ash: Descent through black pumice and lapilli is steep and loose; ankle boots or gaiters help.",
+        "Water: Refill bottles and use restrooms only at El Portillo Visitor Center before starting."
+      ]
     },
     {
       "id": "teide_pnt_01_la_fortaleza",
@@ -376,7 +701,10 @@
       "difficulty": "EASY",
       "startPointName": "Návštěvnické centrum El Portillo",
       "endPointName": "Cuesta de la Fortaleza (severní hrana kaldery)",
-      "titsaBusLines": ["342", "348"],
+      "titsaBusLines": [
+        "342",
+        "348"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Start v El Portillo obsluhují linky 342 a 348. Z konce stezky u La Fortaleza není zastávka – pro autobusový návrat je nutné vrátit se pěšky stejnou cestou zpět do El Portillo (celkem ~10,8 km).",
       "description": "Příjemná, nenáročná stezka ze sopečné pouště u El Portillo přes údolí Cañada de los Guancheros až k majestátní červené stěně La Fortaleza, která tvoří severní hranu kaldery Las Cañadas s výhledy do údolí La Orotava.",
@@ -387,13 +715,35 @@
       ],
       "permitFree": true,
       "coordinates": {
-        "start": { "latitude": 28.3046, "longitude": -16.5666 },
-        "end": { "latitude": 28.2932, "longitude": -16.6145 },
+        "start": {
+          "latitude": 28.3046,
+          "longitude": -16.5666
+        },
+        "end": {
+          "latitude": 28.2932,
+          "longitude": -16.6145
+        },
         "waypoints": [
-          { "latitude": 28.3018, "longitude": -16.5840 },
-          { "latitude": 28.2975, "longitude": -16.6012 }
+          {
+            "latitude": 28.3018,
+            "longitude": -16.584
+          },
+          {
+            "latitude": 28.2975,
+            "longitude": -16.6012
+          }
         ]
-      }
+      },
+      "nameEn": "Teide NP – PNT 01: La Fortaleza",
+      "startPointNameEn": "El Portillo Visitor Center",
+      "endPointNameEn": "Cuesta de la Fortaleza (North Caldera Rim)",
+      "titsaAccessNotesEn": "Start in El Portillo is served by buses 342 and 348. No bus stop at La Fortaleza — for bus return, hike back the same way to El Portillo (~10.8 km total).",
+      "descriptionEn": "Gentle, scenic trail crossing the volcanic desert from El Portillo through Cañada de los Guancheros to the imposing red cliffs of La Fortaleza, forming the north rim of Las Cañadas over La Orotava valley.",
+      "fieldWarningsEn": [
+        "Sun and dryness: Minimal shade along the ~2,000 m high trail with strong UV exposure.",
+        "Return logistics: One-way trail with no transit at the far end — plan an out-and-back walk unless picking up by car near TF-21.",
+        "Rim chill: Cool trade-wind clouds frequently spill over Cuesta de la Fortaleza from La Orotava."
+      ]
     },
     {
       "id": "teno_erjos_monte_agua",
@@ -407,7 +757,10 @@
       "difficulty": "MODERATE",
       "startPointName": "Erjos (náměstíčko u kostela)",
       "endPointName": "Erjos (náměstíčko u kostela)",
-      "titsaBusLines": ["460", "325"],
+      "titsaBusLines": [
+        "460",
+        "325"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Přímé spojení do Erjos zajišťuje linka 460 (Icod de los Vinos – Guía de Isora / Costa Adeje) a vybrané spoje linky 325 (Puerto de la Cruz – Los Gigantes).",
       "description": "Rozmanitý okruh zeleným srdcem pohoří Teno bez nutnosti permitu. Z horské vesničky Erjos vstupuje do zachovalého vavřínového lesa Monte del Agua, otevírá výhledy na údolí El Palmar a přes osadu Las Portelas se vrací horským sedlem nad Santiago del Teide.",
@@ -418,15 +771,43 @@
       ],
       "permitFree": true,
       "coordinates": {
-        "start": { "latitude": 28.3289, "longitude": -16.8044 },
-        "end": { "latitude": 28.3289, "longitude": -16.8044 },
+        "start": {
+          "latitude": 28.3289,
+          "longitude": -16.8044
+        },
+        "end": {
+          "latitude": 28.3289,
+          "longitude": -16.8044
+        },
         "waypoints": [
-          { "latitude": 28.3320, "longitude": -16.8178 },
-          { "latitude": 28.3382, "longitude": -16.8295 },
-          { "latitude": 28.3333, "longitude": -16.8333 },
-          { "latitude": 28.3248, "longitude": -16.8190 }
+          {
+            "latitude": 28.332,
+            "longitude": -16.8178
+          },
+          {
+            "latitude": 28.3382,
+            "longitude": -16.8295
+          },
+          {
+            "latitude": 28.3333,
+            "longitude": -16.8333
+          },
+          {
+            "latitude": 28.3248,
+            "longitude": -16.819
+          }
         ]
-      }
+      },
+      "nameEn": "Teno Mountains: Erjos – Monte del Agua – Las Portelas",
+      "startPointNameEn": "Erjos (church square)",
+      "endPointNameEn": "Erjos (church square)",
+      "titsaAccessNotesEn": "Direct bus access to Erjos on line 460 (Icod de los Vinos – Costa Adeje) and selected line 325 trips (Puerto de la Cruz – Los Gigantes).",
+      "descriptionEn": "Diverse permit-free loop through the green heart of Teno Rural Park. Enters lush Monte del Agua laurel forest from Erjos, opens views across El Palmar valley, and returns via Las Portelas hamlet.",
+      "fieldWarningsEn": [
+        "Teno weather: Windward Monte del Agua can stay cool, misty, and muddy even when southern beaches are sunny.",
+        "Food and water: Bars/cafés only in Erjos and a small bar in Las Portelas; no water inside the forest.",
+        "Permit-free: Loop stays outside the paid Masca Gorge zone and needs no permit or booking."
+      ]
     },
     {
       "id": "los_gigantes_pr_tf_65_santiago_puerto",
@@ -440,7 +821,11 @@
       "difficulty": "MODERATE",
       "startPointName": "Santiago del Teide (náměstí / zastávka TITSA)",
       "endPointName": "Puerto de Santiago / Los Gigantes",
-      "titsaBusLines": ["325", "462", "460"],
+      "titsaBusLines": [
+        "325",
+        "462",
+        "460"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Jednosměrná trasa skvěle dostupná autobusy TITSA: do Santiago del Teide jezdí linky 325, 460 i 462; z cíle v Puerto de Santiago / Los Gigantes jedou zpět linky 325, 462 a pobřežní spoje.",
       "description": "Historická královská stezka Camino Real sestupující z horského městečka Santiago del Teide přes osadu El Molledo, vyhlídkové terasy El Retamar a obec Tamaimo až k útesům a přístavu Los Gigantes.",
@@ -451,15 +836,43 @@
       ],
       "permitFree": true,
       "coordinates": {
-        "start": { "latitude": 28.2958, "longitude": -16.8139 },
-        "end": { "latitude": 28.2439, "longitude": -16.8403 },
+        "start": {
+          "latitude": 28.2958,
+          "longitude": -16.8139
+        },
+        "end": {
+          "latitude": 28.2439,
+          "longitude": -16.8403
+        },
         "waypoints": [
-          { "latitude": 28.2860, "longitude": -16.8150 },
-          { "latitude": 28.2755, "longitude": -16.8178 },
-          { "latitude": 28.2680, "longitude": -16.8190 },
-          { "latitude": 28.2540, "longitude": -16.8290 }
+          {
+            "latitude": 28.286,
+            "longitude": -16.815
+          },
+          {
+            "latitude": 28.2755,
+            "longitude": -16.8178
+          },
+          {
+            "latitude": 28.268,
+            "longitude": -16.819
+          },
+          {
+            "latitude": 28.254,
+            "longitude": -16.829
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 65: Santiago del Teide – Tamaimo – Los Gigantes",
+      "startPointNameEn": "Santiago del Teide (square / TITSA stop)",
+      "endPointNameEn": "Puerto de Santiago / Los Gigantes",
+      "titsaAccessNotesEn": "Excellent one-way transit hike: take bus 325, 460, or 462 to Santiago del Teide; return from Puerto de Santiago / Los Gigantes via buses 325 or 462.",
+      "descriptionEn": "Historic Camino Real descending from highland Santiago del Teide via El Molledo, panoramic El Retamar terraces, and Tamaimo down to the cliffs and marina of Los Gigantes.",
+      "fieldWarningsEn": [
+        "Knee strain: Over 800 m cumulative descent on rocky paths — trekking poles recommended.",
+        "Heat and shade: Lower section past Tamaimo toward Puerto de Santiago is completely exposed to sun; water only in villages.",
+        "Footwear: Uneven volcanic rock and loose gravel require sturdy hiking shoes."
+      ]
     },
     {
       "id": "los_gigantes_tamaimo_guama_el_agujero",
@@ -473,7 +886,11 @@
       "difficulty": "MODERATE",
       "startPointName": "Tamaimo (kostel Santa Ana)",
       "endPointName": "Tamaimo (kostel Santa Ana)",
-      "titsaBusLines": ["325", "462", "460"],
+      "titsaBusLines": [
+        "325",
+        "462",
+        "460"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Zastávka Tamaimo leží přímo na trase linek 325 (Puerto de la Cruz – Los Gigantes), 460 a 462.",
       "description": "Vyhlídkový okruh přímo nad útesy Los Gigantes. Z Tamaima stoupá přes sedlo Cruz de los Misioneros na hřeben Montaña de Guama a ke skalnímu oknu El Agujero s dramatickými pohledy na mořské stěny i oceán.",
@@ -484,15 +901,43 @@
       ],
       "permitFree": true,
       "coordinates": {
-        "start": { "latitude": 28.2680, "longitude": -16.8190 },
-        "end": { "latitude": 28.2680, "longitude": -16.8190 },
+        "start": {
+          "latitude": 28.268,
+          "longitude": -16.819
+        },
+        "end": {
+          "latitude": 28.268,
+          "longitude": -16.819
+        },
         "waypoints": [
-          { "latitude": 28.2725, "longitude": -16.8264 },
-          { "latitude": 28.2750, "longitude": -16.8320 },
-          { "latitude": 28.2672, "longitude": -16.8356 },
-          { "latitude": 28.2644, "longitude": -16.8255 }
+          {
+            "latitude": 28.2725,
+            "longitude": -16.8264
+          },
+          {
+            "latitude": 28.275,
+            "longitude": -16.832
+          },
+          {
+            "latitude": 28.2672,
+            "longitude": -16.8356
+          },
+          {
+            "latitude": 28.2644,
+            "longitude": -16.8255
+          }
         ]
-      }
+      },
+      "nameEn": "Tamaimo – Cruz de los Misioneros – Montaña de Guama (Los Gigantes Views)",
+      "startPointNameEn": "Tamaimo (Santa Ana church)",
+      "endPointNameEn": "Tamaimo (Santa Ana church)",
+      "titsaAccessNotesEn": "Tamaimo bus stop lies directly on TITSA lines 325 (Puerto de la Cruz – Los Gigantes), 460, and 462.",
+      "descriptionEn": "Panoramic loop high above the Acantilados de Los Gigantes cliffs. Climbs from Tamaimo via Cruz de los Misioneros pass onto Montaña de Guama ridge and natural rock arch El Agujero.",
+      "fieldWarningsEn": [
+        "Exposed cliff edges: Ridge viewpoints at Montaña de Guama and El Agujero lack guardrails — stay back in strong gusts.",
+        "Zero shade: Exposed volcanic crest with no water stops along the trail; pack sun hat and ample water.",
+        "Steep scree: Rocky climbs and descents through loose volcanic gravel."
+      ]
     },
     {
       "id": "los_gigantes_pr_tf_65_1_risco_blanco",
@@ -506,7 +951,10 @@
       "difficulty": "MODERATE",
       "startPointName": "El Molledo (náměstíčko)",
       "endPointName": "El Molledo (náměstíčko)",
-      "titsaBusLines": ["325", "460"],
+      "titsaBusLines": [
+        "325",
+        "460"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Do osady El Molledo zajíždí linky 325 (z Los Gigantes i z Puerto de la Cruz) a 460 (Costa Adeje – Icod de los Vinos).",
       "description": "Kratší, ale velmi působivý výstup ze starobylé vesničky El Molledo mezi roklemi Barranco del Natero a Barranco Seco k výraznému bílému sopečnému dómu Risco Blanco (Chimayachi) nad Los Gigantes.",
@@ -517,14 +965,39 @@
       ],
       "permitFree": true,
       "coordinates": {
-        "start": { "latitude": 28.2860, "longitude": -16.8150 },
-        "end": { "latitude": 28.2860, "longitude": -16.8150 },
+        "start": {
+          "latitude": 28.286,
+          "longitude": -16.815
+        },
+        "end": {
+          "latitude": 28.286,
+          "longitude": -16.815
+        },
         "waypoints": [
-          { "latitude": 28.2845, "longitude": -16.8225 },
-          { "latitude": 28.2833, "longitude": -16.8294 },
-          { "latitude": 28.2852, "longitude": -16.8218 }
+          {
+            "latitude": 28.2845,
+            "longitude": -16.8225
+          },
+          {
+            "latitude": 28.2833,
+            "longitude": -16.8294
+          },
+          {
+            "latitude": 28.2852,
+            "longitude": -16.8218
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 65.1: El Molledo – Risco Blanco (Chimayachi)",
+      "startPointNameEn": "El Molledo (village square)",
+      "endPointNameEn": "El Molledo (village square)",
+      "titsaAccessNotesEn": "El Molledo is served by TITSA lines 325 (Los Gigantes / Puerto de la Cruz) and 460 (Costa Adeje – Icod de los Vinos).",
+      "descriptionEn": "Short yet striking climb from quiet El Molledo hamlet between Barranco del Natero and Barranco Seco up to the bright white volcanic dome of Risco Blanco overlooking Los Gigantes.",
+      "fieldWarningsEn": [
+        "Sun and wind: Open ridge up to Risco Blanco has no tree shade and can be windy.",
+        "Steep finish: Final approach to the white rock dome climbs steep loose stone.",
+        "Water: No large store in El Molledo — buy water beforehand."
+      ]
     },
     {
       "id": "los_gigantes_pr_tf_43_3_chinyero",
@@ -538,7 +1011,11 @@
       "difficulty": "MODERATE",
       "startPointName": "Santiago del Teide (centrum)",
       "endPointName": "Santiago del Teide (centrum)",
-      "titsaBusLines": ["325", "460", "462"],
+      "titsaBusLines": [
+        "325",
+        "460",
+        "462"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Výborné autobusové spojení ze směru Los Gigantes i Costa Adeje do Santiago del Teide linkami 325, 460 a 462.",
       "description": "Kultovní sopečná trasa z údolí nad Los Gigantes k nejmladšímu kráteru Tenerife – sopce Chinyero (erupce 1909). Střídá svěží borovicové lesy s ostrými poli černé lávy a výhledy na Teide.",
@@ -549,15 +1026,43 @@
       ],
       "permitFree": true,
       "coordinates": {
-        "start": { "latitude": 28.2958, "longitude": -16.8139 },
-        "end": { "latitude": 28.2958, "longitude": -16.8139 },
+        "start": {
+          "latitude": 28.2958,
+          "longitude": -16.8139
+        },
+        "end": {
+          "latitude": 28.2958,
+          "longitude": -16.8139
+        },
         "waypoints": [
-          { "latitude": 28.3035, "longitude": -16.7985 },
-          { "latitude": 28.3010, "longitude": -16.7745 },
-          { "latitude": 28.2948, "longitude": -16.7572 },
-          { "latitude": 28.2855, "longitude": -16.7895 }
+          {
+            "latitude": 28.3035,
+            "longitude": -16.7985
+          },
+          {
+            "latitude": 28.301,
+            "longitude": -16.7745
+          },
+          {
+            "latitude": 28.2948,
+            "longitude": -16.7572
+          },
+          {
+            "latitude": 28.2855,
+            "longitude": -16.7895
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 43.3 / PR-TF 43: Santiago del Teide – Chinyero Volcano (Loop)",
+      "startPointNameEn": "Santiago del Teide (center)",
+      "endPointNameEn": "Santiago del Teide (center)",
+      "titsaAccessNotesEn": "Frequent buses from Los Gigantes and Costa Adeje to Santiago del Teide on lines 325, 460, and 462.",
+      "descriptionEn": "Iconic volcanic loop climbing from above Los Gigantes to Tenerife's youngest crater — Chinyero volcano (1909 eruption). Alternates pine forest with black lava fields and views of Mount Teide.",
+      "fieldWarningsEn": [
+        "Protected reserve: Leaving marked trails or climbing directly onto the fragile cinder cone of Chinyero is prohibited.",
+        "Sharp lava: Lava flows feature jagged basalt and fine black dust — wear sturdy ankle boots.",
+        "Climate and water: Above 1,400 m elevation it feels cooler than the coast yet with high UV; no water on route."
+      ]
     },
     {
       "id": "los_gigantes_ruta_almendros",
@@ -571,7 +1076,11 @@
       "difficulty": "EASY",
       "startPointName": "Santiago del Teide (kostel San Fernando)",
       "endPointName": "Santiago del Teide (kostel San Fernando)",
-      "titsaBusLines": ["325", "460", "462"],
+      "titsaBusLines": [
+        "325",
+        "460",
+        "462"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Start v Santiago del Teide je obsluhován linkami 325 (z Los Gigantes), 460 i 462.",
       "description": "Vyhlášená mandloňová stezka v zázemí Los Gigantes (nejkrásnější v lednu a únoru v době květu). Propojuje Santiago del Teide s lávovou osadou Las Manchas a hrnčířskou vesničkou Arguayo s panoramaty na masiv Teide.",
@@ -582,15 +1091,43 @@
       ],
       "permitFree": true,
       "coordinates": {
-        "start": { "latitude": 28.2972, "longitude": -16.8139 },
-        "end": { "latitude": 28.2972, "longitude": -16.8139 },
+        "start": {
+          "latitude": 28.2972,
+          "longitude": -16.8139
+        },
+        "end": {
+          "latitude": 28.2972,
+          "longitude": -16.8139
+        },
         "waypoints": [
-          { "latitude": 28.2833, "longitude": -16.8014 },
-          { "latitude": 28.2745, "longitude": -16.8025 },
-          { "latitude": 28.2687, "longitude": -16.8081 },
-          { "latitude": 28.2860, "longitude": -16.8150 }
+          {
+            "latitude": 28.2833,
+            "longitude": -16.8014
+          },
+          {
+            "latitude": 28.2745,
+            "longitude": -16.8025
+          },
+          {
+            "latitude": 28.2687,
+            "longitude": -16.8081
+          },
+          {
+            "latitude": 28.286,
+            "longitude": -16.815
+          }
         ]
-      }
+      },
+      "nameEn": "Almond Blossom Trail: Santiago del Teide – Las Manchas – Arguayo",
+      "startPointNameEn": "Santiago del Teide (San Fernando church)",
+      "endPointNameEn": "Santiago del Teide (San Fernando church)",
+      "titsaAccessNotesEn": "Start in Santiago del Teide is served by lines 325 (from Los Gigantes), 460, and 462.",
+      "descriptionEn": "Famous almond blossom route above Los Gigantes (at peak bloom in January–February). Links Santiago del Teide with lava-surrounded Las Manchas and pottery village Arguayo beneath Teide panoramas.",
+      "fieldWarningsEn": [
+        "Sun: Open agricultural terraces and lava terrain offer little shade.",
+        "Services: Cafés and water are available in Santiago del Teide and Arguayo, none in Las Manchas.",
+        "Breeze: Mornings at ~1,000 m altitude can be brisk — pack a light windbreaker."
+      ]
     },
     {
       "id": "wikiloc_anaga_cruz_chinamada_batan_loop",
@@ -604,7 +1141,11 @@
       "difficulty": "HARD",
       "startPointName": "Cruz del Carmen (návštěvnické centrum)",
       "endPointName": "Cruz del Carmen (návštěvnické centrum)",
-      "titsaBusLines": ["076", "273", "275"],
+      "titsaBusLines": [
+        "076",
+        "273",
+        "275"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Start i cíl u návštěvnického centra Cruz del Carmen – pravidelné autobusy TITSA 076, 273 a 275 z La Laguny. Osadu El Batán obsluhuje i linka 275.",
       "description": "Velký okruh z vašeho GPX záznamu propojující mlžný vavřínový prales u Cruz del Carmen, skalní jeskynní osadu Chinamada a horskou vesničku El Batán s náročným návratovým stoupáním přes rokle Anagy.",
@@ -616,19 +1157,59 @@
       "permitFree": true,
       "gpxSource": "Wikiloc GPX",
       "coordinates": {
-        "start": { "latitude": 28.53149, "longitude": -16.28013 },
-        "end": { "latitude": 28.53151, "longitude": -16.28029 },
+        "start": {
+          "latitude": 28.53149,
+          "longitude": -16.28013
+        },
+        "end": {
+          "latitude": 28.53151,
+          "longitude": -16.28029
+        },
         "waypoints": [
-          { "latitude": 28.54047, "longitude": -16.27734 },
-          { "latitude": 28.54923, "longitude": -16.28094 },
-          { "latitude": 28.55887, "longitude": -16.28318 },
-          { "latitude": 28.55986, "longitude": -16.28734 },
-          { "latitude": 28.55211, "longitude": -16.29016 },
-          { "latitude": 28.54640, "longitude": -16.29460 },
-          { "latitude": 28.53969, "longitude": -16.28475 },
-          { "latitude": 28.53403, "longitude": -16.28597 }
+          {
+            "latitude": 28.54047,
+            "longitude": -16.27734
+          },
+          {
+            "latitude": 28.54923,
+            "longitude": -16.28094
+          },
+          {
+            "latitude": 28.55887,
+            "longitude": -16.28318
+          },
+          {
+            "latitude": 28.55986,
+            "longitude": -16.28734
+          },
+          {
+            "latitude": 28.55211,
+            "longitude": -16.29016
+          },
+          {
+            "latitude": 28.5464,
+            "longitude": -16.2946
+          },
+          {
+            "latitude": 28.53969,
+            "longitude": -16.28475
+          },
+          {
+            "latitude": 28.53403,
+            "longitude": -16.28597
+          }
         ]
-      }
+      },
+      "nameEn": "Cruz del Carmen – Chinamada – El Batán (Loop)",
+      "startPointNameEn": "Cruz del Carmen (Visitor Center)",
+      "endPointNameEn": "Cruz del Carmen (Visitor Center)",
+      "titsaAccessNotesEn": "Start and finish at Cruz del Carmen Visitor Center — regular TITSA buses 076, 273, and 275 from La Laguna. Bus 275 also serves El Batán.",
+      "descriptionEn": "Challenging GPX loop linking misty Cruz del Carmen laurisilva with cave village Chinamada and remote mountain hamlet El Batán, followed by a steep climb back through Anaga ravines.",
+      "fieldWarningsEn": [
+        "Shade and damp: Long stretches wind through humid laurel forest and steep ravines — roots get slick after rain.",
+        "Climb and water: Over 890 m ascent; refill water and food in Cruz del Carmen or El Batán.",
+        "Fog: Ridge above Chinamada and Cruz del Carmen often sees trade-wind mist and chilly gusts."
+      ]
     },
     {
       "id": "wikiloc_anaga_pr_tf_11_el_batan",
@@ -642,7 +1223,12 @@
       "difficulty": "MODERATE",
       "startPointName": "Cruz del Carmen (návštěvnické centrum)",
       "endPointName": "Punta del Hidalgo (pobřeží)",
-      "titsaBusLines": ["076", "273", "050", "105"],
+      "titsaBusLines": [
+        "076",
+        "273",
+        "050",
+        "105"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Jednosměrný přechod ideální pro autobus: do Cruz del Carmen linky 076 a 273 z La Laguny, zpět z Punta del Hidalgo časté linky 050 a 105.",
       "description": "Přesný GPX záznam oficiální hřebenově-údolní stezky PR-TF 11. Od Cruz del Carmen klesá zeleným kaňonem přes osadu El Batán a pokračuje úbočím s výhledy na oceán až do Punta del Hidalgo.",
@@ -654,19 +1240,59 @@
       "permitFree": true,
       "gpxSource": "Wikiloc GPX",
       "coordinates": {
-        "start": { "latitude": 28.53146, "longitude": -16.28030 },
-        "end": { "latitude": 28.56880, "longitude": -16.32503 },
+        "start": {
+          "latitude": 28.53146,
+          "longitude": -16.2803
+        },
+        "end": {
+          "latitude": 28.5688,
+          "longitude": -16.32503
+        },
         "waypoints": [
-          { "latitude": 28.53297, "longitude": -16.28701 },
-          { "latitude": 28.53909, "longitude": -16.28472 },
-          { "latitude": 28.54450, "longitude": -16.29373 },
-          { "latitude": 28.54770, "longitude": -16.30011 },
-          { "latitude": 28.54643, "longitude": -16.30718 },
-          { "latitude": 28.54936, "longitude": -16.31366 },
-          { "latitude": 28.55467, "longitude": -16.31388 },
-          { "latitude": 28.56109, "longitude": -16.31688 }
+          {
+            "latitude": 28.53297,
+            "longitude": -16.28701
+          },
+          {
+            "latitude": 28.53909,
+            "longitude": -16.28472
+          },
+          {
+            "latitude": 28.5445,
+            "longitude": -16.29373
+          },
+          {
+            "latitude": 28.5477,
+            "longitude": -16.30011
+          },
+          {
+            "latitude": 28.54643,
+            "longitude": -16.30718
+          },
+          {
+            "latitude": 28.54936,
+            "longitude": -16.31366
+          },
+          {
+            "latitude": 28.55467,
+            "longitude": -16.31388
+          },
+          {
+            "latitude": 28.56109,
+            "longitude": -16.31688
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 11: Cruz del Carmen – El Batán – Punta del Hidalgo",
+      "startPointNameEn": "Cruz del Carmen (Visitor Center)",
+      "endPointNameEn": "Punta del Hidalgo (coast)",
+      "titsaAccessNotesEn": "Ideal one-way bus hike: ride lines 076 or 273 from La Laguna to Cruz del Carmen, and return from Punta del Hidalgo on frequent buses 050 or 105.",
+      "descriptionEn": "Recorded GPX track of official PR-TF 11 ridge-and-gorge trail. Descends verdant canyons from Cruz del Carmen via El Batán hamlet and coastal slopes down to Punta del Hidalgo.",
+      "fieldWarningsEn": [
+        "Long descent: Over 1,300 m downhill to sea level is tough on knees — trekking poles advised.",
+        "Weather contrast: Upper forest stays cool and damp while lower slopes above Punta del Hidalgo are sunny.",
+        "Water: Refill bottles at Cruz del Carmen or the bar in El Batán."
+      ]
     },
     {
       "id": "wikiloc_anaga_punta_hidalgo_lomo_morro",
@@ -680,7 +1306,10 @@
       "difficulty": "MODERATE",
       "startPointName": "Mirador de Punta del Hidalgo",
       "endPointName": "Mirador de Punta del Hidalgo",
-      "titsaBusLines": ["050", "105"],
+      "titsaBusLines": [
+        "050",
+        "105"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Do Punta del Hidalgo jezdí pravidelně linky 050 (La Laguna) a 105 (Santa Cruz – La Laguna).",
       "description": "Vyhlídkový horský okruh z Punta del Hidalgo stoupající po úbočích údolí Río / Bejía na panoramatický hřeben Mirador en Lomo del Morro (547 m n. m.) s výhledy na severozápadní stěny Anagy a oceán.",
@@ -692,19 +1321,59 @@
       "permitFree": true,
       "gpxSource": "Wikiloc GPX",
       "coordinates": {
-        "start": { "latitude": 28.56991, "longitude": -16.31862 },
-        "end": { "latitude": 28.57150, "longitude": -16.31787 },
+        "start": {
+          "latitude": 28.56991,
+          "longitude": -16.31862
+        },
+        "end": {
+          "latitude": 28.5715,
+          "longitude": -16.31787
+        },
         "waypoints": [
-          { "latitude": 28.56083, "longitude": -16.31666 },
-          { "latitude": 28.55539, "longitude": -16.31254 },
-          { "latitude": 28.54906, "longitude": -16.31100 },
-          { "latitude": 28.54769, "longitude": -16.30478 },
-          { "latitude": 28.54705, "longitude": -16.30814 },
-          { "latitude": 28.55000, "longitude": -16.31389 },
-          { "latitude": 28.55475, "longitude": -16.31437 },
-          { "latitude": 28.56225, "longitude": -16.31774 }
+          {
+            "latitude": 28.56083,
+            "longitude": -16.31666
+          },
+          {
+            "latitude": 28.55539,
+            "longitude": -16.31254
+          },
+          {
+            "latitude": 28.54906,
+            "longitude": -16.311
+          },
+          {
+            "latitude": 28.54769,
+            "longitude": -16.30478
+          },
+          {
+            "latitude": 28.54705,
+            "longitude": -16.30814
+          },
+          {
+            "latitude": 28.55,
+            "longitude": -16.31389
+          },
+          {
+            "latitude": 28.55475,
+            "longitude": -16.31437
+          },
+          {
+            "latitude": 28.56225,
+            "longitude": -16.31774
+          }
         ]
-      }
+      },
+      "nameEn": "Punta del Hidalgo – Mirador Lomo del Morro (Loop)",
+      "startPointNameEn": "Mirador de Punta del Hidalgo",
+      "endPointNameEn": "Mirador de Punta del Hidalgo",
+      "titsaAccessNotesEn": "Frequent service to Punta del Hidalgo on buses 050 (La Laguna) and 105 (Santa Cruz – La Laguna).",
+      "descriptionEn": "Scenic mountain loop rising from Punta del Hidalgo above the Río / Bejía valley to panoramic Mirador en Lomo del Morro (547 m) with sweeping views of northwest Anaga walls and ocean.",
+      "fieldWarningsEn": [
+        "Sun exposure: Most of the climb above Punta del Hidalgo follows open treeless slopes.",
+        "Water: No public water points along the loop — bring at least 2 L per person.",
+        "Wind and footing: Lomo del Morro ridge catches ocean winds and stony trails can slide underfoot."
+      ]
     },
     {
       "id": "wikiloc_anaga_sentidos_2",
@@ -718,7 +1387,11 @@
       "difficulty": "EASY",
       "startPointName": "Cruz del Carmen (návštěvnické centrum)",
       "endPointName": "Cruz del Carmen (návštěvnické centrum)",
-      "titsaBusLines": ["076", "273", "275"],
+      "titsaBusLines": [
+        "076",
+        "273",
+        "275"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Zastávka Cruz del Carmen leží přímo u vstupu na stezku (linky 076, 273 a 275 z La Laguny).",
       "description": "Krátký, snadno schůdný lesní okruh č. 2 ‚Stezky smyslů‘ přímo u návštěvnického centra Cruz del Carmen podle GPX záznamu. Ideální rychlá procházka vavřínovým lesem bez nároků na fyzičku.",
@@ -729,15 +1402,42 @@
       "permitFree": true,
       "gpxSource": "Wikiloc GPX",
       "coordinates": {
-        "start": { "latitude": 28.53070, "longitude": -16.27990 },
-        "end": { "latitude": 28.53070, "longitude": -16.27990 },
+        "start": {
+          "latitude": 28.5307,
+          "longitude": -16.2799
+        },
+        "end": {
+          "latitude": 28.5307,
+          "longitude": -16.2799
+        },
         "waypoints": [
-          { "latitude": 28.52882, "longitude": -16.28027 },
-          { "latitude": 28.52763, "longitude": -16.28063 },
-          { "latitude": 28.52845, "longitude": -16.28089 },
-          { "latitude": 28.52998, "longitude": -16.28006 }
+          {
+            "latitude": 28.52882,
+            "longitude": -16.28027
+          },
+          {
+            "latitude": 28.52763,
+            "longitude": -16.28063
+          },
+          {
+            "latitude": 28.52845,
+            "longitude": -16.28089
+          },
+          {
+            "latitude": 28.52998,
+            "longitude": -16.28006
+          }
         ]
-      }
+      },
+      "nameEn": "Path of the Senses – Loop 2 (Déjate sorprender)",
+      "startPointNameEn": "Cruz del Carmen (Visitor Center)",
+      "endPointNameEn": "Cruz del Carmen (Visitor Center)",
+      "titsaAccessNotesEn": "Cruz del Carmen bus stop is right beside the trailhead (buses 076, 273, and 275 from La Laguna).",
+      "descriptionEn": "Short, easy forest Loop 2 of the 'Path of the Senses' beside Cruz del Carmen Visitor Center from recorded GPX. Ideal quick walk through ancient laurel woodland.",
+      "fieldWarningsEn": [
+        "Humidity and chill: Even on a short stroll, Cruz del Carmen is often misty and 8–10 °C cooler than the coast.",
+        "Boardwalks: Wooden walkways and stairs get slippery in drizzle."
+      ]
     },
     {
       "id": "wikiloc_los_gigantes_el_molledo_el_agujero",
@@ -751,7 +1451,10 @@
       "difficulty": "MODERATE",
       "startPointName": "El Molledo (zastávka / centrum)",
       "endPointName": "El Molledo (zastávka / centrum)",
-      "titsaBusLines": ["325", "460"],
+      "titsaBusLines": [
+        "325",
+        "460"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Do osady El Molledo zajíždí linky TITSA 325 (Puerto de la Cruz – Los Gigantes) a 460 (Icod – Costa Adeje).",
       "description": "Rozmanitý okruh podle GPX záznamu z horské vesničky El Molledo přes hřebeny a vyhlídku ke skalnímu oknu El Agujero vysoko nad útesy Los Gigantes a zpět úbočím údolí.",
@@ -763,19 +1466,59 @@
       "permitFree": true,
       "gpxSource": "Wikiloc GPX",
       "coordinates": {
-        "start": { "latitude": 28.28703, "longitude": -16.81376 },
-        "end": { "latitude": 28.28700, "longitude": -16.81374 },
+        "start": {
+          "latitude": 28.28703,
+          "longitude": -16.81376
+        },
+        "end": {
+          "latitude": 28.287,
+          "longitude": -16.81374
+        },
         "waypoints": [
-          { "latitude": 28.28260, "longitude": -16.82094 },
-          { "latitude": 28.27368, "longitude": -16.82191 },
-          { "latitude": 28.27249, "longitude": -16.82639 },
-          { "latitude": 28.26795, "longitude": -16.82988 },
-          { "latitude": 28.26722, "longitude": -16.83560 },
-          { "latitude": 28.27136, "longitude": -16.82966 },
-          { "latitude": 28.27763, "longitude": -16.82433 },
-          { "latitude": 28.28621, "longitude": -16.82184 }
+          {
+            "latitude": 28.2826,
+            "longitude": -16.82094
+          },
+          {
+            "latitude": 28.27368,
+            "longitude": -16.82191
+          },
+          {
+            "latitude": 28.27249,
+            "longitude": -16.82639
+          },
+          {
+            "latitude": 28.26795,
+            "longitude": -16.82988
+          },
+          {
+            "latitude": 28.26722,
+            "longitude": -16.8356
+          },
+          {
+            "latitude": 28.27136,
+            "longitude": -16.82966
+          },
+          {
+            "latitude": 28.27763,
+            "longitude": -16.82433
+          },
+          {
+            "latitude": 28.28621,
+            "longitude": -16.82184
+          }
         ]
-      }
+      },
+      "nameEn": "El Molledo – El Agujero (Loop above Los Gigantes)",
+      "startPointNameEn": "El Molledo (bus stop / center)",
+      "endPointNameEn": "El Molledo (bus stop / center)",
+      "titsaAccessNotesEn": "Served by TITSA lines 325 (Puerto de la Cruz – Los Gigantes) and 460 (Icod – Costa Adeje).",
+      "descriptionEn": "Varied GPX loop from hillside hamlet El Molledo along ridges and viewpoints to natural rock arch El Agujero high over Los Gigantes cliffs and back across the valley.",
+      "fieldWarningsEn": [
+        "Unfenced drops: El Agujero rock arch and cliff ledges lack barriers — keep safe distance in strong wind.",
+        "Sun and water: Exposed volcanic slopes with zero shade or water on route; bring at least 2 L.",
+        "Terrain: Rocky trails with steep loose-scree pitches."
+      ]
     },
     {
       "id": "wikiloc_los_gigantes_eye_of_god_el_bujero",
@@ -789,7 +1532,11 @@
       "difficulty": "MODERATE",
       "startPointName": "Sedlo nad Tamaimem (výchozí bod GPX)",
       "endPointName": "Sedlo nad Tamaimem (výchozí bod GPX)",
-      "titsaBusLines": ["325", "462", "460"],
+      "titsaBusLines": [
+        "325",
+        "462",
+        "460"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Nejbližší zastávky TITSA jsou v Tamaimu (linky 325, 460, 462), odkud lze pěšky nastoupit na okruh.",
       "description": "Přesná GPX trasa k ikonickému přírodnímu skalnímu oknu El Bujero / El Agujero (‚Oko Boha‘) nad útesy Los Gigantes. Nabízí intenzivní převýšení a jedny z nejlepších výhledů na západní pobřeží Tenerife.",
@@ -801,19 +1548,59 @@
       "permitFree": true,
       "gpxSource": "Wikiloc GPX",
       "coordinates": {
-        "start": { "latitude": 28.27328, "longitude": -16.82093 },
-        "end": { "latitude": 28.27329, "longitude": -16.82092 },
+        "start": {
+          "latitude": 28.27328,
+          "longitude": -16.82093
+        },
+        "end": {
+          "latitude": 28.27329,
+          "longitude": -16.82092
+        },
         "waypoints": [
-          { "latitude": 28.27175, "longitude": -16.82428 },
-          { "latitude": 28.27147, "longitude": -16.82739 },
-          { "latitude": 28.26826, "longitude": -16.83033 },
-          { "latitude": 28.26790, "longitude": -16.83487 },
-          { "latitude": 28.26850, "longitude": -16.83141 },
-          { "latitude": 28.26477, "longitude": -16.83200 },
-          { "latitude": 28.26306, "longitude": -16.82724 },
-          { "latitude": 28.26866, "longitude": -16.82256 }
+          {
+            "latitude": 28.27175,
+            "longitude": -16.82428
+          },
+          {
+            "latitude": 28.27147,
+            "longitude": -16.82739
+          },
+          {
+            "latitude": 28.26826,
+            "longitude": -16.83033
+          },
+          {
+            "latitude": 28.2679,
+            "longitude": -16.83487
+          },
+          {
+            "latitude": 28.2685,
+            "longitude": -16.83141
+          },
+          {
+            "latitude": 28.26477,
+            "longitude": -16.832
+          },
+          {
+            "latitude": 28.26306,
+            "longitude": -16.82724
+          },
+          {
+            "latitude": 28.26866,
+            "longitude": -16.82256
+          }
         ]
-      }
+      },
+      "nameEn": "El Bujero / El Agujero (Eye of God) – Loop above Los Gigantes",
+      "startPointNameEn": "Pass above Tamaimo (GPX trailhead)",
+      "endPointNameEn": "Pass above Tamaimo (GPX trailhead)",
+      "titsaAccessNotesEn": "Nearest TITSA bus stops are in Tamaimo (lines 325, 460, 462), with a short approach walk to the loop.",
+      "descriptionEn": "Precise GPX route to iconic natural rock window El Bujero / El Agujero ('Eye of God') overlooking Los Gigantes cliffs. Steep elevation gain rewarded by commanding west-coast views.",
+      "fieldWarningsEn": [
+        "Very exposed ledges: Steep unfenced drop-offs near El Bujero arch — not suitable if afraid of heights.",
+        "Zero shade: No shade or water anywhere on the trail; carry sun protection.",
+        "Footwear: Sharp volcanic rock and steep gradients demand proper hiking boots."
+      ]
     },
     {
       "id": "wikiloc_teide_pr_tf_72_paisaje_lunar",
@@ -827,7 +1614,10 @@
       "difficulty": "MODERATE",
       "startPointName": "Vilaflor (náměstí / zastávka TITSA)",
       "endPointName": "Vilaflor (náměstí / zastávka TITSA)",
-      "titsaBusLines": ["342", "482"],
+      "titsaBusLines": [
+        "342",
+        "482"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Do nejvýše položené obce Vilaflor jezdí z jihu (Los Cristianos / Costa Adeje) linka 482 a horská linka 342 na Teide.",
       "description": "Kompletní GPX okruh oficiální stezky PR-TF 72 z Vilafloru borovicovým lesem Corona Forestal až ke světlým sopečným věžím Paisaje Lunar (Měsíční krajina) v nadmořské výšce přes 1 900 m n. m.",
@@ -839,19 +1629,59 @@
       "permitFree": true,
       "gpxSource": "Wikiloc GPX",
       "coordinates": {
-        "start": { "latitude": 28.15903, "longitude": -16.63649 },
-        "end": { "latitude": 28.15903, "longitude": -16.63649 },
+        "start": {
+          "latitude": 28.15903,
+          "longitude": -16.63649
+        },
+        "end": {
+          "latitude": 28.15903,
+          "longitude": -16.63649
+        },
         "waypoints": [
-          { "latitude": 28.16380, "longitude": -16.62700 },
-          { "latitude": 28.17091, "longitude": -16.61878 },
-          { "latitude": 28.17242, "longitude": -16.60808 },
-          { "latitude": 28.18255, "longitude": -16.60605 },
-          { "latitude": 28.19043, "longitude": -16.60880 },
-          { "latitude": 28.18323, "longitude": -16.61560 },
-          { "latitude": 28.17173, "longitude": -16.61893 },
-          { "latitude": 28.16372, "longitude": -16.62713 }
+          {
+            "latitude": 28.1638,
+            "longitude": -16.627
+          },
+          {
+            "latitude": 28.17091,
+            "longitude": -16.61878
+          },
+          {
+            "latitude": 28.17242,
+            "longitude": -16.60808
+          },
+          {
+            "latitude": 28.18255,
+            "longitude": -16.60605
+          },
+          {
+            "latitude": 28.19043,
+            "longitude": -16.6088
+          },
+          {
+            "latitude": 28.18323,
+            "longitude": -16.6156
+          },
+          {
+            "latitude": 28.17173,
+            "longitude": -16.61893
+          },
+          {
+            "latitude": 28.16372,
+            "longitude": -16.62713
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 72: Vilaflor – Paisaje Lunar (Moon Landscape)",
+      "startPointNameEn": "Vilaflor (town square / TITSA stop)",
+      "endPointNameEn": "Vilaflor (town square / TITSA stop)",
+      "titsaAccessNotesEn": "Tenerife's highest town Vilaflor is served from Los Cristianos / Costa Adeje by bus 482 and mountain bus 342 toward Teide.",
+      "descriptionEn": "Complete GPX loop of official trail PR-TF 72 climbing from Vilaflor through Corona Forestal pine woods to the pale volcanic tuff spires of Paisaje Lunar above 1,900 m elevation.",
+      "fieldWarningsEn": [
+        "Elevation: Climbs from 1,377 m to 1,964 m — mornings and winter days are cold and breezy.",
+        "Thin shade: Sparse Canary pine forest provides only partial shade and there is no drinking water on route.",
+        "Fragile formations: View Paisaje Lunar towers from the designated overlook only; do not step on soft tuff."
+      ]
     },
     {
       "id": "wikiloc_teno_el_palmar_baracan_teno_alto",
@@ -865,7 +1695,9 @@
       "difficulty": "MODERATE",
       "startPointName": "El Palmar (údolí Buenavista)",
       "endPointName": "El Palmar (údolí Buenavista)",
-      "titsaBusLines": ["355"],
+      "titsaBusLines": [
+        "355"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Do údolí El Palmar jezdí z Buenavista del Norte a ze Santiago del Teide horská linka TITSA 355 (omezený počet spojů).",
       "description": "Krásný okruh ze zeleného údolí El Palmar přes hřeben Cumbre de Baracán na odlehlou náhorní plošinu Teno Alto s výhledy na celé pohoří Teno i ostrov La Gomera.",
@@ -877,19 +1709,59 @@
       "permitFree": true,
       "gpxSource": "Wikiloc GPX",
       "coordinates": {
-        "start": { "latitude": 28.34076, "longitude": -16.85039 },
-        "end": { "latitude": 28.34076, "longitude": -16.85039 },
+        "start": {
+          "latitude": 28.34076,
+          "longitude": -16.85039
+        },
+        "end": {
+          "latitude": 28.34076,
+          "longitude": -16.85039
+        },
         "waypoints": [
-          { "latitude": 28.33221, "longitude": -16.85119 },
-          { "latitude": 28.32814, "longitude": -16.85628 },
-          { "latitude": 28.33403, "longitude": -16.86236 },
-          { "latitude": 28.33486, "longitude": -16.87250 },
-          { "latitude": 28.34135, "longitude": -16.87798 },
-          { "latitude": 28.34118, "longitude": -16.87165 },
-          { "latitude": 28.33922, "longitude": -16.86478 },
-          { "latitude": 28.34125, "longitude": -16.86048 }
+          {
+            "latitude": 28.33221,
+            "longitude": -16.85119
+          },
+          {
+            "latitude": 28.32814,
+            "longitude": -16.85628
+          },
+          {
+            "latitude": 28.33403,
+            "longitude": -16.86236
+          },
+          {
+            "latitude": 28.33486,
+            "longitude": -16.8725
+          },
+          {
+            "latitude": 28.34135,
+            "longitude": -16.87798
+          },
+          {
+            "latitude": 28.34118,
+            "longitude": -16.87165
+          },
+          {
+            "latitude": 28.33922,
+            "longitude": -16.86478
+          },
+          {
+            "latitude": 28.34125,
+            "longitude": -16.86048
+          }
         ]
-      }
+      },
+      "nameEn": "El Palmar – Cumbre de Baracán – Teno Alto (Loop)",
+      "startPointNameEn": "El Palmar (Buenavista valley)",
+      "endPointNameEn": "El Palmar (Buenavista valley)",
+      "titsaAccessNotesEn": "Mountain bus 355 links Buenavista del Norte and Santiago del Teide through El Palmar valley (limited daily service).",
+      "descriptionEn": "Scenic loop from lush El Palmar valley across Cumbre de Baracán ridge to remote upland plateau Teno Alto with sweeping panoramas of Teno Rural Park and La Gomera.",
+      "fieldWarningsEn": [
+        "Wind and clouds: Weather shifts rapidly on Cumbre de Baracán ridge and Teno Alto, often with brisk wind and fog.",
+        "Refreshments: A small cheese shop/bar occasionally opens in Teno Alto, yet always pack your own water.",
+        "Permit-free: Open public loop in Teno requiring no booking or fee."
+      ]
     },
     {
       "id": "anaga_pr_tf_01_las_mercedes_cruz_carmen",
@@ -903,7 +1775,11 @@
       "difficulty": "EASY",
       "startPointName": "Las Mercedes (zastávka / centrum)",
       "endPointName": "Cruz del Carmen (návštěvnické centrum)",
-      "titsaBusLines": ["076", "273", "275"],
+      "titsaBusLines": [
+        "076",
+        "273",
+        "275"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Snadné spojení autobusy TITSA 076, 273 a 275 z La Laguny mezi Las Mercedes a Cruz del Carmen.",
       "description": "Krátká lesní výstupová stezka ze zelené vesničky Las Mercedes stinným vavřínovým lesem až k návštěvnickému centru Cruz del Carmen.",
@@ -915,13 +1791,34 @@
       "gpxSource": "Offline GPX",
       "gpxFile": "gpx/pr_tf_01.gpx",
       "coordinates": {
-        "start": { "latitude": 28.5260, "longitude": -16.2983 },
-        "end": { "latitude": 28.5308, "longitude": -16.2799 },
+        "start": {
+          "latitude": 28.526,
+          "longitude": -16.2983
+        },
+        "end": {
+          "latitude": 28.5308,
+          "longitude": -16.2799
+        },
         "waypoints": [
-          { "latitude": 28.5266, "longitude": -16.2912 },
-          { "latitude": 28.5282, "longitude": -16.2855 }
+          {
+            "latitude": 28.5266,
+            "longitude": -16.2912
+          },
+          {
+            "latitude": 28.5282,
+            "longitude": -16.2855
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 01: Las Mercedes – Cruz del Carmen",
+      "startPointNameEn": "Las Mercedes (bus stop / village center)",
+      "endPointNameEn": "Cruz del Carmen (Visitor Center)",
+      "titsaAccessNotesEn": "Frequent TITSA buses 076, 273, and 275 from La Laguna connect Las Mercedes and Cruz del Carmen.",
+      "descriptionEn": "Short shaded forest climb ascending from leafy Las Mercedes village through lush laurisilva woodland up to Cruz del Carmen Visitor Center.",
+      "fieldWarningsEn": [
+        "Damp and shaded: Trail winds through laurel forest where tree roots and stones get slick after rain.",
+        "Cooler air: Cruz del Carmen is typically 5–8 °C cooler than coastal towns."
+      ]
     },
     {
       "id": "anaga_pr_tf_02_taborno_pico_ingles_valleseco",
@@ -935,7 +1832,11 @@
       "difficulty": "HARD",
       "startPointName": "Taborno (náměstíčko)",
       "endPointName": "Valleseco (zastávka TITSA)",
-      "titsaBusLines": ["275", "910", "945"],
+      "titsaBusLines": [
+        "275",
+        "910",
+        "945"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Do Taborna jezdí linka 275 z La Laguny, z Valleseca na pobřeží jezdí často linky 910 a 945 směr Santa Cruz.",
       "description": "Hřebenově-údolní přechod ze severního Taborna přes mlžnou vyhlídku Pico del Inglés a horský hřeben dolů až do Valleseca u Santa Cruz.",
@@ -948,14 +1849,39 @@
       "gpxSource": "Offline GPX",
       "gpxFile": "gpx/pr_tf_02.gpx",
       "coordinates": {
-        "start": { "latitude": 28.5628, "longitude": -16.2667 },
-        "end": { "latitude": 28.4865, "longitude": -16.2450 },
+        "start": {
+          "latitude": 28.5628,
+          "longitude": -16.2667
+        },
+        "end": {
+          "latitude": 28.4865,
+          "longitude": -16.245
+        },
         "waypoints": [
-          { "latitude": 28.5450, "longitude": -16.2655 },
-          { "latitude": 28.5322, "longitude": -16.2640 },
-          { "latitude": 28.5105, "longitude": -16.2542 }
+          {
+            "latitude": 28.545,
+            "longitude": -16.2655
+          },
+          {
+            "latitude": 28.5322,
+            "longitude": -16.264
+          },
+          {
+            "latitude": 28.5105,
+            "longitude": -16.2542
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 02: Taborno – Pico del Inglés – Valleseco",
+      "startPointNameEn": "Taborno (village square)",
+      "endPointNameEn": "Valleseco (TITSA bus stop)",
+      "titsaAccessNotesEn": "Bus 275 runs from La Laguna to Taborno; frequent coastal buses 910 and 945 depart Valleseco toward Santa Cruz.",
+      "descriptionEn": "Ridge-to-coast crossing from northern hamlet Taborno past misty Pico del Inglés viewpoint and down long eastern valleys into Valleseco near Santa Cruz.",
+      "fieldWarningsEn": [
+        "Long descent: Descending from Pico del Inglés (~990 m) to Valleseco puts sustained load on knees.",
+        "Fog and wind: Thick mist develops fast along the Pico del Inglés crest.",
+        "Water: Pack at least 2 L of water before setting off from Taborno."
+      ]
     },
     {
       "id": "anaga_pr_tf_04_el_bailadero_taganana",
@@ -969,7 +1895,10 @@
       "difficulty": "EASY",
       "startPointName": "El Bailadero (sedlo / zastávka TITSA)",
       "endPointName": "Taganana (centrum / zastávka TITSA)",
-      "titsaBusLines": ["077", "946"],
+      "titsaBusLines": [
+        "077",
+        "946"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Nahoru do El Bailadero jede linka 077 z La Laguny (nebo 946 ze Santa Cruz). Z Taganany odjíždí zpět linka 946.",
       "description": "Rychlý a malebný kamenný sestup z horského sedla El Bailadero roklí plnou palem a vyhlídek přímo do historické vesnice Taganana.",
@@ -981,13 +1910,34 @@
       "gpxSource": "Offline GPX",
       "gpxFile": "gpx/pr_tf_04.gpx",
       "coordinates": {
-        "start": { "latitude": 28.5504, "longitude": -16.2007 },
-        "end": { "latitude": 28.5589, "longitude": -16.2289 },
+        "start": {
+          "latitude": 28.5504,
+          "longitude": -16.2007
+        },
+        "end": {
+          "latitude": 28.5589,
+          "longitude": -16.2289
+        },
         "waypoints": [
-          { "latitude": 28.5542, "longitude": -16.2125 },
-          { "latitude": 28.5568, "longitude": -16.2210 }
+          {
+            "latitude": 28.5542,
+            "longitude": -16.2125
+          },
+          {
+            "latitude": 28.5568,
+            "longitude": -16.221
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 04: El Bailadero – Taganana",
+      "startPointNameEn": "El Bailadero (mountain pass / TITSA stop)",
+      "endPointNameEn": "Taganana (village center / TITSA stop)",
+      "titsaAccessNotesEn": "Bus 077 from La Laguna reaches El Bailadero (or 946 from Santa Cruz). Bus 946 returns from Taganana.",
+      "descriptionEn": "Quick, scenic stone stairway descent dropping from high mountain pass El Bailadero through palm-dotted terraces right into historic Taganana village.",
+      "fieldWarningsEn": [
+        "Steep stone steps: Route drops roughly 500 vertical meters down continuous stone staircases.",
+        "Slippery when wet: Shaded sections directly below El Bailadero stay damp."
+      ]
     },
     {
       "id": "anaga_pr_tf_06_1_chamorga_tafada_faro",
@@ -1001,7 +1951,9 @@
       "difficulty": "MODERATE",
       "startPointName": "Chamorga (zastávka TITSA)",
       "endPointName": "Faro de Anaga (maják)",
-      "titsaBusLines": ["947"],
+      "titsaBusLines": [
+        "947"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Do Chamorgy jezdí ze Santa Cruz linka 947 (omezený počet spojů denně). Od majáku je nutný návrat pěšky zpět přes Chamorgu nebo okruhem PR-TF 06.",
       "description": "Hřebenová varianta východní Anagy z Chamorgy přes kamennou osadu Casas de Tafada s ikonickým výhledem na východní výběžek až k majáku Faro de Anaga.",
@@ -1013,13 +1965,34 @@
       "gpxSource": "Offline GPX",
       "gpxFile": "gpx/pr_tf_06_1.gpx",
       "coordinates": {
-        "start": { "latitude": 28.5733, "longitude": -16.1822 },
-        "end": { "latitude": 28.5752, "longitude": -16.1356 },
+        "start": {
+          "latitude": 28.5733,
+          "longitude": -16.1822
+        },
+        "end": {
+          "latitude": 28.5752,
+          "longitude": -16.1356
+        },
         "waypoints": [
-          { "latitude": 28.5748, "longitude": -16.1710 },
-          { "latitude": 28.5754, "longitude": -16.1610 }
+          {
+            "latitude": 28.5748,
+            "longitude": -16.171
+          },
+          {
+            "latitude": 28.5754,
+            "longitude": -16.161
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 06.1: Chamorga – Casas de Tafada – Faro de Anaga",
+      "startPointNameEn": "Chamorga (TITSA bus stop)",
+      "endPointNameEn": "Faro de Anaga (lighthouse)",
+      "titsaAccessNotesEn": "Bus 947 links Santa Cruz with Chamorga (limited daily trips). No bus serves the lighthouse — hike back to Chamorga or loop via PR-TF 06.",
+      "descriptionEn": "Eastern Anaga ridge walk from Chamorga through old stone hamlet Casas de Tafada with dramatic cape vistas down to Faro de Anaga lighthouse.",
+      "fieldWarningsEn": [
+        "Sun and wind: Final descent to the lighthouse has zero tree cover.",
+        "Return plan: No transit reaches Faro de Anaga — allow time for the climb back to Chamorga."
+      ]
     },
     {
       "id": "anaga_pr_tf_06_2_roque_bodegas_draguillo",
@@ -1033,7 +2006,9 @@
       "difficulty": "MODERATE",
       "startPointName": "Roque de las Bodegas (pláž)",
       "endPointName": "El Draguillo (závěr pobřežní cesty)",
-      "titsaBusLines": ["946"],
+      "titsaBusLines": [
+        "946"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Linka 946 ze Santa Cruz obsluhuje Roque de las Bodegas, Almácigu i Benijo; z El Draguillo nutno sejít zpět do Benija/Almácigy.",
       "description": "Dramatická pobřežní stezka spojující divoké pláže severní Anagy – z Roque de las Bodegas přes Almácigu a Benijo až do tiché osady El Draguillo.",
@@ -1045,13 +2020,34 @@
       "gpxSource": "Offline GPX",
       "gpxFile": "gpx/pr_tf_06_2.gpx",
       "coordinates": {
-        "start": { "latitude": 28.5698, "longitude": -16.2116 },
-        "end": { "latitude": 28.5784, "longitude": -16.1747 },
+        "start": {
+          "latitude": 28.5698,
+          "longitude": -16.2116
+        },
+        "end": {
+          "latitude": 28.5784,
+          "longitude": -16.1747
+        },
         "waypoints": [
-          { "latitude": 28.5718, "longitude": -16.2028 },
-          { "latitude": 28.5725, "longitude": -16.1942 }
+          {
+            "latitude": 28.5718,
+            "longitude": -16.2028
+          },
+          {
+            "latitude": 28.5725,
+            "longitude": -16.1942
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 06.2: Roque de las Bodegas – Almáciga – Benijo – El Draguillo",
+      "startPointNameEn": "Roque de las Bodegas (beach)",
+      "endPointNameEn": "El Draguillo (coastal path end)",
+      "titsaAccessNotesEn": "Bus 946 from Santa Cruz serves Roque de las Bodegas, Almáciga, and Benijo; return on foot from El Draguillo to Benijo or Almáciga.",
+      "descriptionEn": "Dramatic coastal path linking northern Anaga's wild black-sand beaches — from Roque de las Bodegas past Almáciga and Benijo to quiet El Draguillo hamlet.",
+      "fieldWarningsEn": [
+        "Sun and surf: Entire coastal walk is exposed to full sun and heavy Atlantic wind.",
+        "Dangerous currents: Do not swim at Benijo or Almáciga beaches due to severe undertows."
+      ]
     },
     {
       "id": "anaga_pr_tf_06_3_benijo_cruz_draguillo",
@@ -1065,7 +2061,10 @@
       "difficulty": "HARD",
       "startPointName": "Benijo (horní rozcestí)",
       "endPointName": "Cruz del Draguillo (hlavní hřeben)",
-      "titsaBusLines": ["946", "947"],
+      "titsaBusLines": [
+        "946",
+        "947"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Nástup z Benija (linka 946) a z hřebene Cruz del Draguillo lze pokračovat do Chamorgy na linku 947.",
       "description": "Krátká, ale mimořádně strmá stará cesta Camino del Hediondo spojující pobřežní Benijo s horským hřebenem v sedle Cruz del Draguillo.",
@@ -1077,13 +2076,34 @@
       "gpxSource": "Offline GPX",
       "gpxFile": "gpx/pr_tf_06_3.gpx",
       "coordinates": {
-        "start": { "latitude": 28.5725, "longitude": -16.1942 },
-        "end": { "latitude": 28.5610, "longitude": -16.1835 },
+        "start": {
+          "latitude": 28.5725,
+          "longitude": -16.1942
+        },
+        "end": {
+          "latitude": 28.561,
+          "longitude": -16.1835
+        },
         "waypoints": [
-          { "latitude": 28.5685, "longitude": -16.1912 },
-          { "latitude": 28.5648, "longitude": -16.1872 }
+          {
+            "latitude": 28.5685,
+            "longitude": -16.1912
+          },
+          {
+            "latitude": 28.5648,
+            "longitude": -16.1872
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 06.3: Benijo – Cruz del Draguillo (Camino del Hediondo)",
+      "startPointNameEn": "Benijo (upper junction)",
+      "endPointNameEn": "Cruz del Draguillo (main ridge)",
+      "titsaAccessNotesEn": "Start in Benijo (bus 946); from Cruz del Draguillo saddle you can continue over to Chamorga for bus 947.",
+      "descriptionEn": "Short but fiercely steep historic Camino del Hediondo climbing straight out of coastal Benijo up to Cruz del Draguillo pass on the main Anaga ridge.",
+      "fieldWarningsEn": [
+        "Extreme gradient: Climbs over 540 vertical meters in just 2.2 km.",
+        "Ridge fog: Expect cold breeze and mist at Cruz del Draguillo crest."
+      ]
     },
     {
       "id": "anaga_pr_tf_09_afur_taborno_carboneras",
@@ -1097,7 +2117,10 @@
       "difficulty": "MODERATE",
       "startPointName": "Afur (náměstíčko)",
       "endPointName": "Las Carboneras (zastávka TITSA)",
-      "titsaBusLines": ["076", "275"],
+      "titsaBusLines": [
+        "076",
+        "275"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Do Afuru jede linka 076 z La Laguny, zpět z Las Carboneras i z Taborna jezdí linka 275.",
       "description": "Krásná propojka tří tradičních horských vesniček centrální Anagy s výhledy do kaňonu Roque de Taborno a na zelené hřebeny.",
@@ -1109,13 +2132,34 @@
       "gpxSource": "Offline GPX",
       "gpxFile": "gpx/pr_tf_09.gpx",
       "coordinates": {
-        "start": { "latitude": 28.5407, "longitude": -16.2313 },
-        "end": { "latitude": 28.5522, "longitude": -16.2862 },
+        "start": {
+          "latitude": 28.5407,
+          "longitude": -16.2313
+        },
+        "end": {
+          "latitude": 28.5522,
+          "longitude": -16.2862
+        },
         "waypoints": [
-          { "latitude": 28.5522, "longitude": -16.2485 },
-          { "latitude": 28.5628, "longitude": -16.2667 }
+          {
+            "latitude": 28.5522,
+            "longitude": -16.2485
+          },
+          {
+            "latitude": 28.5628,
+            "longitude": -16.2667
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 09: Afur – Taborno – Las Carboneras",
+      "startPointNameEn": "Afur (village square)",
+      "endPointNameEn": "Las Carboneras (TITSA bus stop)",
+      "titsaAccessNotesEn": "Bus 076 from La Laguna serves Afur; bus 275 returns from both Taborno and Las Carboneras.",
+      "descriptionEn": "Scenic connector linking three traditional mountain hamlets of central Anaga with views into Roque de Taborno canyon and forested ridges.",
+      "fieldWarningsEn": [
+        "Rolling climbs: Repeated steep ascents and descents across side ridges.",
+        "Water: Bars and cafés operate in Afur, Taborno, and Las Carboneras."
+      ]
     },
     {
       "id": "anaga_pr_tf_12_cruz_carmen_bajamar",
@@ -1129,7 +2173,13 @@
       "difficulty": "MODERATE",
       "startPointName": "Cruz del Carmen (návštěvnické centrum)",
       "endPointName": "Bajamar (přírodní bazény / zastávka TITSA)",
-      "titsaBusLines": ["076", "273", "050", "105", "224"],
+      "titsaBusLines": [
+        "076",
+        "273",
+        "050",
+        "105",
+        "224"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Nahoru do Cruz del Carmen linky 076 a 273 z La Laguny; zpět z Bajamaru jezdí velmi často linky 050, 105 a 224.",
       "description": "Dlouhý zelený přechod z mlžných lesů kolem El Moquinal s výhledy na severozápadní údolí Tegueste až k přírodním lávovým bazénům v Bajamaru.",
@@ -1141,14 +2191,38 @@
       "gpxSource": "Offline GPX",
       "gpxFile": "gpx/pr_tf_12.gpx",
       "coordinates": {
-        "start": { "latitude": 28.5308, "longitude": -16.2799 },
-        "end": { "latitude": 28.5570, "longitude": -16.3468 },
+        "start": {
+          "latitude": 28.5308,
+          "longitude": -16.2799
+        },
+        "end": {
+          "latitude": 28.557,
+          "longitude": -16.3468
+        },
         "waypoints": [
-          { "latitude": 28.5415, "longitude": -16.2985 },
-          { "latitude": 28.5498, "longitude": -16.3145 },
-          { "latitude": 28.5540, "longitude": -16.3320 }
+          {
+            "latitude": 28.5415,
+            "longitude": -16.2985
+          },
+          {
+            "latitude": 28.5498,
+            "longitude": -16.3145
+          },
+          {
+            "latitude": 28.554,
+            "longitude": -16.332
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 12: Cruz del Carmen – El Moquinal – Bajamar",
+      "startPointNameEn": "Cruz del Carmen (Visitor Center)",
+      "endPointNameEn": "Bajamar (natural lava pools / TITSA stop)",
+      "titsaAccessNotesEn": "Take buses 076 or 273 from La Laguna up to Cruz del Carmen; frequent buses 050, 105, and 224 return from Bajamar.",
+      "descriptionEn": "Long emerald descent from misty forests around El Moquinal overlooking Tegueste valley all the way down to the natural lava pools at Bajamar.",
+      "fieldWarningsEn": [
+        "Long downhill: Over 1,000 m descent from mountain ridge to sea level on rocky trails.",
+        "Shade contrast: Upper El Moquinal forest is damp and shaded, while lower slopes above Bajamar are fully sunny."
+      ]
     },
     {
       "id": "anaga_pra_72_el_pijaral",
@@ -1162,7 +2236,10 @@
       "difficulty": "MODERATE",
       "startPointName": "La Ensillada (TF-123 km 2,4)",
       "endPointName": "La Ensillada (TF-123 km 2,4)",
-      "titsaBusLines": ["077", "947"],
+      "titsaBusLines": [
+        "077",
+        "947"
+      ],
       "titsaAccessible": false,
       "titsaAccessNotes": "Nejbližší zastávky jsou El Bailadero (077) nebo horní hřeben u odbočky na Chamorgu (947), k nástupu v La Ensillada pak pěšky nebo autem.",
       "description": "Proslulý ‚Začarovaný les‘ (El Pijaral) – přísně chráněná rezervace kapradinových pralesů s úchvatnou vyhlídkou Cabezo del Tejo na severní výběžek Anagy.",
@@ -1176,14 +2253,40 @@
       "gpxSource": "Offline GPX",
       "gpxFile": "gpx/el_pijaral.gpx",
       "coordinates": {
-        "start": { "latitude": 28.5546, "longitude": -16.1852 },
-        "end": { "latitude": 28.5546, "longitude": -16.1852 },
+        "start": {
+          "latitude": 28.5546,
+          "longitude": -16.1852
+        },
+        "end": {
+          "latitude": 28.5546,
+          "longitude": -16.1852
+        },
         "waypoints": [
-          { "latitude": 28.5582, "longitude": -16.1802 },
-          { "latitude": 28.5620, "longitude": -16.1745 },
-          { "latitude": 28.5588, "longitude": -16.1695 }
+          {
+            "latitude": 28.5582,
+            "longitude": -16.1802
+          },
+          {
+            "latitude": 28.562,
+            "longitude": -16.1745
+          },
+          {
+            "latitude": 28.5588,
+            "longitude": -16.1695
+          }
         ]
-      }
+      },
+      "nameEn": "PRA-72: El Pijaral (La Ensillada – Cabezo del Tejo)",
+      "startPointNameEn": "La Ensillada (TF-123 km 2.4)",
+      "endPointNameEn": "La Ensillada (TF-123 km 2.4)",
+      "titsaAccessNotesEn": "Nearest stops are El Bailadero (077) or the Chamorga ridge junction (947), followed by walking or driving to La Ensillada trailhead.",
+      "descriptionEn": "Famed 'Enchanted Forest' (El Pijaral) — strictly protected primeval giant-fern reserve culminating at Cabezo del Tejo viewpoint over eastern Anaga.",
+      "fieldWarningsEn": [
+        "WARNING: Free permit via Tenerife ON required (up to 14 days in advance, carry offline copy + photo ID).",
+        "Reserve rules: Staying strictly on marked paths is mandatory; park rangers check permits at entry.",
+        "Mud and mist: Primeval cloud forest stays damp and cool year-round."
+      ],
+      "permitNoteEn": "WARNING: Free permit required via Tenerife ON (up to 14 days in advance, bring offline copy + ID document)."
     },
     {
       "id": "anaga_pra_18_monte_de_aguirre",
@@ -1197,7 +2300,11 @@
       "difficulty": "MODERATE",
       "startPointName": "La Asomada / Jardina (TF-12)",
       "endPointName": "La Asomada / Jardina (TF-12)",
-      "titsaBusLines": ["076", "077", "273"],
+      "titsaBusLines": [
+        "076",
+        "077",
+        "273"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Po silnici TF-12 poblíž Jardiny / La Asomady jezdí z La Laguny linky 076, 077 a 273.",
       "description": "Klidný okruh přísně chráněným mlžným vavřínovým lesem Monte de Aguirre s minimem turistů, spojující vyhlídku La Asomada a sedlo Cruz de Afur.",
@@ -1211,14 +2318,40 @@
       "gpxSource": "Offline GPX",
       "gpxFile": "gpx/monte_aguirre.gpx",
       "coordinates": {
-        "start": { "latitude": 28.5145, "longitude": -16.2665 },
-        "end": { "latitude": 28.5145, "longitude": -16.2665 },
+        "start": {
+          "latitude": 28.5145,
+          "longitude": -16.2665
+        },
+        "end": {
+          "latitude": 28.5145,
+          "longitude": -16.2665
+        },
         "waypoints": [
-          { "latitude": 28.5238, "longitude": -16.2562 },
-          { "latitude": 28.5318, "longitude": -16.2450 },
-          { "latitude": 28.5250, "longitude": -16.2580 }
+          {
+            "latitude": 28.5238,
+            "longitude": -16.2562
+          },
+          {
+            "latitude": 28.5318,
+            "longitude": -16.245
+          },
+          {
+            "latitude": 28.525,
+            "longitude": -16.258
+          }
         ]
-      }
+      },
+      "nameEn": "PRA-18: Monte de Aguirre (La Asomada – Cruz de Afur)",
+      "startPointNameEn": "La Asomada / Jardina (TF-12)",
+      "endPointNameEn": "La Asomada / Jardina (TF-12)",
+      "titsaAccessNotesEn": "Buses 076, 077, and 273 from La Laguna run along TF-12 near Jardina / La Asomada.",
+      "descriptionEn": "Peaceful loop inside the strictly protected Monte de Aguirre laurel cloud forest with minimal crowds, connecting La Asomada overlook and Cruz de Afur pass.",
+      "fieldWarningsEn": [
+        "WARNING: Restricted-access reserve zone — free permit via Tenerife ON required.",
+        "Entry check: Bring downloaded QR permit on your phone plus passport / national ID.",
+        "Slick footing: Damp forest paths under dense laurisilva shade."
+      ],
+      "permitNoteEn": "WARNING: Restricted reserve zone — free permit required via Tenerife ON."
     },
     {
       "id": "teno_pr_tf_51_san_jose_punta_teno",
@@ -1232,7 +2365,11 @@
       "difficulty": "HARD",
       "startPointName": "San José de Los Llanos (rekreační oblast)",
       "endPointName": "Punta de Teno (maják / zastávka TITSA)",
-      "titsaBusLines": ["460", "325", "369"],
+      "titsaBusLines": [
+        "460",
+        "325",
+        "369"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Na start u San José / Erjos jezdí linka 460 a vybrané spoje 325; z Punta de Teno zpět do Buenavisty jezdí kyvadlová linka TITSA 369.",
       "description": "Královský hřebenový a horský přechod napříč celým pohořím Parque Rural de Teno z borových lesů v San José přes vavřínový les Monte del Agua, údolí El Palmar a Teno Alto až k nejzápadnějšímu majáku na Punta de Teno.",
@@ -1244,15 +2381,42 @@
       "gpxSource": "Offline GPX",
       "gpxFile": "gpx/pr_tf_51.gpx",
       "coordinates": {
-        "start": { "latitude": 28.3292, "longitude": -16.7833 },
-        "end": { "latitude": 28.3422, "longitude": -16.9225 },
+        "start": {
+          "latitude": 28.3292,
+          "longitude": -16.7833
+        },
+        "end": {
+          "latitude": 28.3422,
+          "longitude": -16.9225
+        },
         "waypoints": [
-          { "latitude": 28.3289, "longitude": -16.8044 },
-          { "latitude": 28.3382, "longitude": -16.8295 },
-          { "latitude": 28.3408, "longitude": -16.8504 },
-          { "latitude": 28.3414, "longitude": -16.8780 }
+          {
+            "latitude": 28.3289,
+            "longitude": -16.8044
+          },
+          {
+            "latitude": 28.3382,
+            "longitude": -16.8295
+          },
+          {
+            "latitude": 28.3408,
+            "longitude": -16.8504
+          },
+          {
+            "latitude": 28.3414,
+            "longitude": -16.878
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 51: San José de Los Llanos – Punta de Teno",
+      "startPointNameEn": "San José de Los Llanos (recreation area)",
+      "endPointNameEn": "Punta de Teno (lighthouse / TITSA stop)",
+      "titsaAccessNotesEn": "Bus 460 and selected 325 trips reach San José / Erjos; shuttle bus TITSA 369 returns from Punta de Teno to Buenavista del Norte.",
+      "descriptionEn": "Grand ridge-to-lighthouse traverse across Teno Rural Park from pine forests in San José through Monte del Agua laurisilva, El Palmar valley, and Teno Alto down to Punta de Teno lighthouse.",
+      "fieldWarningsEn": [
+        "Full-day distance: 22.1 km demands an early start, ample water, and timing for the last 369 bus out of Punta de Teno.",
+        "Weather contrast: Crosses chilly cloud forest and windy exposed western cape."
+      ]
     },
     {
       "id": "teno_pr_tf_53_los_silos_cuevas_negras_erjos",
@@ -1266,7 +2430,11 @@
       "difficulty": "MODERATE",
       "startPointName": "Los Silos (historické centrum)",
       "endPointName": "Erjos (náměstíčko u kostela)",
-      "titsaBusLines": ["363", "460", "325"],
+      "titsaBusLines": [
+        "363",
+        "460",
+        "325"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Do Los Silos jezdí páteřní linka 363 z Puerto de la Cruz a Buenavisty; z Erjos odjíždí linky 460 a 325.",
       "description": "Historická kamenitá cesta Los Caminos Reales prudce stoupající z pobřežního Los Silos do staré osady Cuevas Negras a dále do horského sedla Erjos. Směrem dolů z Erjos do Los Silos je trasa pohodlnější pro kolena při dobrém obutí.",
@@ -1278,14 +2446,38 @@
       "gpxSource": "Offline GPX",
       "gpxFile": "gpx/pr_tf_53.gpx",
       "coordinates": {
-        "start": { "latitude": 28.3662, "longitude": -16.8173 },
-        "end": { "latitude": 28.3289, "longitude": -16.8044 },
+        "start": {
+          "latitude": 28.3662,
+          "longitude": -16.8173
+        },
+        "end": {
+          "latitude": 28.3289,
+          "longitude": -16.8044
+        },
         "waypoints": [
-          { "latitude": 28.3568, "longitude": -16.8152 },
-          { "latitude": 28.3490, "longitude": -16.8130 },
-          { "latitude": 28.3376, "longitude": -16.8092 }
+          {
+            "latitude": 28.3568,
+            "longitude": -16.8152
+          },
+          {
+            "latitude": 28.349,
+            "longitude": -16.813
+          },
+          {
+            "latitude": 28.3376,
+            "longitude": -16.8092
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 53: Los Silos – Erjos (via Cuevas Negras)",
+      "startPointNameEn": "Los Silos (historic town center)",
+      "endPointNameEn": "Erjos (church square)",
+      "titsaAccessNotesEn": "Mainline bus 363 connects Puerto de la Cruz and Buenavista through Los Silos; lines 460 and 325 depart from Erjos.",
+      "descriptionEn": "Historic Camino Real stone path climbing steeply from coastal Los Silos past traditional hamlet Cuevas Negras to highland pass Erjos. Easier on knees in the downhill direction with good boots.",
+      "fieldWarningsEn": [
+        "Steep elevation: Almost 900 m vertical gain packed into just 5.2 km.",
+        "Slippery cobbles: Old basalt paving gets slick after rain or morning dew."
+      ]
     },
     {
       "id": "teno_pr_tf_54_los_silos_las_moradas_erjos",
@@ -1299,7 +2491,11 @@
       "difficulty": "HARD",
       "startPointName": "Los Silos (centrum / Isla Baja)",
       "endPointName": "Erjos (vesnice)",
-      "titsaBusLines": ["363", "460", "325"],
+      "titsaBusLines": [
+        "363",
+        "460",
+        "325"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Start v Los Silos obsluhuje linka 363; z horního konce v Erjos jezdí autobusy 460 a 325.",
       "description": "Rozmanitější a delší horská alternativa mezi Los Silos a Erjos vedená úbočím Las Moradas a okrajem pralesa Monte del Agua s výhledy na severozápadní pobřeží Isla Baja.",
@@ -1311,15 +2507,42 @@
       "gpxSource": "Offline GPX",
       "gpxFile": "gpx/pr_tf_54.gpx",
       "coordinates": {
-        "start": { "latitude": 28.3662, "longitude": -16.8173 },
-        "end": { "latitude": 28.3289, "longitude": -16.8044 },
+        "start": {
+          "latitude": 28.3662,
+          "longitude": -16.8173
+        },
+        "end": {
+          "latitude": 28.3289,
+          "longitude": -16.8044
+        },
         "waypoints": [
-          { "latitude": 28.3592, "longitude": -16.8224 },
-          { "latitude": 28.3525, "longitude": -16.8265 },
-          { "latitude": 28.3382, "longitude": -16.8295 },
-          { "latitude": 28.3320, "longitude": -16.8178 }
+          {
+            "latitude": 28.3592,
+            "longitude": -16.8224
+          },
+          {
+            "latitude": 28.3525,
+            "longitude": -16.8265
+          },
+          {
+            "latitude": 28.3382,
+            "longitude": -16.8295
+          },
+          {
+            "latitude": 28.332,
+            "longitude": -16.8178
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 54: Los Silos – Erjos (Las Moradas)",
+      "startPointNameEn": "Los Silos (center / Isla Baja)",
+      "endPointNameEn": "Erjos (village)",
+      "titsaAccessNotesEn": "Start in Los Silos is served by bus 363; buses 460 and 325 run from upper trailhead in Erjos.",
+      "descriptionEn": "Longer and more varied mountain route between Los Silos and Erjos climbing Las Moradas ridge along the edge of Monte del Agua forest overlooking Isla Baja.",
+      "fieldWarningsEn": [
+        "Big climb: Nearly 1,000 m sustained ascent from sea level to mountain pass.",
+        "Mist and chill: Upper sections bordering Monte del Agua often sit in trade-wind clouds."
+      ]
     },
     {
       "id": "teno_pr_tf_55_el_palmar_talavera_los_silos",
@@ -1333,7 +2556,10 @@
       "difficulty": "MODERATE",
       "startPointName": "El Palmar (centrum údolí)",
       "endPointName": "Los Silos (historické náměstí)",
-      "titsaBusLines": ["355", "363"],
+      "titsaBusLines": [
+        "355",
+        "363"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Do El Palmar zajíždí linka 355 (omezený jízdní řád); z Los Silos odjíždí častá pobřežní linka 363.",
       "description": "Malebný přechod ze zemědělského údolí El Palmar přes horskou vyhlídkovou osadu Talavera se starými usedlostmi a sestupem kamennou stezkou dolů do Los Silos.",
@@ -1345,14 +2571,38 @@
       "gpxSource": "Offline GPX",
       "gpxFile": "gpx/pr_tf_55.gpx",
       "coordinates": {
-        "start": { "latitude": 28.3408, "longitude": -16.8504 },
-        "end": { "latitude": 28.3662, "longitude": -16.8173 },
+        "start": {
+          "latitude": 28.3408,
+          "longitude": -16.8504
+        },
+        "end": {
+          "latitude": 28.3662,
+          "longitude": -16.8173
+        },
         "waypoints": [
-          { "latitude": 28.3468, "longitude": -16.8432 },
-          { "latitude": 28.3515, "longitude": -16.8355 },
-          { "latitude": 28.3590, "longitude": -16.8260 }
+          {
+            "latitude": 28.3468,
+            "longitude": -16.8432
+          },
+          {
+            "latitude": 28.3515,
+            "longitude": -16.8355
+          },
+          {
+            "latitude": 28.359,
+            "longitude": -16.826
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 55: El Palmar – Los Silos (via Talavera)",
+      "startPointNameEn": "El Palmar (valley center)",
+      "endPointNameEn": "Los Silos (historic square)",
+      "titsaAccessNotesEn": "Bus 355 visits El Palmar (limited timetable); frequent coastal line 363 departs from Los Silos.",
+      "descriptionEn": "Scenic crossing from green El Palmar valley through cliffside hamlet Talavera and down stepped cobbled paths into historic Los Silos.",
+      "fieldWarningsEn": [
+        "Steep final descent: Rough stone trail with tall steps drops sharply from Talavera to Los Silos.",
+        "No water on trail: Talavera hamlet has no regular shop or water source."
+      ]
     },
     {
       "id": "teno_pr_tf_56_el_palmar_bolico",
@@ -1366,7 +2616,9 @@
       "difficulty": "MODERATE",
       "startPointName": "El Palmar (údolí Buenavista)",
       "endPointName": "Casas de La Cumbre / Bolico",
-      "titsaBusLines": ["355"],
+      "titsaBusLines": [
+        "355"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Do El Palmar jezdí horská linka 355; z Bolico lze navázat pěšky do Las Portelas nebo sedla Cumbre de Bolico (linka 355).",
       "description": "Poklidná horská trasa spojující dno údolí El Palmar s tradiční zemědělskou lokalitou Casas de La Cumbre de Bolico přes pastviny a zelené hřebeny.",
@@ -1378,13 +2630,34 @@
       "gpxSource": "Offline GPX",
       "gpxFile": "gpx/pr_tf_56.gpx",
       "coordinates": {
-        "start": { "latitude": 28.3408, "longitude": -16.8504 },
-        "end": { "latitude": 28.3218, "longitude": -16.8425 },
+        "start": {
+          "latitude": 28.3408,
+          "longitude": -16.8504
+        },
+        "end": {
+          "latitude": 28.3218,
+          "longitude": -16.8425
+        },
         "waypoints": [
-          { "latitude": 28.3340, "longitude": -16.8475 },
-          { "latitude": 28.3275, "longitude": -16.8445 }
+          {
+            "latitude": 28.334,
+            "longitude": -16.8475
+          },
+          {
+            "latitude": 28.3275,
+            "longitude": -16.8445
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 56: El Palmar – Casas de La Cumbre (Bolico)",
+      "startPointNameEn": "El Palmar (Buenavista valley)",
+      "endPointNameEn": "Casas de La Cumbre / Bolico",
+      "titsaAccessNotesEn": "Mountain bus 355 runs into El Palmar; from Bolico you can walk out to Las Portelas or Cumbre de Bolico (line 355).",
+      "descriptionEn": "Peaceful pastoral trail connecting El Palmar valley floor with historic farming settlement Casas de La Cumbre de Bolico across green ridges.",
+      "fieldWarningsEn": [
+        "Sparse transit at top: Verify bus 355 return times from El Palmar or Las Portelas before starting.",
+        "Windy crest: Upper slopes above Bolico can be breezy."
+      ]
     },
     {
       "id": "teno_pr_tf_57_el_palmar_teno_alto",
@@ -1398,7 +2671,9 @@
       "difficulty": "MODERATE",
       "startPointName": "El Palmar (zastávka TITSA)",
       "endPointName": "Teno Alto (vesnice)",
-      "titsaBusLines": ["355"],
+      "titsaBusLines": [
+        "355"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Výchozí bod v El Palmar obsluhuje linka TITSA 355; z Teno Alto pokračuje sestup po PR-TF 58 do Buenavisty.",
       "description": "Krátké, ale výživné stoupání dramatickou skalní soutěskou Callejón de Teno z úrodného údolí El Palmar až na odlehlou náhorní plošinu pastevců v Teno Alto.",
@@ -1410,13 +2685,34 @@
       "gpxSource": "Offline GPX",
       "gpxFile": "gpx/pr_tf_57.gpx",
       "coordinates": {
-        "start": { "latitude": 28.3408, "longitude": -16.8504 },
-        "end": { "latitude": 28.3414, "longitude": -16.8780 },
+        "start": {
+          "latitude": 28.3408,
+          "longitude": -16.8504
+        },
+        "end": {
+          "latitude": 28.3414,
+          "longitude": -16.878
+        },
         "waypoints": [
-          { "latitude": 28.3412, "longitude": -16.8605 },
-          { "latitude": 28.3411, "longitude": -16.8716 }
+          {
+            "latitude": 28.3412,
+            "longitude": -16.8605
+          },
+          {
+            "latitude": 28.3411,
+            "longitude": -16.8716
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 57: El Palmar – Teno Alto (Callejón de Teno)",
+      "startPointNameEn": "El Palmar (TITSA stop)",
+      "endPointNameEn": "Teno Alto (hamlet)",
+      "titsaAccessNotesEn": "Start in El Palmar is served by TITSA line 355; from Teno Alto continue downhill on PR-TF 58 to Buenavista.",
+      "descriptionEn": "Short yet demanding climb through dramatic rocky gorge Callejón de Teno from fertile El Palmar up to the remote pastoral plateau of Teno Alto.",
+      "fieldWarningsEn": [
+        "Steep ascent: Rocky mountain climb with little shade in the lower canyon.",
+        "No direct bus at top: Regular TITSA buses do not run to Teno Alto — plan an onward descent on foot."
+      ]
     },
     {
       "id": "teno_pr_tf_58_teno_alto_buenavista",
@@ -1430,7 +2726,11 @@
       "difficulty": "MODERATE",
       "startPointName": "Teno Alto (náves / sýrárna)",
       "endPointName": "Buenavista del Norte (autobusové nádraží)",
-      "titsaBusLines": ["363", "355", "369"],
+      "titsaBusLines": [
+        "363",
+        "355",
+        "369"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Cíl v Buenavista del Norte je hlavním dopravním uzlem západu ostrova (linky 363, 355 a 369).",
       "description": "Vzdušný sestup po historickém útesovém chodníku Camino del Risco s dechberoucími panoramaty na pobřežní plošinu Isla Baja, Buenavista del Norte a oceán.",
@@ -1442,13 +2742,34 @@
       "gpxSource": "Offline GPX",
       "gpxFile": "gpx/pr_tf_58.gpx",
       "coordinates": {
-        "start": { "latitude": 28.3414, "longitude": -16.8780 },
-        "end": { "latitude": 28.3718, "longitude": -16.8515 },
+        "start": {
+          "latitude": 28.3414,
+          "longitude": -16.878
+        },
+        "end": {
+          "latitude": 28.3718,
+          "longitude": -16.8515
+        },
         "waypoints": [
-          { "latitude": 28.3510, "longitude": -16.8695 },
-          { "latitude": 28.3620, "longitude": -16.8605 }
+          {
+            "latitude": 28.351,
+            "longitude": -16.8695
+          },
+          {
+            "latitude": 28.362,
+            "longitude": -16.8605
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 58: Teno Alto – Buenavista del Norte (Camino del Risco)",
+      "startPointNameEn": "Teno Alto (village square / cheese shop)",
+      "endPointNameEn": "Buenavista del Norte (bus station)",
+      "titsaAccessNotesEn": "Destination Buenavista del Norte is the main transit hub of northwest Tenerife (lines 363, 355, and 369).",
+      "descriptionEn": "Airy cliffside descent along historic Camino del Risco delivering sweeping ocean vistas across Isla Baja coastal plains and Buenavista del Norte.",
+      "fieldWarningsEn": [
+        "Exposed cliff path: Narrow switchbacks descending beside cliff walls require sturdy footwear.",
+        "Knees and sun: Long stone-step downhill on an unshaded sunny slope."
+      ]
     },
     {
       "id": "teno_pr_tf_59_las_portelas_masca",
@@ -1462,7 +2783,9 @@
       "difficulty": "MODERATE",
       "startPointName": "Las Portelas (vesnice)",
       "endPointName": "Masca (vesnice / náměstíčko)",
-      "titsaBusLines": ["355"],
+      "titsaBusLines": [
+        "355"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Mezi Las Portelas a vesnicí Masca jezdí horská linka 355 (v omezených intervalech).",
       "description": "Krásné bezplatné propojení vesničky Las Portelas s vyhlídkovou horskou vesnicí Masca přes zelené sedlo Cruz de Hilda s dramatickými pohledy do okolních roklí.",
@@ -1474,13 +2797,34 @@
       "gpxSource": "Offline GPX",
       "gpxFile": "gpx/pr_tf_59.gpx",
       "coordinates": {
-        "start": { "latitude": 28.3333, "longitude": -16.8333 },
-        "end": { "latitude": 28.3054, "longitude": -16.8404 },
+        "start": {
+          "latitude": 28.3333,
+          "longitude": -16.8333
+        },
+        "end": {
+          "latitude": 28.3054,
+          "longitude": -16.8404
+        },
         "waypoints": [
-          { "latitude": 28.3245, "longitude": -16.8365 },
-          { "latitude": 28.3150, "longitude": -16.8385 }
+          {
+            "latitude": 28.3245,
+            "longitude": -16.8365
+          },
+          {
+            "latitude": 28.315,
+            "longitude": -16.8385
+          }
         ]
-      }
+      },
+      "nameEn": "PR-TF 59: Las Portelas – Masca",
+      "startPointNameEn": "Las Portelas (village)",
+      "endPointNameEn": "Masca (village square)",
+      "titsaAccessNotesEn": "Mountain bus 355 links Las Portelas and Masca village on limited schedules.",
+      "descriptionEn": "Scenic permit-free link between quiet Las Portelas and picturesque cliffside village Masca across green Cruz de Hilda pass with dramatic gorge panoramas.",
+      "fieldWarningsEn": [
+        "No gorge permit needed: Ending in Masca village requires no canyon permit unless you descend into Masca Gorge itself.",
+        "Narrow road crossing: Watch carefully for vehicles when crossing near Mirador Cruz de Hilda."
+      ]
     },
     {
       "id": "teno_alto_self_guided_loop",
@@ -1494,7 +2838,10 @@
       "difficulty": "EASY",
       "startPointName": "Teno Alto (vesnice / sýrárna)",
       "endPointName": "Teno Alto (vesnice / sýrárna)",
-      "titsaBusLines": ["355", "363"],
+      "titsaBusLines": [
+        "355",
+        "363"
+      ],
       "titsaAccessible": false,
       "titsaAccessNotes": "Přímo na plošinu Teno Alto autobus nejezdí; nejbližší přístup je pěšky z El Palmar (355) po PR-TF 57 nebo z Buenavisty (363) po PR-TF 58.",
       "description": "Nenáročný naučný okruh kolem tradiční horské vesničky Teno Alto s kamennými chlévy, mlaty a nádhernými výhledy na maják Punta de Teno i sousední ostrov La Gomera.",
@@ -1506,14 +2853,38 @@
       "gpxSource": "Offline GPX",
       "gpxFile": "gpx/teno_alto.gpx",
       "coordinates": {
-        "start": { "latitude": 28.3414, "longitude": -16.8780 },
-        "end": { "latitude": 28.3414, "longitude": -16.8780 },
+        "start": {
+          "latitude": 28.3414,
+          "longitude": -16.878
+        },
+        "end": {
+          "latitude": 28.3414,
+          "longitude": -16.878
+        },
         "waypoints": [
-          { "latitude": 28.3465, "longitude": -16.8835 },
-          { "latitude": 28.3425, "longitude": -16.8895 },
-          { "latitude": 28.3372, "longitude": -16.8832 }
+          {
+            "latitude": 28.3465,
+            "longitude": -16.8835
+          },
+          {
+            "latitude": 28.3425,
+            "longitude": -16.8895
+          },
+          {
+            "latitude": 28.3372,
+            "longitude": -16.8832
+          }
         ]
-      }
+      },
+      "nameEn": "Teno Alto Self-Guided Loop Trail",
+      "startPointNameEn": "Teno Alto (hamlet / cheese shop)",
+      "endPointNameEn": "Teno Alto (hamlet / cheese shop)",
+      "titsaAccessNotesEn": "No bus drives up to Teno Alto plateau; hike up from El Palmar (355 via PR-TF 57) or Buenavista (363 via PR-TF 58).",
+      "descriptionEn": "Gentle interpretive loop around traditional highland hamlet Teno Alto past stone threshing floors and corrals with panoramic ocean views toward Punta de Teno and La Gomera.",
+      "fieldWarningsEn": [
+        "Strong breeze: High plateau sits exposed to Atlantic wind even in summer.",
+        "Approach hike: Remember to factor in the hike or narrow mountain road drive to reach Teno Alto."
+      ]
     },
     {
       "id": "teno_masca_gorge",
@@ -1527,7 +2898,9 @@
       "difficulty": "HARD",
       "startPointName": "Masca (návštěvnické centrum / kontrola vstupu)",
       "endPointName": "Playa de Masca (molo pro vodní taxi do Los Gigantes)",
-      "titsaBusLines": ["355"],
+      "titsaBusLines": [
+        "355"
+      ],
       "titsaAccessible": true,
       "titsaAccessNotes": "Do vesnice Masca musíte přijet autobusem TITSA 355 (ze Santiago del Teide nebo Buenavisty); soukromá auta návštěvníků soutěsky mají omezení a hrozí odmítnutí vstupu.",
       "description": "Ikonický sestup hlubokou skalní soutěskou Barranco de Masca z horské vesničky Masca až k útesové zátoce Playa de Masca s nutným předem koupeným povolením a lodním lístkem do Los Gigantes.",
@@ -1541,13 +2914,36 @@
       "gpxSource": "Offline GPX",
       "gpxFile": "gpx/masca_gorge.gpx",
       "coordinates": {
-        "start": { "latitude": 28.3054, "longitude": -16.8404 },
-        "end": { "latitude": 28.2940, "longitude": -16.8669 },
+        "start": {
+          "latitude": 28.3054,
+          "longitude": -16.8404
+        },
+        "end": {
+          "latitude": 28.294,
+          "longitude": -16.8669
+        },
         "waypoints": [
-          { "latitude": 28.3022, "longitude": -16.8488 },
-          { "latitude": 28.2988, "longitude": -16.8575 }
+          {
+            "latitude": 28.3022,
+            "longitude": -16.8488
+          },
+          {
+            "latitude": 28.2988,
+            "longitude": -16.8575
+          }
         ]
-      }
+      },
+      "nameEn": "Camino del Barranco de Masca (Masca Gorge)",
+      "startPointNameEn": "Masca (Visitor Center / Entry Control)",
+      "endPointNameEn": "Playa de Masca (water taxi pier to Los Gigantes)",
+      "titsaAccessNotesEn": "You must reach Masca village by TITSA bus 355 (from Santiago del Teide or Buenavista); private visitor vehicles face access restrictions and entry denial.",
+      "descriptionEn": "Iconic descent down deep volcanic canyon Barranco de Masca from Masca village to remote Playa de Masca cove, requiring advance paid canyon permit and boat ticket to Los Gigantes.",
+      "fieldWarningsEn": [
+        "WARNING: Paid permit via caminobarrancodemasca.com + mandatory pre-booked boat ticket to Los Gigantes required, arrive by TITSA bus (355) only, sturdy hiking boots, offline QR code & ID document.",
+        "Gear check: Park rangers turn away anyone without proper deep-lug hiking boots.",
+        "Offline QR & ID: Zero mobile signal inside the gorge — keep offline copies of permit, boat ticket, and passport/ID."
+      ],
+      "permitNoteEn": "WARNING: Paid permit via caminobarrancodemasca.com + mandatory pre-booked boat ticket to Los Gigantes required, arrive by TITSA bus (355) only, sturdy hiking boots, offline QR code & ID."
     }
   ]
 }

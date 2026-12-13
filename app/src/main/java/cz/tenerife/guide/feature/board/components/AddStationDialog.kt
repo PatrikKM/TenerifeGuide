@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import cz.tenerife.guide.core.data.transport.gtfs.StopSearchGroup
+import cz.tenerife.guide.core.ui.i18n.tr
 import cz.tenerife.guide.core.ui.theme.BoardMonoStyles
 import cz.tenerife.guide.core.ui.theme.TenerifeGuideTheme
 
@@ -69,7 +70,7 @@ fun AddStationDialog(
                     tint = colors.accentAmber
                 )
                 Text(
-                    text = "Přidat stanici z GTFS",
+                    text = tr("Přidat stanici z GTFS", "Add stop from GTFS"),
                     style = MaterialTheme.typography.titleLarge
                 )
             }
@@ -81,7 +82,10 @@ fun AddStationDialog(
             ) {
                 if (!hasGtfsData) {
                     Text(
-                        text = "Pro vyhledávání všech zastávek na Tenerife nejprve stáhněte offline jízdní řády TITSA (GTFS).",
+                        text = tr(
+                            "Pro vyhledávání všech zastávek na Tenerife nejprve stáhněte offline jízdní řády TITSA (GTFS).",
+                            "To search all Tenerife bus stops, please download the offline TITSA timetables (GTFS) first."
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.textSecondary
                     )
@@ -96,7 +100,10 @@ fun AddStationDialog(
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = {
                             Text(
-                                text = "Název zastávky, město nebo kód (min. 2 znaky)…",
+                                text = tr(
+                                    "Název zastávky, město nebo kód (min. 2 znaky)…",
+                                    "Stop name, town, or code (min. 2 chars)…"
+                                ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.textMuted
                             )
@@ -118,7 +125,7 @@ fun AddStationDialog(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.Clear,
-                                        contentDescription = "Vymazat",
+                                        contentDescription = tr("Vymazat", "Clear"),
                                         tint = colors.textSecondary
                                     )
                                 }
@@ -138,14 +145,20 @@ fun AddStationDialog(
                     when {
                         query.trim().length < 2 -> {
                             Text(
-                                text = "Zadejte např. „Adeje“, „Candelaria“, „Icod“ nebo kód zastávky.",
+                                text = tr(
+                                    "Zadejte např. „Adeje“, „Candelaria“, „Icod“ nebo kód zastávky.",
+                                    "Type e.g. \"Adeje\", \"Candelaria\", \"Icod\" or stop code."
+                                ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.textMuted
                             )
                         }
                         searchResults.isEmpty() -> {
                             Text(
-                                text = "Žádná zastávka v lokální GTFS databázi neodpovídá dotazu.",
+                                text = tr(
+                                    "Žádná zastávka v lokální GTFS databázi neodpovídá dotazu.",
+                                    "No stops in the local GTFS database match your query."
+                                ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.textSecondary
                             )
@@ -187,10 +200,13 @@ fun AddStationDialog(
                                                 } else {
                                                     "zastávek"
                                                 }
-                                                "Oba směry (${group.stops.size} $stopWord) · TITSA ${group.allStopCodes.joinToString()}"
+                                                tr(
+                                                    "Oba směry (${group.stops.size} $stopWord) · TITSA ${group.allStopCodes.joinToString()}",
+                                                    "Both directions (${group.stops.size} stops) · TITSA ${group.allStopCodes.joinToString()}"
+                                                )
                                             } else {
-                                                "Kód TITSA: ${group.allStopCodes.first()}" +
-                                                    (group.primaryStop.platformCode?.let { " · Dársena $it" } ?: "")
+                                                tr("Kód TITSA", "TITSA code") + ": ${group.allStopCodes.first()}" +
+                                                    (group.primaryStop.platformCode?.let { tr(" · Dársena $it", " · Bay $it") } ?: "")
                                             }
                                             Text(
                                                 text = subtitle,
@@ -210,7 +226,7 @@ fun AddStationDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(text = "Zavřít", color = colors.accentAmber)
+                Text(text = tr("Zavřít", "Close"), color = colors.accentAmber)
             }
         }
     )

@@ -94,6 +94,7 @@ import cz.tenerife.guide.core.ui.components.StationContextMenuDialog
 import cz.tenerife.guide.core.ui.components.StationWeatherBadge
 import cz.tenerife.guide.core.ui.i18n.AppLanguage
 import cz.tenerife.guide.core.ui.i18n.LocalAppLanguage
+import cz.tenerife.guide.core.ui.i18n.localizeTransportText
 import cz.tenerife.guide.core.ui.i18n.tr
 import cz.tenerife.guide.core.ui.theme.BoardMonoStyles
 import cz.tenerife.guide.core.ui.theme.TenerifeGuideTheme
@@ -511,7 +512,10 @@ private fun IslandDiagramContent(
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.textPrimary),
                     placeholder = {
                         Text(
-                            text = "Najít stanici nebo zastávku (např. Punta del Hidalgo)…",
+                            text = tr(
+                                "Najít stanici nebo zastávku (např. Punta del Hidalgo)…",
+                                "Find station or stop (e.g. Punta del Hidalgo)…"
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.textMuted
                         )
@@ -528,7 +532,7 @@ private fun IslandDiagramContent(
                             IconButton(onClick = onClearDiagramSearch) {
                                 Icon(
                                     imageVector = Icons.Outlined.Clear,
-                                    contentDescription = "Vymazat",
+                                    contentDescription = tr("Vymazat", "Clear"),
                                     tint = colors.textSecondary
                                 )
                             }
@@ -558,7 +562,10 @@ private fun IslandDiagramContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Přehled hlavních uzlů (T) a klíčových cílů",
+                    text = tr(
+                        "Přehled hlavních uzlů (T) a klíčových cílů",
+                        "Overview of transfer hubs (T) & key destinations"
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.textSecondary,
                     modifier = Modifier.weight(1f)
@@ -576,7 +583,7 @@ private fun IslandDiagramContent(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Celá obrazovka",
+                        text = tr("Celá obrazovka", "Fullscreen"),
                         style = MaterialTheme.typography.labelMedium
                     )
                 }
@@ -649,7 +656,10 @@ private fun IslandDiagramContent(
                         ) {
                             TransferBadgeIcon(size = 22.dp)
                             Text(
-                                text = "Přestupní bod (T) · Intercambiador / Estación",
+                                text = tr(
+                                    "Přestupní bod (T) · Intercambiador / Estación",
+                                    "Transfer Hub (T) · Intercambiador / Estación"
+                                ),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = colors.textPrimary,
                                 softWrap = true
@@ -667,14 +677,20 @@ private fun IslandDiagramContent(
                                     .border(2.dp, colors.textSecondary, CircleShape)
                             )
                             Text(
-                                text = "Důležitá cílová zastávka / letovisko",
+                                text = tr(
+                                    "Důležitá cílová zastávka / letovisko",
+                                    "Key destination / resort stop"
+                                ),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = colors.textSecondary
                             )
                         }
                     }
                     Text(
-                        text = "Hlavní pohled zobrazuje pouze přestupní uzly (T) a důležité cíle. Všechny malé zastávky se zobrazují po zvolení konkrétní linky nebo trasy s přestupem.",
+                        text = tr(
+                            "Hlavní pohled zobrazuje pouze přestupní uzly (T) a důležité cíle. Všechny malé zastávky se zobrazují po zvolení konkrétní linky nebo trasy s přestupem.",
+                            "Main view shows transfer hubs (T) and major destinations only. All minor stops appear when selecting a specific line or transfer journey."
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.textSecondary
                     )
@@ -693,6 +709,7 @@ private fun CorridorFilterChips(
     scrollableRow: Boolean = false
 ) {
     val colors = TenerifeGuideTheme.colors
+    val language = LocalAppLanguage.current
     val content: @Composable () -> Unit = {
         val allSelected = selectedCorridorId == null
         FilterChip(
@@ -700,7 +717,7 @@ private fun CorridorFilterChips(
             onClick = { onSelectCorridor(null) },
             label = {
                 Text(
-                    text = "Celý ostrov",
+                    text = tr("Celý ostrov", "Whole island"),
                     style = MaterialTheme.typography.labelMedium
                 )
             },
@@ -734,7 +751,7 @@ private fun CorridorFilterChips(
                 },
                 label = {
                     Text(
-                        text = corridor.name,
+                        text = localizeTransportText(corridor.name, language),
                         style = MaterialTheme.typography.labelMedium
                     )
                 },
@@ -813,7 +830,7 @@ internal fun PlaceSuggestionDropdown(
                             maxLines = Int.MAX_VALUE
                         )
                         Text(
-                            text = place.subtitle,
+                            text = localizeTransportText(place.subtitle, LocalAppLanguage.current),
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.textSecondary,
                             softWrap = true,
@@ -846,17 +863,23 @@ private fun SelectedStopOrNodeCard(
     onQuickSetDestination: (PlannerPlace) -> Unit
 ) {
     val colors = TenerifeGuideTheme.colors
+    val language = LocalAppLanguage.current
     val isMinor = selectedMinorStop != null
     val title = selectedMinorStop?.name ?: selectedNode.name
     val isHub = selectedMinorStop?.isTransferHub ?: selectedNode.isTransferHub
     val stationId = selectedMinorStop?.id ?: selectedNode.id
+    val regionLabel = localizeTransportText(selectedNode.region, language)
     val subtitle = if (selectedMinorStop != null) {
         val codes = selectedMinorStop.stopCodes.joinToString()
-        if (isHub) "Přestupní zastávka (T) · TITSA $codes" else "Zastávka TITSA $codes"
+        if (isHub) {
+            tr("Přestupní zastávka (T) · TITSA $codes", "Transfer hub (T) · TITSA $codes")
+        } else {
+            tr("Zastávka TITSA $codes", "TITSA stop $codes")
+        }
     } else if (isHub) {
-        "Přestupní uzel (T) · ${selectedNode.region}"
+        tr("Přestupní uzel (T) · $regionLabel", "Transfer Hub (T) · $regionLabel")
     } else {
-        "Průjezdní / cílová zastávka · ${selectedNode.region}"
+        tr("Průjezdní / cílová zastávka · $regionLabel", "Through / destination stop · $regionLabel")
     }
     val placeForPlanner = if (selectedMinorStop != null) {
         PlannerPlace(
@@ -871,7 +894,7 @@ private fun SelectedStopOrNodeCard(
         PlannerPlace(
             id = "node_${selectedNode.id}",
             name = selectedNode.name,
-            subtitle = selectedNode.region,
+            subtitle = regionLabel,
             nodeId = selectedNode.id,
             x = selectedNode.x,
             y = selectedNode.y
@@ -938,7 +961,7 @@ private fun SelectedStopOrNodeCard(
                         if (isStationFavorite) {
                             Icon(
                                 imageVector = Icons.Filled.Star,
-                                contentDescription = "Oblíbená stanice",
+                                contentDescription = tr("Oblíbená stanice", "Favorite station"),
                                 tint = colors.accentAmber,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -972,7 +995,7 @@ private fun SelectedStopOrNodeCard(
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        text = "Plánovat odtud",
+                        text = tr("Plánovat odtud", "Plan from here"),
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.textPrimary
                     )
@@ -983,7 +1006,7 @@ private fun SelectedStopOrNodeCard(
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        text = "Plánovat sem",
+                        text = tr("Plánovat sem", "Plan to here"),
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.accentAmber
                     )
@@ -1001,7 +1024,7 @@ private fun SelectedStopOrNodeCard(
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
-                        text = "Načítám autobusové linky na zastávce…",
+                        text = tr("Načítám autobusové linky na zastávce…", "Loading bus lines at stop…"),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.textSecondary
                     )
@@ -1009,9 +1032,15 @@ private fun SelectedStopOrNodeCard(
             } else if (isMinor) {
                 Text(
                     text = if (selectedMinorStopLines.isNotEmpty()) {
-                        "Obsluhující linky TITSA (${selectedMinorStopLines.size}):"
+                        tr(
+                            "Obsluhující linky TITSA (${selectedMinorStopLines.size}):",
+                            "Serving TITSA bus lines (${selectedMinorStopLines.size}):"
+                        )
                     } else {
-                        "Pro tuto zastávku nebyla v aktuálních jízdních řádech nalezena žádná linka."
+                        tr(
+                            "Pro tuto zastávku nebyla v aktuálních jízdních řádech nalezena žádná linka.",
+                            "No bus line found for this stop in current timetables."
+                        )
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.textSecondary
@@ -1040,7 +1069,10 @@ private fun SelectedStopOrNodeCard(
                 }
             } else {
                 Text(
-                    text = "Hlavní autobusové linky (klepnutí: trasa · dlouhý stisk: oblíbené):",
+                    text = tr(
+                        "Hlavní autobusové linky (klepnutí: trasa · dlouhý stisk: oblíbené):",
+                        "Main bus lines (tap: route · long-press: favorite):"
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.textSecondary
                 )
@@ -1108,7 +1140,7 @@ private fun IslandDiagramFullscreenDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "Diagram sítě Tenerife",
+                        text = tr("Diagram sítě Tenerife", "Tenerife Network Diagram"),
                         style = MaterialTheme.typography.titleMedium,
                         color = colors.textPrimary,
                         modifier = Modifier.weight(1f)
@@ -1116,7 +1148,7 @@ private fun IslandDiagramFullscreenDialog(
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Outlined.FullscreenExit,
-                            contentDescription = "Zavřít celou obrazovku",
+                            contentDescription = tr("Zavřít celou obrazovku", "Exit fullscreen"),
                             tint = colors.accentAmber
                         )
                     }
@@ -1210,7 +1242,10 @@ private fun BusRoutesListContent(
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.textPrimary),
                 placeholder = {
                     Text(
-                        text = "Hledat linku nebo obec (např. 050, Punta del Hidalgo)…",
+                        text = tr(
+                            "Hledat linku nebo obec (např. 050, Punta del Hidalgo)…",
+                            "Search line or town (e.g. 050, Punta del Hidalgo)…"
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.textMuted
                     )
@@ -1227,7 +1262,7 @@ private fun BusRoutesListContent(
                         IconButton(onClick = onClearSearch) {
                             Icon(
                                 imageVector = Icons.Outlined.Clear,
-                                contentDescription = "Vymazat",
+                                contentDescription = tr("Vymazat", "Clear"),
                                 tint = colors.textSecondary
                             )
                         }
@@ -1276,7 +1311,10 @@ private fun BusRoutesListContent(
                     border = BorderStroke(1.dp, colors.boardBorder)
                 ) {
                     Text(
-                        text = "Žádná autobusová linka TITSA neodpovídá dotazu „${uiState.routeSearchQuery}“.",
+                        text = tr(
+                            "Žádná autobusová linka TITSA neodpovídá dotazu „${uiState.routeSearchQuery}“.",
+                            "No TITSA bus line matches \"${uiState.routeSearchQuery}\"."
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.textSecondary,
                         modifier = Modifier.padding(16.dp)
@@ -1327,11 +1365,17 @@ private fun BusRoutesListContent(
                             )
                             Text(
                                 text = if (isSelected) {
-                                    "Zobrazen diagram trasy výše"
+                                    tr("Zobrazen diagram trasy výše", "Route diagram shown above")
                                 } else if (route.fromGtfs) {
-                                    "Klepnutím zobrazíte trasu · dlouhý stisk: oblíbené"
+                                    tr(
+                                        "Klepnutím zobrazíte trasu · dlouhý stisk: oblíbené",
+                                        "Tap for route · long-press: favorite"
+                                    )
                                 } else {
-                                    "Klepnutím zobrazíte schéma · dlouhý stisk: oblíbené"
+                                    tr(
+                                        "Klepnutím zobrazíte schéma · dlouhý stisk: oblíbené",
+                                        "Tap for schematic · long-press: favorite"
+                                    )
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.textSecondary,
@@ -1342,7 +1386,7 @@ private fun BusRoutesListContent(
                         if (isFavorite) {
                             Icon(
                                 imageVector = Icons.Filled.Star,
-                                contentDescription = "Oblíbená linka",
+                                contentDescription = tr("Oblíbená linka", "Favorite line"),
                                 tint = colors.accentAmber,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -1409,7 +1453,10 @@ private fun RouteDiagramCard(
                     )
                     if (totalStopsCount > 0) {
                         Text(
-                            text = "$totalStopsCount zastávek · $transferStopsCount přestupních bodů (T)",
+                            text = tr(
+                                "$totalStopsCount zastávek · $transferStopsCount přestupních bodů (T)",
+                                "$totalStopsCount stops · $transferStopsCount transfer hubs (T)"
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.accentAmber,
                             softWrap = true
@@ -1419,14 +1466,14 @@ private fun RouteDiagramCard(
                 IconButton(onClick = onOpenFullscreen) {
                     Icon(
                         imageVector = Icons.Outlined.Fullscreen,
-                        contentDescription = "Diagram linky na celou obrazovku",
+                        contentDescription = tr("Diagram linky na celou obrazovku", "Fullscreen line diagram"),
                         tint = colors.accentAmber
                     )
                 }
                 IconButton(onClick = onClose) {
                     Icon(
                         imageVector = Icons.Outlined.Close,
-                        contentDescription = "Zavřít detail linky",
+                        contentDescription = tr("Zavřít detail linky", "Close line detail"),
                         tint = colors.textSecondary
                     )
                 }
@@ -1456,7 +1503,7 @@ private fun RouteDiagramCard(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Odjezdy linky ${route.shortName}",
+                        text = tr("Odjezdy linky ${route.shortName}", "Line ${route.shortName} departures"),
                         style = MaterialTheme.typography.labelMedium
                     )
                 }
@@ -1474,7 +1521,7 @@ private fun RouteDiagramCard(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Diagram na celou obrazovku",
+                            text = tr("Diagram na celou obrazovku", "Fullscreen diagram"),
                             style = MaterialTheme.typography.labelMedium
                         )
                     }
@@ -1487,7 +1534,10 @@ private fun RouteDiagramCard(
                         leadingIcon = { TransferBadgeIcon(size = 18.dp) },
                         label = {
                             Text(
-                                text = "Jen přestupní body (T) ($transferStopsCount)",
+                                text = tr(
+                                    "Jen přestupní body (T) ($transferStopsCount)",
+                                    "Transfer hubs (T) only ($transferStopsCount)"
+                                ),
                                 style = MaterialTheme.typography.labelMedium
                             )
                         },
@@ -1525,7 +1575,7 @@ private fun RouteDiagramCard(
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = "Načítám trasu a přestupní body…",
+                            text = tr("Načítám trasu a přestupní body…", "Loading route & transfer hubs…"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.textSecondary
                         )
@@ -1535,9 +1585,15 @@ private fun RouteDiagramCard(
                 allStops.isEmpty() -> {
                     Text(
                         text = if (!hasGtfsData) {
-                            "Pro detailní mapu všech zastávek této linky stáhněte offline GTFS databázi v Nastavení."
+                            tr(
+                                "Pro detailní mapu všech zastávek této linky stáhněte offline GTFS databázi v Nastavení.",
+                                "Download the offline GTFS database in Settings for a complete map of all stops on this line."
+                            )
                         } else {
-                            "Pro tuto linku nejsou v GTFS k dispozici žádné zastávky."
+                            tr(
+                                "Pro tuto linku nejsou v GTFS k dispozici žádné zastávky.",
+                                "No stops available for this line in GTFS."
+                            )
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.textSecondary
@@ -1566,7 +1622,10 @@ private fun RouteDiagramCard(
 
                     if (stops.isEmpty()) {
                         Text(
-                            text = "Pro zvolený filtr (jen body (T)) nejsou na této trase žádné zastávky.",
+                            text = tr(
+                                "Pro zvolený filtr (jen body (T)) nejsou na této trase žádné zastávky.",
+                                "No stops match the selected filter (transfer hubs (T) only)."
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.textSecondary
                         )
@@ -1593,7 +1652,7 @@ private fun RouteDiagramCard(
                         onClick = onClose,
                         modifier = Modifier.align(Alignment.End)
                     ) {
-                        Text(text = "Skrýt trasu", color = colors.accentAmber)
+                        Text(text = tr("Skrýt trasu", "Hide route"), color = colors.accentAmber)
                     }
                 }
             }
@@ -1703,7 +1762,10 @@ private fun SelectedRouteFullscreenDialog(
                         )
                         if (allStops.isNotEmpty()) {
                             Text(
-                                text = "${allStops.size} zastávek · ${allStops.count { it.isTransferHub }} bodů (T)",
+                                text = tr(
+                                    "${allStops.size} zastávek · ${allStops.count { it.isTransferHub }} bodů (T)",
+                                    "${allStops.size} stops · ${allStops.count { it.isTransferHub }} hubs (T)"
+                                ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.accentAmber
                             )
@@ -1715,7 +1777,7 @@ private fun SelectedRouteFullscreenDialog(
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                     ) {
                         Text(
-                            text = "Odjezdy",
+                            text = tr("Odjezdy", "Departures"),
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.accentAmber
                         )
@@ -1723,7 +1785,7 @@ private fun SelectedRouteFullscreenDialog(
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Outlined.FullscreenExit,
-                            contentDescription = "Ukončit celou obrazovku",
+                            contentDescription = tr("Ukončit celou obrazovku", "Exit fullscreen"),
                             tint = colors.accentAmber
                         )
                     }
@@ -1752,7 +1814,7 @@ private fun SelectedRouteFullscreenDialog(
                                     modifier = Modifier.size(16.dp)
                                 )
                             },
-                            label = { Text("Mapa linky", style = MaterialTheme.typography.labelMedium) },
+                            label = { Text(tr("Mapa linky", "Line map"), style = MaterialTheme.typography.labelMedium) },
                             colors = FilterChipDefaults.filterChipColors(
                                 containerColor = colors.boardSurfaceElevated,
                                 labelColor = colors.textSecondary,
@@ -1770,7 +1832,7 @@ private fun SelectedRouteFullscreenDialog(
                                     modifier = Modifier.size(16.dp)
                                 )
                             },
-                            label = { Text("Seznam zastávek", style = MaterialTheme.typography.labelMedium) },
+                            label = { Text(tr("Seznam zastávek", "Stops list"), style = MaterialTheme.typography.labelMedium) },
                             colors = FilterChipDefaults.filterChipColors(
                                 containerColor = colors.boardSurfaceElevated,
                                 labelColor = colors.textSecondary,
@@ -1785,7 +1847,7 @@ private fun SelectedRouteFullscreenDialog(
                                 leadingIcon = { TransferBadgeIcon(size = 16.dp) },
                                 label = {
                                     Text(
-                                        text = "Jen (T)",
+                                        text = tr("Jen (T)", "(T) only"),
                                         style = MaterialTheme.typography.labelMedium
                                     )
                                 },
@@ -1826,9 +1888,15 @@ private fun SelectedRouteFullscreenDialog(
                         ) {
                             Text(
                                 text = if (!hasGtfsData) {
-                                    "Pro kompletní zastávky stáhněte GTFS databázi v Nastavení."
+                                    tr(
+                                        "Pro kompletní zastávky stáhněte GTFS databázi v Nastavení.",
+                                        "Download the GTFS database in Settings for complete stops."
+                                    )
                                 } else {
-                                    "Pro tuto linku nejsou k dispozici žádné zastávky."
+                                    tr(
+                                        "Pro tuto linku nejsou k dispozici žádné zastávky.",
+                                        "No stops available for this line."
+                                    )
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.textSecondary
@@ -1938,8 +2006,10 @@ internal fun InspectedStopFooterBar(
                 maxLines = Int.MAX_VALUE
             )
             Text(
-                text = "Pořadí ${stop.sequence} · TITSA ${stop.stopCode}" +
-                    (stop.platformCode?.let { " · Dársena $it" } ?: ""),
+                text = tr(
+                    "Pořadí ${stop.sequence} · TITSA ${stop.stopCode}",
+                    "Stop #${stop.sequence} · TITSA ${stop.stopCode}"
+                ) + (stop.platformCode?.let { tr(" · Dársena $it", " · Bay $it") } ?: ""),
                 style = BoardMonoStyles.platformNumber,
                 color = colors.textSecondary
             )
@@ -2037,7 +2107,7 @@ private fun SchematicRouteStopRow(
                 ) {
                     TransferBadgeIcon(size = 18.dp)
                     Text(
-                        text = "PŘESTUPNÍ BOD",
+                        text = tr("PŘESTUPNÍ BOD", "TRANSFER HUB"),
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.accentAmber
                     )
@@ -2057,7 +2127,8 @@ private fun SchematicRouteStopRow(
                 softWrap = true,
                 maxLines = Int.MAX_VALUE
             )
-            val meta = "Zastávka ${stop.stopCode}" + (stop.platformCode?.let { " · Dársena $it" } ?: "")
+            val meta = tr("Zastávka ${stop.stopCode}", "Stop ${stop.stopCode}") +
+                (stop.platformCode?.let { tr(" · Dársena $it", " · Bay $it") } ?: "")
             Text(
                 text = meta,
                 style = BoardMonoStyles.platformNumber,

@@ -29,6 +29,8 @@ import cz.tenerife.guide.core.data.transport.weather.StationWeatherInfo
 import cz.tenerife.guide.core.data.transport.weather.TenerifeStationWeatherProvider
 import cz.tenerife.guide.core.domain.transport.DefaultStationRegistry
 import cz.tenerife.guide.core.model.transport.StationConfig
+import cz.tenerife.guide.core.ui.i18n.LocalAppLanguage
+import cz.tenerife.guide.core.ui.i18n.localizeTransportText
 import cz.tenerife.guide.core.ui.i18n.tr
 import cz.tenerife.guide.feature.lines.PlannerPlace
 import cz.tenerife.guide.feature.lines.TitsaIslandNetworkData
@@ -100,7 +102,7 @@ fun StationContextMenuDialog(
                 )
                 if (!subtitle.isNullOrBlank()) {
                     Text(
-                        text = subtitle,
+                        text = localizeTransportText(subtitle, LocalAppLanguage.current),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

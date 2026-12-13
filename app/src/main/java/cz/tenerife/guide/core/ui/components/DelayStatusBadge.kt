@@ -15,6 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import cz.tenerife.guide.core.model.transport.DelayStatus
+import cz.tenerife.guide.core.ui.i18n.LocalAppLanguage
+import cz.tenerife.guide.core.ui.i18n.localizedLabel
+import cz.tenerife.guide.core.ui.i18n.tr
 import cz.tenerife.guide.core.ui.theme.BoardMonoStyles
 import cz.tenerife.guide.core.ui.theme.TenerifeGuideTheme
 
@@ -25,6 +28,7 @@ fun DelayStatusBadge(
     isLiveTracked: Boolean = true
 ) {
     val colors = TenerifeGuideTheme.colors
+    val language = LocalAppLanguage.current
     if (!isLiveTracked) {
         Row(
             modifier = modifier
@@ -35,7 +39,7 @@ fun DelayStatusBadge(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Jízdní řád",
+                text = tr("Jízdní řád", "Scheduled"),
                 style = BoardMonoStyles.platformNumber,
                 color = colors.textSecondary,
                 maxLines = 1
@@ -67,7 +71,7 @@ fun DelayStatusBadge(
                 .background(foreground)
         )
         Text(
-            text = status.formatLabel(delayMinutes),
+            text = status.localizedLabel(delayMinutes, language),
             style = BoardMonoStyles.platformNumber,
             color = foreground,
             maxLines = 1

@@ -15,6 +15,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import cz.tenerife.guide.core.model.transport.DepartureTag
 import cz.tenerife.guide.core.model.transport.TagCategory
+import cz.tenerife.guide.core.ui.i18n.LocalAppLanguage
+import cz.tenerife.guide.core.ui.i18n.localizeTransportText
 import cz.tenerife.guide.core.ui.theme.TenerifeGuideTheme
 
 /**
@@ -30,6 +32,7 @@ fun DepartureTagsRow(
     if (tags.isEmpty()) return
 
     val colors = TenerifeGuideTheme.colors
+    val language = LocalAppLanguage.current
     FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -61,7 +64,7 @@ fun DepartureTagsRow(
             }
 
             Text(
-                text = tag.label,
+                text = localizeTransportText(tag.label, language),
                 style = MaterialTheme.typography.labelSmall,
                 color = fg,
                 maxLines = 1,

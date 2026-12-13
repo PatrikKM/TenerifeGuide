@@ -47,6 +47,9 @@ import androidx.compose.ui.unit.dp
 import cz.tenerife.guide.core.model.transport.RouteStop
 import cz.tenerife.guide.core.model.transport.StopRole
 import cz.tenerife.guide.core.time.SystemCanaryClock
+import cz.tenerife.guide.core.ui.i18n.LocalAppLanguage
+import cz.tenerife.guide.core.ui.i18n.localizeTransportText
+import cz.tenerife.guide.core.ui.i18n.tr
 import cz.tenerife.guide.core.ui.theme.BoardMonoStyles
 import cz.tenerife.guide.core.ui.theme.TenerifeGuideTheme
 
@@ -76,12 +79,12 @@ fun RouteTimelineSection(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Trasa spoje",
+                text = tr("Trasa spoje", "Trip Route"),
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.textPrimary
             )
             Text(
-                text = "${forwardStops.size} zastávek",
+                text = tr("${forwardStops.size} zastávek", "${forwardStops.size} stops"),
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.textSecondary
             )
@@ -106,9 +109,15 @@ fun RouteTimelineSection(
                     ) {
                         Text(
                             text = if (showPrecedingStops) {
-                                "Skrýt předchozí úsek (${precedingStops.size} zastávek)"
+                                tr(
+                                    "Skrýt předchozí úsek (${precedingStops.size} zastávek)",
+                                    "Hide previous stops (${precedingStops.size} stops)"
+                                )
                             } else {
-                                "Spoj přijíždí z ${precedingStops.first().name} (+${precedingStops.size} zast.)"
+                                tr(
+                                    "Spoj přijíždí z ${precedingStops.first().name} (+${precedingStops.size} zast.)",
+                                    "Arriving from ${precedingStops.first().name} (+${precedingStops.size} stops)"
+                                )
                             },
                             style = MaterialTheme.typography.labelMedium,
                             color = colors.textSecondary,
@@ -164,6 +173,7 @@ private fun TimelineStopRow(
     hasDelay: Boolean
 ) {
     val colors = TenerifeGuideTheme.colors
+    val language = LocalAppLanguage.current
     val isPreceding = stop.role == StopRole.PRECEDING
     val isEndpoint = stop.role == StopRole.ORIGIN || stop.role == StopRole.DESTINATION
     val scheduledText = stop.scheduledTime.format(SystemCanaryClock.TIME_FORMATTER)
@@ -283,9 +293,9 @@ private fun TimelineStopRow(
         ) {
             if (isEndpoint) {
                 val roleLabel = if (stop.role == StopRole.ORIGIN) {
-                    "NÁSTUPNÍ STANICE"
+                    tr("NÁSTUPNÍ STANICE", "ORIGIN STOP")
                 } else {
-                    "CÍLOVÁ STANICE"
+                    tr("CÍLOVÁ STANICE", "DESTINATION")
                 }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -303,7 +313,7 @@ private fun TimelineStopRow(
                     )
                     stop.platform?.let { bay ->
                         Text(
-                            text = bay,
+                            text = localizeTransportText(bay, language),
                             style = BoardMonoStyles.platformNumber,
                             color = colors.textSecondary
                         )
@@ -328,14 +338,14 @@ private fun TimelineStopRow(
 
             val metaParts = buildList {
                 if (isPreceding) {
-                    add("Předchozí zastávka")
+                    add(tr("Předchozí zastávka", "Previous stop"))
                 }
-                add("Zastávka ${stop.titsaStopCode}")
+                add(tr("Zastávka ${stop.titsaStopCode}", "Stop ${stop.titsaStopCode}"))
                 if (!isEndpoint && stop.platform != null) {
-                    add(stop.platform)
+                    add(localizeTransportText(stop.platform, language))
                 }
                 if (stop.note != null) {
-                    add(stop.note)
+                    add(localizeTransportText(stop.note, language))
                 }
             }
             Text(

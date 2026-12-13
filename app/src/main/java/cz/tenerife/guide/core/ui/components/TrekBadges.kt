@@ -171,7 +171,7 @@ fun TitsaLinePill(
             if (isInteractive) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                    contentDescription = "Otevřít linku $lineNumber",
+                    contentDescription = tr("Otevřít linku $lineNumber", "Open bus line $lineNumber"),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(14.dp)
                 )

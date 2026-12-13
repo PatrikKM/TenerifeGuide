@@ -56,10 +56,19 @@ class TrekCatalogJsonTest {
         )
 
         treks.forEach { trek ->
+            assertTrue("Trek ${trek.id} must have non-blank nameEn", !trek.nameEn.isNullOrBlank())
+            assertTrue("Trek ${trek.id} must have non-blank startPointNameEn", !trek.startPointNameEn.isNullOrBlank())
+            assertTrue("Trek ${trek.id} must have non-blank endPointNameEn", !trek.endPointNameEn.isNullOrBlank())
+            assertTrue("Trek ${trek.id} must have non-blank descriptionEn", !trek.descriptionEn.isNullOrBlank())
+            assertTrue("Trek ${trek.id} must have non-empty fieldWarningsEn", trek.fieldWarningsEn.isNotEmpty())
             if (!trek.permitFree) {
                 assertTrue(
                     "Permit-required trek ${trek.id} must have permitNote",
                     !trek.permitNote.isNullOrBlank()
+                )
+                assertTrue(
+                    "Permit-required trek ${trek.id} must have permitNoteEn",
+                    !trek.permitNoteEn.isNullOrBlank()
                 )
             }
             val gpxPath = trek.gpxFile

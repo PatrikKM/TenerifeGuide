@@ -16,6 +16,7 @@ import cz.tenerife.guide.core.di.TransitNavigationBridge
 import cz.tenerife.guide.core.model.AppThemeMode
 import cz.tenerife.guide.core.navigation.AppNavHost
 import cz.tenerife.guide.core.ui.i18n.LocalAppLanguage
+import cz.tenerife.guide.core.ui.i18n.LocalSelectLanguage
 import cz.tenerife.guide.core.ui.theme.TenerifeGuideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -55,7 +56,10 @@ class MainActivity : ComponentActivity() {
                 darkTheme = isDarkTheme,
                 highContrast = themeState.highContrastEnabled
             ) {
-                CompositionLocalProvider(LocalAppLanguage provides themeState.language) {
+                CompositionLocalProvider(
+                    LocalAppLanguage provides themeState.language,
+                    LocalSelectLanguage provides mainViewModel::onSelectLanguage
+                ) {
                     AppNavHost(
                         navigationBridge = navigationBridge,
                         favoriteCount = themeState.totalFavoritesCount,

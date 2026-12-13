@@ -334,12 +334,15 @@ private fun TripPlannerContent(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "Vyhledat trasu Odkud → Kam",
+                        text = tr("Vyhledat trasu Odkud → Kam", "Plan route From → To"),
                         style = MaterialTheme.typography.titleMedium,
                         color = colors.textPrimary
                     )
                     Text(
-                        text = "Vyhledá přímé autobusy i trasy s přestupem bez API. Dlouhým stiskem linky ji přidáte do oblíbených.",
+                        text = tr(
+                            "Vyhledá přímé autobusy i trasy s přestupem bez API. Dlouhým stiskem linky ji přidáte do oblíbených.",
+                            "Finds direct buses and transfer journeys offline without APIs. Long-press any line to favorite it."
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.textSecondary
                     )
@@ -359,12 +362,12 @@ private fun TripPlannerContent(
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(10.dp),
-                                label = { Text("Odkud (zastávka / obec)") },
-                                placeholder = { Text("např. Santa Cruz nebo Punta del Hidalgo") },
+                                label = { Text(tr("Odkud (zastávka / obec)", "From (stop / town)")) },
+                                placeholder = { Text(tr("např. Santa Cruz nebo Punta del Hidalgo", "e.g. Santa Cruz or Punta del Hidalgo")) },
                                 trailingIcon = {
                                     if (uiState.plannerOriginQuery.isNotEmpty()) {
                                         IconButton(onClick = { onOriginQueryChange("") }) {
-                                            Icon(Icons.Outlined.Clear, contentDescription = "Vymazat")
+                                            Icon(Icons.Outlined.Clear, contentDescription = tr("Vymazat", "Clear"))
                                         }
                                     }
                                 },
@@ -390,12 +393,12 @@ private fun TripPlannerContent(
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(10.dp),
-                                label = { Text("Kam (zastávka / obec)") },
-                                placeholder = { Text("např. Punta del Hidalgo nebo Masca") },
+                                label = { Text(tr("Kam (zastávka / obec)", "To (stop / town)")) },
+                                placeholder = { Text(tr("např. Punta del Hidalgo nebo Masca", "e.g. Punta del Hidalgo or Masca")) },
                                 trailingIcon = {
                                     if (uiState.plannerDestinationQuery.isNotEmpty()) {
                                         IconButton(onClick = { onDestinationQueryChange("") }) {
-                                            Icon(Icons.Outlined.Clear, contentDescription = "Vymazat")
+                                            Icon(Icons.Outlined.Clear, contentDescription = tr("Vymazat", "Clear"))
                                         }
                                     }
                                 },
@@ -419,14 +422,14 @@ private fun TripPlannerContent(
                         IconButton(onClick = onSwapPlaces) {
                             Icon(
                                 imageVector = Icons.Outlined.SwapVert,
-                                contentDescription = "Prohodit start a cíl",
+                                contentDescription = tr("Prohodit start a cíl", "Swap origin & destination"),
                                 tint = colors.accentAmber
                             )
                         }
                     }
 
                     Text(
-                        text = "Rychlá volba hlavních míst:",
+                        text = tr("Rychlá volba hlavních míst:", "Quick hub shortcuts:"),
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.textSecondary
                     )
@@ -492,9 +495,9 @@ private fun TripPlannerContent(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Hledám spojení…", style = MaterialTheme.typography.labelMedium)
+                            Text(tr("Hledám spojení…", "Searching routes…"), style = MaterialTheme.typography.labelMedium)
                         } else {
-                            Text("Najít spojení s přestupy", style = MaterialTheme.typography.labelMedium)
+                            Text(tr("Najít spojení s přestupy", "Find routes & transfers"), style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }
@@ -510,7 +513,10 @@ private fun TripPlannerContent(
                     border = BorderStroke(1.dp, colors.boardBorder)
                 ) {
                     Text(
-                        text = "Pro zvolenou dvojici zastávek nebyla nalezena žádná přímá ani přestupní trasa.",
+                        text = tr(
+                            "Pro zvolenou dvojici zastávek nebyla nalezena žádná přímá ani přestupní trasa.",
+                            "No direct or transfer route was found between the selected stops."
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.textSecondary,
                         modifier = Modifier.padding(16.dp)
@@ -547,9 +553,9 @@ private fun PlannedJourneyCard(
 ) {
     val colors = TenerifeGuideTheme.colors
     val transferBadgeText = when (journey.transferCount) {
-        0 -> "Přímý spoj"
-        1 -> "1 přestup"
-        else -> "${journey.transferCount} přestupy"
+        0 -> tr("Přímý spoj", "Direct")
+        1 -> tr("1 přestup", "1 transfer")
+        else -> tr("${journey.transferCount} přestupy", "${journey.transferCount} transfers")
     }
 
     Surface(
@@ -580,14 +586,14 @@ private fun PlannedJourneyCard(
                         color = if (journey.transferCount == 0) colors.statusOnTime else colors.accentAmber
                     )
                     Text(
-                        text = "· ${journey.totalStops} zastávek celkem",
+                        text = tr("· ${journey.totalStops} zastávek celkem", "· ${journey.totalStops} stops total"),
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.textSecondary
                     )
                 }
                 if (!journey.fromGtfs) {
                     Text(
-                        text = "Orientační síť",
+                        text = tr("Orientační síť", "Core network"),
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.textMuted
                     )
@@ -625,7 +631,10 @@ private fun PlannedJourneyCard(
                             maxLines = Int.MAX_VALUE
                         )
                         Text(
-                            text = "${leg.routeLongName} · ${leg.stops.size} zastávek",
+                            text = tr(
+                                "${leg.routeLongName} · ${leg.stops.size} zastávek",
+                                "${leg.routeLongName} · ${leg.stops.size} stops"
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.textSecondary,
                             softWrap = true,
@@ -637,7 +646,7 @@ private fun PlannedJourneyCard(
                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Text(
-                            text = "Odjezdy",
+                            text = tr("Odjezdy", "Departures"),
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.accentAmber
                         )
@@ -658,7 +667,7 @@ private fun PlannedJourneyCard(
                     ) {
                         TransferBadgeIcon(size = 20.dp)
                         Text(
-                            text = "Přestup: $transferName",
+                            text = tr("Přestup: $transferName", "Transfer: $transferName"),
                             style = MaterialTheme.typography.labelMedium,
                             color = colors.accentAmber,
                             softWrap = true,
@@ -685,7 +694,7 @@ private fun PlannedJourneyCard(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "Zobrazit trasu na diagramu (Fullscreen)",
+                    text = tr("Zobrazit trasu na diagramu (Fullscreen)", "Show route diagram (Fullscreen)"),
                     style = MaterialTheme.typography.labelMedium
                 )
             }
@@ -736,9 +745,15 @@ private fun JourneyMapFullscreenDialog(
                         )
                         Text(
                             text = if (journey.transferStopNames.isEmpty()) {
-                                "Přímý spoj · ${journey.totalStops} zastávek"
+                                tr(
+                                    "Přímý spoj · ${journey.totalStops} zastávek",
+                                    "Direct trip · ${journey.totalStops} stops"
+                                )
                             } else {
-                                "Přestup: ${journey.transferStopNames.joinToString()} · ${journey.totalStops} zastávek"
+                                tr(
+                                    "Přestup: ${journey.transferStopNames.joinToString()} · ${journey.totalStops} zastávek",
+                                    "Transfer: ${journey.transferStopNames.joinToString()} · ${journey.totalStops} stops"
+                                )
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.accentAmber
@@ -747,7 +762,7 @@ private fun JourneyMapFullscreenDialog(
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Outlined.FullscreenExit,
-                            contentDescription = "Ukončit celou obrazovku",
+                            contentDescription = tr("Ukončit celou obrazovku", "Exit fullscreen"),
                             tint = colors.accentAmber
                         )
                     }

@@ -42,12 +42,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import cz.tenerife.guide.core.ui.i18n.AppLanguage
+import cz.tenerife.guide.core.ui.i18n.LocalSelectLanguage
 import cz.tenerife.guide.core.ui.i18n.tr
 
 const val BUY_ME_A_COFFEE_URL = "https://buymeacoffee.com/patrikmohler"
@@ -80,7 +83,7 @@ fun AppTopBarBrandIcon(
 }
 
 /**
- * Bilingual language switch button displaying the active country flag (`🇨🇿` / `🇬🇧`).
+ * Dual-flag bilingual language selector displaying BOTH `🇨🇿` and `🇬🇧` side-by-side at all times.
  */
 @Composable
 fun AppTopBarLanguageButton(
@@ -88,18 +91,49 @@ fun AppTopBarLanguageButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
+    val selectLanguage = LocalSelectLanguage.current
+    val activeBorder = Color(0xFFF59E0B)
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+            .padding(2.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = language.flag,
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-        )
+        AppLanguage.entries.forEach { option ->
+            val selected = language == option
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(
+                        if (selected) activeBorder.copy(alpha = 0.22f) else Color.Transparent
+                    )
+                    .then(
+                        if (selected) {
+                            Modifier.border(1.5.dp, activeBorder, RoundedCornerShape(6.dp))
+                        } else {
+                            Modifier
+                        }
+                    )
+                    .clickable {
+                        if (selectLanguage != null) {
+                            selectLanguage(option)
+                        } else if (language != option) {
+                            onClick()
+                        }
+                    }
+                    .padding(horizontal = 5.dp, vertical = 2.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = option.flag,
+                    fontSize = 15.sp,
+                    modifier = Modifier.alpha(if (selected) 1f else 0.55f)
+                )
+            }
+        }
     }
 }
 
@@ -114,13 +148,13 @@ fun AppTopBarHelpButton(
 ) {
     IconButton(
         onClick = onClick,
-        modifier = modifier
+        modifier = modifier.size(34.dp)
     ) {
         Icon(
             imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
             contentDescription = tr("README / Nápověda", "README / Help"),
             tint = tint,
-            modifier = Modifier.size(21.dp)
+            modifier = Modifier.size(19.dp)
         )
     }
 }
@@ -159,7 +193,7 @@ fun AppTopBarFavoritesButton(
     val activeTint = Color(0xFFF59E0B)
     IconButton(
         onClick = onClick,
-        modifier = modifier
+        modifier = modifier.size(34.dp)
     ) {
         BadgedBox(
             badge = {
@@ -180,7 +214,7 @@ fun AppTopBarFavoritesButton(
                 imageVector = Icons.Filled.Star,
                 contentDescription = tr("Oblíbené", "Favorites"),
                 tint = if (isActive || favoriteCount > 0) activeTint else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(21.dp)
+                modifier = Modifier.size(19.dp)
             )
         }
     }
@@ -197,13 +231,13 @@ fun AppTopBarExitButton(
 ) {
     IconButton(
         onClick = onClick,
-        modifier = modifier
+        modifier = modifier.size(34.dp)
     ) {
         Icon(
             imageVector = Icons.Outlined.PowerSettingsNew,
             contentDescription = tr("Ukončit aplikaci", "Exit app"),
             tint = tint,
-            modifier = Modifier.size(21.dp)
+            modifier = Modifier.size(19.dp)
         )
     }
 }

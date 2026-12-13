@@ -525,7 +525,7 @@ fun TrekDetailScreen(
                                     )
                                 }
                                 Text(
-                                    text = trek.permitNote
+                                    text = trek.localizedPermitNote(language)
                                         ?: tr(
                                             "POZOR: Zóna s omezeným vstupem, nutný permit zdarma přes Tenerife ON.",
                                             "WARNING: Restricted reserve area, free permit via Tenerife ON required."
@@ -556,13 +556,13 @@ fun TrekDetailScreen(
                     }
 
                     Text(
-                        text = trek.name,
+                        text = trek.localizedName(language),
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )
 
                     Text(
-                        text = trek.description,
+                        text = trek.localizedDescription(language),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -590,7 +590,7 @@ fun TrekDetailScreen(
                         }
                     )
 
-                    FieldWarningBox(warnings = trek.fieldWarnings)
+                    FieldWarningBox(warnings = trek.localizedFieldWarnings(language))
 
                     Spacer(modifier = Modifier.height(12.dp))
                 }
@@ -796,8 +796,8 @@ private fun TechnicalSpecsCard(trek: Trek) {
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
 
-            SpecRow(label = tr("Výchozí bod", "Start point"), value = trek.startPointName)
-            SpecRow(label = tr("Cílový bod", "End point"), value = trek.endPointName)
+            SpecRow(label = tr("Výchozí bod", "Start point"), value = trek.localizedStartPoint(language))
+            SpecRow(label = tr("Cílový bod", "End point"), value = trek.localizedEndPoint(language))
             if (!trek.gpxFile.isNullOrBlank()) {
                 SpecRow(label = "Offline GPX", value = trek.gpxFile)
             }
@@ -856,12 +856,13 @@ private fun TitsaTransportCard(
                     tint = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = "Autobusy TITSA",
+                    text = tr("Autobusy TITSA", "TITSA Buses"),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
 
+            val language = LocalAppLanguage.current
             if (trek.titsaBusLines.isNotEmpty()) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -875,14 +876,17 @@ private fun TitsaTransportCard(
                     }
                 }
                 Text(
-                    text = "Klepnutím na číslo linky otevřete její trasu a zastávky TITSA",
+                    text = tr(
+                        "Klepnutím na číslo linky otevřete její trasu a zastávky TITSA",
+                        "Tap a bus line number to view its route and TITSA stops"
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
 
             Text(
-                text = trek.titsaAccessNotes,
+                text = trek.localizedTitsaAccessNotes(language),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

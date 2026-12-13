@@ -20,10 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import cz.tenerife.guide.core.ui.i18n.LocalAppLanguage
+import cz.tenerife.guide.core.ui.i18n.localizeTransportText
+import cz.tenerife.guide.core.ui.i18n.tr
 
 @Composable
 fun LoadingStateView(
-    message: String = "Načítám offline trasy…",
+    message: String = tr("Načítám offline trasy…", "Loading offline trails…"),
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -47,7 +50,7 @@ fun LoadingStateView(
 @Composable
 fun ErrorStateView(
     message: String,
-    actionLabel: String = "Zkusit znovu",
+    actionLabel: String = tr("Zkusit znovu", "Retry"),
     onAction: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -66,7 +69,7 @@ fun ErrorStateView(
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = message,
+            text = localizeTransportText(message, LocalAppLanguage.current),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center

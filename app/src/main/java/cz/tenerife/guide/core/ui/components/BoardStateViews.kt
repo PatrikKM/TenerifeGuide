@@ -22,11 +22,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import cz.tenerife.guide.core.ui.i18n.LocalAppLanguage
+import cz.tenerife.guide.core.ui.i18n.localizeTransportText
+import cz.tenerife.guide.core.ui.i18n.tr
 import cz.tenerife.guide.core.ui.theme.TenerifeGuideTheme
 
 @Composable
 fun BoardLoadingView(
-    message: String = "Načítám odjezdovou tabuli…",
+    message: String = tr("Načítám odjezdovou tabuli…", "Loading departure board…"),
     modifier: Modifier = Modifier
 ) {
     val colors = TenerifeGuideTheme.colors
@@ -123,14 +126,14 @@ fun BoardErrorView(
         )
         Spacer(modifier = Modifier.height(14.dp))
         Text(
-            text = "Nepodařilo se načíst data",
+            text = tr("Nepodařilo se načíst data", "Failed to load data"),
             style = MaterialTheme.typography.titleMedium,
             color = colors.textPrimary,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = message,
+            text = localizeTransportText(message, LocalAppLanguage.current),
             style = MaterialTheme.typography.bodyMedium,
             color = colors.textSecondary,
             textAlign = TextAlign.Center
@@ -141,7 +144,7 @@ fun BoardErrorView(
             colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentAmber),
             border = BorderStroke(1.dp, colors.boardBorder)
         ) {
-            Text(text = "Zkusit znovu")
+            Text(text = tr("Zkusit znovu", "Retry"))
         }
     }
 }

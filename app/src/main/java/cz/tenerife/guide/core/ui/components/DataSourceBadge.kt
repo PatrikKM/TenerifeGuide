@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import cz.tenerife.guide.core.model.transport.DataSourceMode
+import cz.tenerife.guide.core.ui.i18n.LocalAppLanguage
+import cz.tenerife.guide.core.ui.i18n.localizedLabel
 import cz.tenerife.guide.core.ui.theme.TenerifeGuideTheme
 
 @Composable
@@ -46,7 +48,7 @@ fun DataSourceBadge(
                 .background(foreground)
         )
         Text(
-            text = mode.displayLabel,
+            text = mode.localizedLabel(LocalAppLanguage.current),
             style = MaterialTheme.typography.labelSmall,
             color = foreground,
             maxLines = 1

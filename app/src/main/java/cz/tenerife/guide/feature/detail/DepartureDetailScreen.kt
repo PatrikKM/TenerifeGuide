@@ -33,6 +33,7 @@ import cz.tenerife.guide.core.ui.components.BoardErrorView
 import cz.tenerife.guide.core.ui.components.BoardLoadingView
 import cz.tenerife.guide.core.ui.i18n.AppLanguage
 import cz.tenerife.guide.core.ui.i18n.LocalAppLanguage
+import cz.tenerife.guide.core.ui.i18n.localizeTransportText
 import cz.tenerife.guide.core.ui.i18n.tr
 import cz.tenerife.guide.core.ui.theme.TenerifeGuideTheme
 import cz.tenerife.guide.feature.detail.components.DetailHeaderCard
@@ -113,7 +114,7 @@ fun DepartureDetailScreen(
                         IconButton(onClick = onBackClick) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                                contentDescription = "Zpět na tabuli",
+                                contentDescription = tr("Zpět na tabuli", "Back to board"),
                                 tint = colors.textPrimary
                             )
                         }
@@ -147,21 +148,21 @@ fun DepartureDetailScreen(
         ) {
             when (uiState) {
                 is DepartureDetailUiState.Loading -> {
-                    BoardLoadingView(message = "Načítám detail spoje…")
+                    BoardLoadingView(message = tr("Načítám detail spoje…", "Loading trip details…"))
                 }
 
                 is DepartureDetailUiState.Empty -> {
                     BoardEmptyView(
-                        title = "Spoj nebyl nalezen",
-                        message = uiState.message,
-                        actionLabel = "Zpět na tabuli",
+                        title = tr("Spoj nebyl nalezen", "Trip not found"),
+                        message = localizeTransportText(uiState.message, language),
+                        actionLabel = tr("Zpět na tabuli", "Back to board"),
                         onActionClick = onBackClick
                     )
                 }
 
                 is DepartureDetailUiState.Error -> {
                     BoardErrorView(
-                        message = uiState.message,
+                        message = localizeTransportText(uiState.message, language),
                         onRetry = onRetryClick
                     )
                 }
@@ -191,9 +192,9 @@ fun DepartureDetailScreen(
                                                 Icons.Outlined.StarOutline
                                             },
                                             contentDescription = if (detail.departure.isFavorite) {
-                                                "Odebrat linku z oblíbených"
+                                                tr("Odebrat linku z oblíbených", "Remove line from favorites")
                                             } else {
-                                                "Přidat linku do oblíbených"
+                                                tr("Přidat linku do oblíbených", "Add line to favorites")
                                             },
                                             tint = if (detail.departure.isFavorite) colors.accentAmber else colors.textMuted
                                         )
