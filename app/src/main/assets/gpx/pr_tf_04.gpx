@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>PR-TF 04 El Bailadero – Taganana</name></metadata>
+  <trk><name>PR-TF 04</name><trkseg>
+    <trkpt lat="28.5504" lon="-16.2007"><ele>710</ele></trkpt>
+    <trkpt lat="28.5542" lon="-16.2125"><ele>490</ele></trkpt>
+    <trkpt lat="28.5568" lon="-16.2210"><ele>320</ele></trkpt>
+    <trkpt lat="28.5589" lon="-16.2289"><ele>190</ele></trkpt>
+  </trkseg></trk>
+</gpx>

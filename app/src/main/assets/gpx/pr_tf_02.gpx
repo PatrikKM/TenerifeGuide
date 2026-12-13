@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>PR-TF 02 Taborno – Pico del Inglés – Valleseco</name></metadata>
+  <trk><name>PR-TF 02</name><trkseg>
+    <trkpt lat="28.5628" lon="-16.2667"><ele>690</ele></trkpt>
+    <trkpt lat="28.5450" lon="-16.2655"><ele>840</ele></trkpt>
+    <trkpt lat="28.5322" lon="-16.2640"><ele>992</ele></trkpt>
+    <trkpt lat="28.5105" lon="-16.2542"><ele>460</ele></trkpt>
+    <trkpt lat="28.4865" lon="-16.2450"><ele>120</ele></trkpt>
+  </trkseg></trk>
+</gpx>

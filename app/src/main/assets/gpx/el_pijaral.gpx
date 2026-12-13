@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>PRA-72 El Pijaral (La Ensillada – Cabezo del Tejo)</name></metadata>
+  <trk><name>PRA-72</name><trkseg>
+    <trkpt lat="28.5546" lon="-16.1852"><ele>780</ele></trkpt>
+    <trkpt lat="28.5582" lon="-16.1802"><ele>830</ele></trkpt>
+    <trkpt lat="28.5620" lon="-16.1745"><ele>865</ele></trkpt>
+    <trkpt lat="28.5588" lon="-16.1695"><ele>840</ele></trkpt>
+    <trkpt lat="28.5546" lon="-16.1852"><ele>780</ele></trkpt>
+  </trkseg></trk>
+</gpx>

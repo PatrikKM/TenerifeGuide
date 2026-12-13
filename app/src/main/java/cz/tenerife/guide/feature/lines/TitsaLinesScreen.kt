@@ -1,0 +1,2092 @@
+package cz.tenerife.guide.feature.lines
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.Clear
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.DepartureBoard
+import androidx.compose.material.icons.outlined.DirectionsBus
+import androidx.compose.material.icons.outlined.Fullscreen
+import androidx.compose.material.icons.outlined.FullscreenExit
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cz.tenerife.guide.core.data.transport.weather.StationWeatherInfo
+import cz.tenerife.guide.core.di.TransitNavigationBridge
+import cz.tenerife.guide.core.ui.components.AppTopBarBackButton
+import cz.tenerife.guide.core.ui.components.AppTopBarStandardActions
+import cz.tenerife.guide.core.ui.components.LineContextMenuDialog
+import cz.tenerife.guide.core.ui.components.LineNumberBadge
+import cz.tenerife.guide.core.ui.components.StationContextMenuDialog
+import cz.tenerife.guide.core.ui.components.StationWeatherBadge
+import cz.tenerife.guide.core.ui.i18n.AppLanguage
+import cz.tenerife.guide.core.ui.i18n.LocalAppLanguage
+import cz.tenerife.guide.core.ui.i18n.tr
+import cz.tenerife.guide.core.ui.theme.BoardMonoStyles
+import cz.tenerife.guide.core.ui.theme.TenerifeGuideTheme
+import cz.tenerife.guide.feature.lines.components.IslandTransitDiagram
+import cz.tenerife.guide.feature.lines.components.SelectedRouteMapCanvas
+
+private data class LinesStationContext(
+    val stationId: String,
+    val name: String,
+    val subtitle: String,
+    val weather: StationWeatherInfo?,
+    val plannerPlace: PlannerPlace
+)
+
+private data class LinesLineContext(
+    val lineNumber: String,
+    val longName: String?
+)
+
+@Composable
+fun TitsaLinesRouteScreen(
+    showBackButton: Boolean,
+    initialLineNumber: String? = null,
+    navigationBridge: TransitNavigationBridge? = null,
+    favoriteCount: Int = 0,
+    language: AppLanguage = LocalAppLanguage.current,
+    onToggleLanguage: () -> Unit = {},
+    onOpenFavorites: () -> Unit = {},
+    onOpenHelp: () -> Unit = {},
+    onBackClick: () -> Unit = {},
+    onRequestExit: () -> Unit = {},
+    onOpenTripPlanner: () -> Unit = {},
+    onOpenLineOnBoard: (String) -> Unit,
+    viewModel: TitsaLinesViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var initialLineApplied by rememberSaveable(initialLineNumber) { mutableStateOf(false) }
+
+    LaunchedEffect(initialLineNumber) {
+        if (!initialLineNumber.isNullOrBlank() && !initialLineApplied) {
+            initialLineApplied = true
+            viewModel.onOpenLineFromDiagram(initialLineNumber)
+        }
+    }
+
+    TitsaLinesScreen(
+        uiState = uiState,
+        showBackButton = showBackButton,
+        favoriteCount = favoriteCount,
+        language = language,
+        onToggleLanguage = onToggleLanguage,
+        onOpenFavorites = onOpenFavorites,
+        onOpenHelp = onOpenHelp,
+        onBackClick = onBackClick,
+        onRequestExit = onRequestExit,
+        onSelectTab = viewModel::onSelectTab,
+        onSelectCorridor = viewModel::onSelectCorridor,
+        onSelectNode = viewModel::onSelectNode,
+        onDiagramSearchQueryChange = viewModel::onDiagramSearchQueryChange,
+        onClearDiagramSearch = viewModel::onClearDiagramSearch,
+        onPickDiagramSearchPlace = viewModel::onPickDiagramSearchPlace,
+        onOpenLineFromDiagram = viewModel::onOpenLineFromDiagram,
+        onRouteSearchQueryChange = viewModel::onRouteSearchQueryChange,
+        onClearRouteSearch = viewModel::onClearRouteSearch,
+        onSelectRoute = viewModel::onSelectRoute,
+        onSelectRouteDirection = viewModel::onSelectRouteDirection,
+        onClearSelectedRoute = viewModel::onClearSelectedRoute,
+        onToggleOnlyTransferStops = viewModel::onToggleOnlyTransferStopsOnRoute,
+        onQuickSetOriginFromPlace = { place ->
+            viewModel.onQuickSetOriginFromPlace(place)
+            navigationBridge?.requestPlannerOrigin(place)
+            onOpenTripPlanner()
+        },
+        onQuickSetDestinationFromPlace = { place ->
+            viewModel.onQuickSetDestinationFromPlace(place)
+            navigationBridge?.requestPlannerDestination(place)
+            onOpenTripPlanner()
+        },
+        onToggleFavoriteLine = viewModel::onToggleFavoriteLine,
+        onToggleFavoriteStation = viewModel::onToggleFavoriteStation,
+        resolveTransferWeather = { stopName, lat, lon ->
+            viewModel.resolveWeatherForTransferStop(stopName, lat, lon)
+        },
+        onOpenLineOnBoard = onOpenLineOnBoard
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun TitsaLinesScreen(
+    uiState: TitsaLinesUiState,
+    showBackButton: Boolean = false,
+    favoriteCount: Int = 0,
+    language: AppLanguage = LocalAppLanguage.current,
+    onToggleLanguage: () -> Unit = {},
+    onOpenFavorites: () -> Unit = {},
+    onOpenHelp: () -> Unit = {},
+    onBackClick: () -> Unit = {},
+    onRequestExit: () -> Unit = {},
+    onSelectTab: (TitsaLinesTab) -> Unit,
+    onSelectCorridor: (String?) -> Unit,
+    onSelectNode: (String) -> Unit,
+    onDiagramSearchQueryChange: (String) -> Unit = {},
+    onClearDiagramSearch: () -> Unit = {},
+    onPickDiagramSearchPlace: (PlannerPlace) -> Unit = {},
+    onOpenLineFromDiagram: (String) -> Unit,
+    onRouteSearchQueryChange: (String) -> Unit,
+    onClearRouteSearch: () -> Unit,
+    onSelectRoute: (String) -> Unit,
+    onSelectRouteDirection: (Int) -> Unit = {},
+    onClearSelectedRoute: () -> Unit,
+    onToggleOnlyTransferStops: () -> Unit,
+    onQuickSetOriginFromPlace: (PlannerPlace) -> Unit = {},
+    onQuickSetDestinationFromPlace: (PlannerPlace) -> Unit = {},
+    onToggleFavoriteLine: (String) -> Unit = {},
+    onToggleFavoriteStation: (String) -> Unit = {},
+    resolveTransferWeather: (String, Double?, Double?) -> StationWeatherInfo? = { _, _, _ -> null },
+    onOpenLineOnBoard: (String) -> Unit = {},
+    modifier: Modifier = Modifier
+) {
+    val colors = TenerifeGuideTheme.colors
+    var isIslandDiagramFullscreen by rememberSaveable { mutableStateOf(false) }
+    var isSelectedRouteFullscreen by rememberSaveable { mutableStateOf(false) }
+    var stationContextTarget by remember { mutableStateOf<LinesStationContext?>(null) }
+    var lineContextTarget by remember { mutableStateOf<LinesLineContext?>(null) }
+
+    BackHandler(enabled = !showBackButton && uiState.selectedRouteId != null) {
+        onClearSelectedRoute()
+    }
+
+    Scaffold(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.boardBackground),
+        containerColor = colors.boardBackground,
+        contentWindowInsets = if (showBackButton) ScaffoldDefaults.contentWindowInsets else WindowInsets(0, 0, 0, 0),
+        topBar = {
+            Box {
+                TopAppBar(
+                    title = {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = tr("TITSA linky", "TITSA Lines"),
+                                style = MaterialTheme.typography.titleLarge,
+                                color = colors.textPrimary,
+                                modifier = Modifier.align(Alignment.CenterVertically)
+                            )
+                            BusOnlyPill(modifier = Modifier.align(Alignment.CenterVertically))
+                        }
+                    },
+                    navigationIcon = {
+                        AppTopBarBackButton(
+                            onClick = {
+                                if (!showBackButton && uiState.selectedRouteId != null) {
+                                    onClearSelectedRoute()
+                                } else {
+                                    onBackClick()
+                                }
+                            },
+                            tint = colors.textPrimary
+                        )
+                    },
+                    actions = {
+                        AppTopBarStandardActions(
+                            language = language,
+                            favoriteCount = favoriteCount,
+                            onToggleLanguage = onToggleLanguage,
+                            onOpenFavorites = onOpenFavorites,
+                            onOpenHelp = onOpenHelp,
+                            onRequestExit = onRequestExit
+                        )
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = colors.boardSurface,
+                        titleContentColor = colors.textPrimary
+                    )
+                )
+                HorizontalDivider(
+                    color = colors.boardDivider,
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                )
+            }
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(colors.boardSurface)
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TitsaLinesTab.entries.forEach { tab ->
+                    val selected = uiState.activeTab == tab
+                    val label = if (tab == TitsaLinesTab.ROUTE_LIST) {
+                        "${tab.label} (${uiState.busRoutes.size})"
+                    } else {
+                        tab.label
+                    }
+                    FilterChip(
+                        selected = selected,
+                        onClick = { onSelectTab(tab) },
+                        label = {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = colors.boardSurfaceElevated,
+                            labelColor = colors.textSecondary,
+                            selectedContainerColor = colors.accentAmberContainer,
+                            selectedLabelColor = colors.accentAmber
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = selected,
+                            borderColor = colors.boardBorder,
+                            selectedBorderColor = colors.accentAmber
+                        )
+                    )
+                }
+            }
+            HorizontalDivider(color = colors.boardDivider)
+
+            when (uiState.activeTab) {
+                TitsaLinesTab.ISLAND_DIAGRAM -> {
+                    IslandDiagramContent(
+                        uiState = uiState,
+                        onSelectCorridor = onSelectCorridor,
+                        onSelectNode = onSelectNode,
+                        onDiagramSearchQueryChange = onDiagramSearchQueryChange,
+                        onClearDiagramSearch = onClearDiagramSearch,
+                        onPickDiagramSearchPlace = onPickDiagramSearchPlace,
+                        onOpenLineFromDiagram = onOpenLineFromDiagram,
+                        onQuickSetOriginFromPlace = onQuickSetOriginFromPlace,
+                        onQuickSetDestinationFromPlace = onQuickSetDestinationFromPlace,
+                        onLongPressStation = { stationContextTarget = it },
+                        onLongPressLine = { line, name -> lineContextTarget = LinesLineContext(line, name) },
+                        onOpenFullscreen = { isIslandDiagramFullscreen = true }
+                    )
+                }
+
+                TitsaLinesTab.ROUTE_LIST -> {
+                    BusRoutesListContent(
+                        uiState = uiState,
+                        onSearchQueryChange = onRouteSearchQueryChange,
+                        onClearSearch = onClearRouteSearch,
+                        onSelectRoute = onSelectRoute,
+                        onSelectRouteDirection = onSelectRouteDirection,
+                        onClearSelectedRoute = onClearSelectedRoute,
+                        onToggleOnlyTransferStops = onToggleOnlyTransferStops,
+                        resolveTransferWeather = resolveTransferWeather,
+                        onLongPressRoute = { route ->
+                            lineContextTarget = LinesLineContext(route.shortName, route.longName)
+                        },
+                        onOpenFullscreen = { isSelectedRouteFullscreen = true },
+                        onOpenLineOnBoard = onOpenLineOnBoard
+                    )
+                }
+            }
+        }
+    }
+
+    if (isIslandDiagramFullscreen) {
+        IslandDiagramFullscreenDialog(
+            uiState = uiState,
+            onSelectCorridor = onSelectCorridor,
+            onSelectNode = onSelectNode,
+            onOpenLineFromDiagram = { line ->
+                isIslandDiagramFullscreen = false
+                onOpenLineFromDiagram(line)
+            },
+            onQuickSetOriginFromPlace = { place ->
+                isIslandDiagramFullscreen = false
+                onQuickSetOriginFromPlace(place)
+            },
+            onQuickSetDestinationFromPlace = { place ->
+                isIslandDiagramFullscreen = false
+                onQuickSetDestinationFromPlace(place)
+            },
+            onLongPressStation = { stationContextTarget = it },
+            onLongPressLine = { line, name -> lineContextTarget = LinesLineContext(line, name) },
+            onDismiss = { isIslandDiagramFullscreen = false }
+        )
+    }
+
+    val activeRoute = uiState.selectedRoute
+    if (isSelectedRouteFullscreen && activeRoute != null) {
+        SelectedRouteFullscreenDialog(
+            route = activeRoute,
+            allStops = uiState.selectedRouteStops,
+            visibleStops = uiState.visibleRouteStops,
+            directions = uiState.selectedRouteDirections,
+            selectedDirectionIndex = uiState.selectedDirectionIndex,
+            isLoading = uiState.isLoadingRouteStops,
+            onlyTransferStops = uiState.onlyTransferStopsOnRoute,
+            hasGtfsData = uiState.hasGtfsData,
+            resolveTransferWeather = resolveTransferWeather,
+            onSelectDirection = onSelectRouteDirection,
+            onToggleOnlyTransferStops = onToggleOnlyTransferStops,
+            onOpenLineOnBoard = {
+                isSelectedRouteFullscreen = false
+                onOpenLineOnBoard(activeRoute.shortName)
+            },
+            onDismiss = { isSelectedRouteFullscreen = false }
+        )
+    }
+
+    stationContextTarget?.let { target ->
+        val isFav = target.stationId in uiState.favoriteStationIds
+        StationContextMenuDialog(
+            stationName = target.name,
+            subtitle = target.subtitle,
+            weather = target.weather,
+            isFavorite = isFav,
+            onDismiss = { stationContextTarget = null },
+            onOpenDepartures = null,
+            onInsertIntoSearch = {
+                onSelectTab(TitsaLinesTab.ISLAND_DIAGRAM)
+                onDiagramSearchQueryChange(target.name)
+            },
+            onToggleFavorite = { onToggleFavoriteStation(target.stationId) },
+            onPlanFromHere = { onQuickSetOriginFromPlace(target.plannerPlace) },
+            onPlanToHere = { onQuickSetDestinationFromPlace(target.plannerPlace) }
+        )
+    }
+
+    lineContextTarget?.let { target ->
+        val key = TitsaBusLineFilter.normalizeLineKey(target.lineNumber)
+        val isFav = key in uiState.favoriteLines || target.lineNumber in uiState.favoriteLines
+        LineContextMenuDialog(
+            lineNumber = target.lineNumber,
+            routeLongName = target.longName,
+            isFavorite = isFav,
+            onDismiss = { lineContextTarget = null },
+            onOpenDepartures = { onOpenLineOnBoard(target.lineNumber) },
+            onOpenLineDetail = { onOpenLineFromDiagram(target.lineNumber) },
+            onInsertIntoSearch = {
+                onSelectTab(TitsaLinesTab.ROUTE_LIST)
+                onRouteSearchQueryChange(target.lineNumber)
+            },
+            onToggleFavorite = { onToggleFavoriteLine(target.lineNumber) }
+        )
+    }
+}
+
+@Composable
+private fun BusOnlyPill(modifier: Modifier = Modifier) {
+    val colors = TenerifeGuideTheme.colors
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(colors.statusOnTimeContainer)
+            .border(1.dp, colors.statusOnTime.copy(alpha = 0.45f), RoundedCornerShape(6.dp))
+            .padding(horizontal = 7.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.DirectionsBus,
+            contentDescription = null,
+            tint = colors.statusOnTime,
+            modifier = Modifier.size(13.dp)
+        )
+        Text(
+            text = "Pouze autobusy",
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.statusOnTime,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun IslandDiagramContent(
+    uiState: TitsaLinesUiState,
+    onSelectCorridor: (String?) -> Unit,
+    onSelectNode: (String) -> Unit,
+    onDiagramSearchQueryChange: (String) -> Unit,
+    onClearDiagramSearch: () -> Unit,
+    onPickDiagramSearchPlace: (PlannerPlace) -> Unit,
+    onOpenLineFromDiagram: (String) -> Unit,
+    onQuickSetOriginFromPlace: (PlannerPlace) -> Unit,
+    onQuickSetDestinationFromPlace: (PlannerPlace) -> Unit,
+    onLongPressStation: (LinesStationContext) -> Unit,
+    onLongPressLine: (String, String?) -> Unit,
+    onOpenFullscreen: () -> Unit
+) {
+    val colors = TenerifeGuideTheme.colors
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item(key = "diagram_search") {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedTextField(
+                    value = uiState.diagramSearchQuery,
+                    onValueChange = onDiagramSearchQueryChange,
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.textPrimary),
+                    placeholder = {
+                        Text(
+                            text = "Najít stanici nebo zastávku (např. Punta del Hidalgo)…",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textMuted
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Search,
+                            contentDescription = null,
+                            tint = colors.textSecondary
+                        )
+                    },
+                    trailingIcon = {
+                        if (uiState.diagramSearchQuery.isNotEmpty()) {
+                            IconButton(onClick = onClearDiagramSearch) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Clear,
+                                    contentDescription = "Vymazat",
+                                    tint = colors.textSecondary
+                                )
+                            }
+                        }
+                    },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = colors.boardSurface,
+                        unfocusedContainerColor = colors.boardSurface,
+                        focusedBorderColor = colors.accentAmber,
+                        unfocusedBorderColor = colors.boardBorder,
+                        cursorColor = colors.accentAmber
+                    )
+                )
+                if (uiState.diagramSearchMatches.isNotEmpty()) {
+                    PlaceSuggestionDropdown(
+                        suggestions = uiState.diagramSearchMatches,
+                        onSelect = onPickDiagramSearchPlace
+                    )
+                }
+            }
+        }
+
+        item(key = "diagram_controls") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Přehled hlavních uzlů (T) a klíčových cílů",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.textSecondary,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                OutlinedButton(
+                    onClick = onOpenFullscreen,
+                    border = BorderStroke(1.dp, colors.accentAmber),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentAmber)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Fullscreen,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Celá obrazovka",
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+            }
+        }
+
+        item(key = "corridors") {
+            CorridorFilterChips(
+                corridors = uiState.corridors,
+                selectedCorridorId = uiState.selectedCorridorId,
+                onSelectCorridor = onSelectCorridor
+            )
+        }
+
+        item(key = "diagram") {
+            IslandTransitDiagram(
+                corridors = uiState.corridors,
+                nodes = uiState.nodes,
+                edges = uiState.edges,
+                selectedCorridorId = uiState.selectedCorridorId,
+                selectedNodeId = uiState.selectedNodeId,
+                onSelectNode = onSelectNode,
+                focusedMinorStop = uiState.selectedMinorStop,
+                focusTarget = uiState.diagramFocusTarget,
+                stationWeatherMap = uiState.stationWeatherMap,
+                isFullscreen = false,
+                onToggleFullscreen = onOpenFullscreen
+            )
+        }
+
+        item(key = "selected_node") {
+            SelectedStopOrNodeCard(
+                selectedNode = uiState.selectedNode,
+                selectedMinorStop = uiState.selectedMinorStop,
+                selectedMinorStopLines = uiState.selectedMinorStopLines,
+                isLoadingMinorStopLines = uiState.isLoadingMinorStopLines,
+                stationWeather = if (uiState.selectedMinorStop == null && uiState.selectedNode.isTransferHub) {
+                    uiState.stationWeatherMap[uiState.selectedNode.id]
+                } else {
+                    null
+                },
+                isStationFavorite = (uiState.selectedMinorStop?.id ?: uiState.selectedNode.id) in uiState.favoriteStationIds,
+                favoriteLines = uiState.favoriteLines,
+                onLineClick = onOpenLineFromDiagram,
+                onLongPressLine = onLongPressLine,
+                onLongPressStation = onLongPressStation,
+                onQuickSetOrigin = onQuickSetOriginFromPlace,
+                onQuickSetDestination = onQuickSetDestinationFromPlace
+            )
+        }
+
+        item(key = "legend") {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = colors.boardSurface,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, colors.boardBorder)
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            TransferBadgeIcon(size = 22.dp)
+                            Text(
+                                text = "Přestupní bod (T) · Intercambiador / Estación",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colors.textPrimary,
+                                softWrap = true
+                            )
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(12.dp)
+                                    .clip(CircleShape)
+                                    .background(colors.boardSurface)
+                                    .border(2.dp, colors.textSecondary, CircleShape)
+                            )
+                            Text(
+                                text = "Důležitá cílová zastávka / letovisko",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colors.textSecondary
+                            )
+                        }
+                    }
+                    Text(
+                        text = "Hlavní pohled zobrazuje pouze přestupní uzly (T) a důležité cíle. Všechny malé zastávky se zobrazují po zvolení konkrétní linky nebo trasy s přestupem.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textSecondary
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CorridorFilterChips(
+    corridors: List<BusCorridor>,
+    selectedCorridorId: String?,
+    onSelectCorridor: (String?) -> Unit,
+    scrollableRow: Boolean = false
+) {
+    val colors = TenerifeGuideTheme.colors
+    val content: @Composable () -> Unit = {
+        val allSelected = selectedCorridorId == null
+        FilterChip(
+            selected = allSelected,
+            onClick = { onSelectCorridor(null) },
+            label = {
+                Text(
+                    text = "Celý ostrov",
+                    style = MaterialTheme.typography.labelMedium
+                )
+            },
+            colors = FilterChipDefaults.filterChipColors(
+                containerColor = colors.boardSurface,
+                labelColor = colors.textSecondary,
+                selectedContainerColor = colors.accentAmberContainer,
+                selectedLabelColor = colors.accentAmber
+            ),
+            border = FilterChipDefaults.filterChipBorder(
+                enabled = true,
+                selected = allSelected,
+                borderColor = colors.boardBorder,
+                selectedBorderColor = colors.accentAmber
+            )
+        )
+
+        corridors.forEach { corridor ->
+            val selected = selectedCorridorId == corridor.id
+            val corridorColor = Color(corridor.colorHex)
+            FilterChip(
+                selected = selected,
+                onClick = { onSelectCorridor(corridor.id) },
+                leadingIcon = {
+                    Box(
+                        modifier = Modifier
+                            .size(10.dp)
+                            .clip(CircleShape)
+                            .background(corridorColor)
+                    )
+                },
+                label = {
+                    Text(
+                        text = corridor.name,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = colors.boardSurface,
+                    labelColor = colors.textSecondary,
+                    selectedContainerColor = corridorColor.copy(alpha = 0.18f),
+                    selectedLabelColor = colors.textPrimary
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = selected,
+                    borderColor = colors.boardBorder,
+                    selectedBorderColor = corridorColor
+                )
+            )
+        }
+    }
+
+    if (scrollableRow) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            content()
+        }
+    } else {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            content()
+        }
+    }
+}
+
+@Composable
+internal fun PlaceSuggestionDropdown(
+    suggestions: List<PlannerPlace>,
+    onSelect: (PlannerPlace) -> Unit
+) {
+    val colors = TenerifeGuideTheme.colors
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = colors.boardSurfaceElevated,
+        shape = RoundedCornerShape(10.dp),
+        border = BorderStroke(1.dp, colors.accentAmber.copy(alpha = 0.6f))
+    ) {
+        Column(modifier = Modifier.heightIn(max = 220.dp)) {
+            suggestions.forEachIndexed { index, place ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onSelect(place) }
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Place,
+                        contentDescription = null,
+                        tint = colors.accentAmber,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = place.name,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = colors.textPrimary,
+                            softWrap = true,
+                            maxLines = Int.MAX_VALUE
+                        )
+                        Text(
+                            text = place.subtitle,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.textSecondary,
+                            softWrap = true,
+                            maxLines = Int.MAX_VALUE
+                        )
+                    }
+                }
+                if (index < suggestions.lastIndex) {
+                    HorizontalDivider(color = colors.boardDivider)
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
+@Composable
+private fun SelectedStopOrNodeCard(
+    selectedNode: NetworkNode,
+    selectedMinorStop: MinorMapStop?,
+    selectedMinorStopLines: List<BusRouteSummary>,
+    isLoadingMinorStopLines: Boolean,
+    stationWeather: StationWeatherInfo? = null,
+    isStationFavorite: Boolean = false,
+    favoriteLines: Set<String> = emptySet(),
+    onLineClick: (String) -> Unit,
+    onLongPressLine: (String, String?) -> Unit = { _, _ -> },
+    onLongPressStation: (LinesStationContext) -> Unit = {},
+    onQuickSetOrigin: (PlannerPlace) -> Unit,
+    onQuickSetDestination: (PlannerPlace) -> Unit
+) {
+    val colors = TenerifeGuideTheme.colors
+    val isMinor = selectedMinorStop != null
+    val title = selectedMinorStop?.name ?: selectedNode.name
+    val isHub = selectedMinorStop?.isTransferHub ?: selectedNode.isTransferHub
+    val stationId = selectedMinorStop?.id ?: selectedNode.id
+    val subtitle = if (selectedMinorStop != null) {
+        val codes = selectedMinorStop.stopCodes.joinToString()
+        if (isHub) "Přestupní zastávka (T) · TITSA $codes" else "Zastávka TITSA $codes"
+    } else if (isHub) {
+        "Přestupní uzel (T) · ${selectedNode.region}"
+    } else {
+        "Průjezdní / cílová zastávka · ${selectedNode.region}"
+    }
+    val placeForPlanner = if (selectedMinorStop != null) {
+        PlannerPlace(
+            id = selectedMinorStop.id,
+            name = selectedMinorStop.name,
+            subtitle = subtitle,
+            stopIds = selectedMinorStop.stopIds,
+            x = selectedMinorStop.x,
+            y = selectedMinorStop.y
+        )
+    } else {
+        PlannerPlace(
+            id = "node_${selectedNode.id}",
+            name = selectedNode.name,
+            subtitle = selectedNode.region,
+            nodeId = selectedNode.id,
+            x = selectedNode.x,
+            y = selectedNode.y
+        )
+    }
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .combinedClickable(
+                onClick = {},
+                onLongClick = {
+                    onLongPressStation(
+                        LinesStationContext(
+                            stationId = stationId,
+                            name = title,
+                            subtitle = subtitle,
+                            weather = stationWeather,
+                            plannerPlace = placeForPlanner
+                        )
+                    )
+                }
+            ),
+        color = colors.boardSurface,
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (isHub || isMinor) colors.accentAmber.copy(alpha = 0.55f) else colors.boardBorder
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (isHub) {
+                    TransferBadgeIcon(size = 28.dp)
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .size(16.dp)
+                            .clip(CircleShape)
+                            .background(colors.boardSurfaceElevated)
+                            .border(2.dp, colors.accentAmber, CircleShape)
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colors.textPrimary,
+                            softWrap = true,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        if (isStationFavorite) {
+                            Icon(
+                                imageVector = Icons.Filled.Star,
+                                contentDescription = "Oblíbená stanice",
+                                tint = colors.accentAmber,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isHub) colors.accentAmber else colors.textSecondary,
+                        softWrap = true,
+                        maxLines = Int.MAX_VALUE
+                    )
+                    if (stationWeather != null) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        StationWeatherBadge(
+                            weather = stationWeather,
+                            compact = false,
+                            showConditionText = true
+                        )
+                    }
+                }
+            }
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                OutlinedButton(
+                    onClick = { onQuickSetOrigin(placeForPlanner) },
+                    border = BorderStroke(1.dp, colors.boardBorder),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = "Plánovat odtud",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.textPrimary
+                    )
+                }
+                OutlinedButton(
+                    onClick = { onQuickSetDestination(placeForPlanner) },
+                    border = BorderStroke(1.dp, colors.boardBorder),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = "Plánovat sem",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.accentAmber
+                    )
+                }
+            }
+
+            if (isMinor && isLoadingMinorStopLines) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    CircularProgressIndicator(
+                        color = colors.accentAmber,
+                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "Načítám autobusové linky na zastávce…",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary
+                    )
+                }
+            } else if (isMinor) {
+                Text(
+                    text = if (selectedMinorStopLines.isNotEmpty()) {
+                        "Obsluhující linky TITSA (${selectedMinorStopLines.size}):"
+                    } else {
+                        "Pro tuto zastávku nebyla v aktuálních jízdních řádech nalezena žádná linka."
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textSecondary
+                )
+                if (selectedMinorStopLines.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        selectedMinorStopLines.forEach { route ->
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .combinedClickable(
+                                        onClick = { onLineClick(route.shortName) },
+                                        onLongClick = { onLongPressLine(route.shortName, route.longName) }
+                                    )
+                            ) {
+                                LineNumberBadge(
+                                    lineNumber = route.shortName,
+                                    colorHex = route.colorHex
+                                )
+                            }
+                        }
+                    }
+                }
+            } else {
+                Text(
+                    text = "Hlavní autobusové linky (klepnutí: trasa · dlouhý stisk: oblíbené):",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textSecondary
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    selectedNode.lines.forEach { line ->
+                        val isLineFav = TitsaBusLineFilter.normalizeLineKey(line) in favoriteLines ||
+                            line in favoriteLines
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .combinedClickable(
+                                    onClick = { onLineClick(line) },
+                                    onLongClick = { onLongPressLine(line, null) }
+                                )
+                        ) {
+                            LineNumberBadge(
+                                lineNumber = if (isLineFav) "$line★" else line,
+                                colorHex = if (selectedNode.isTransferHub) 0xFF1D4ED8 else 0xFF334155
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun IslandDiagramFullscreenDialog(
+    uiState: TitsaLinesUiState,
+    onSelectCorridor: (String?) -> Unit,
+    onSelectNode: (String) -> Unit,
+    onOpenLineFromDiagram: (String) -> Unit,
+    onQuickSetOriginFromPlace: (PlannerPlace) -> Unit,
+    onQuickSetDestinationFromPlace: (PlannerPlace) -> Unit,
+    onLongPressStation: (LinesStationContext) -> Unit,
+    onLongPressLine: (String, String?) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val colors = TenerifeGuideTheme.colors
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false
+        )
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(colors.boardBackground)
+                .systemBarsPadding(),
+            color = colors.boardBackground
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(colors.boardSurface)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Diagram sítě Tenerife",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.textPrimary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = onDismiss) {
+                        Icon(
+                            imageVector = Icons.Outlined.FullscreenExit,
+                            contentDescription = "Zavřít celou obrazovku",
+                            tint = colors.accentAmber
+                        )
+                    }
+                }
+                HorizontalDivider(color = colors.boardDivider)
+
+                Box(modifier = Modifier.background(colors.boardSurface)) {
+                    CorridorFilterChips(
+                        corridors = uiState.corridors,
+                        selectedCorridorId = uiState.selectedCorridorId,
+                        onSelectCorridor = onSelectCorridor,
+                        scrollableRow = true
+                    )
+                }
+                HorizontalDivider(color = colors.boardDivider)
+
+                IslandTransitDiagram(
+                    corridors = uiState.corridors,
+                    nodes = uiState.nodes,
+                    edges = uiState.edges,
+                    selectedCorridorId = uiState.selectedCorridorId,
+                    selectedNodeId = uiState.selectedNodeId,
+                    onSelectNode = onSelectNode,
+                    focusedMinorStop = uiState.selectedMinorStop,
+                    focusTarget = uiState.diagramFocusTarget,
+                    stationWeatherMap = uiState.stationWeatherMap,
+                    isFullscreen = true,
+                    onToggleFullscreen = onDismiss,
+                    modifier = Modifier.weight(1f)
+                )
+
+                HorizontalDivider(color = colors.boardDivider)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 220.dp)
+                        .padding(10.dp)
+                ) {
+                    SelectedStopOrNodeCard(
+                        selectedNode = uiState.selectedNode,
+                        selectedMinorStop = uiState.selectedMinorStop,
+                        selectedMinorStopLines = uiState.selectedMinorStopLines,
+                        isLoadingMinorStopLines = uiState.isLoadingMinorStopLines,
+                        stationWeather = if (uiState.selectedMinorStop == null && uiState.selectedNode.isTransferHub) {
+                            uiState.stationWeatherMap[uiState.selectedNode.id]
+                        } else {
+                            null
+                        },
+                        isStationFavorite = (uiState.selectedMinorStop?.id ?: uiState.selectedNode.id) in uiState.favoriteStationIds,
+                        favoriteLines = uiState.favoriteLines,
+                        onLineClick = onOpenLineFromDiagram,
+                        onLongPressLine = onLongPressLine,
+                        onLongPressStation = onLongPressStation,
+                        onQuickSetOrigin = onQuickSetOriginFromPlace,
+                        onQuickSetDestination = onQuickSetDestinationFromPlace
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun BusRoutesListContent(
+    uiState: TitsaLinesUiState,
+    onSearchQueryChange: (String) -> Unit,
+    onClearSearch: () -> Unit,
+    onSelectRoute: (String) -> Unit,
+    onSelectRouteDirection: (Int) -> Unit,
+    onClearSelectedRoute: () -> Unit,
+    onToggleOnlyTransferStops: () -> Unit,
+    resolveTransferWeather: (String, Double?, Double?) -> StationWeatherInfo?,
+    onLongPressRoute: (BusRouteSummary) -> Unit,
+    onOpenFullscreen: () -> Unit,
+    onOpenLineOnBoard: (String) -> Unit
+) {
+    val colors = TenerifeGuideTheme.colors
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item(key = "route_search") {
+            OutlinedTextField(
+                value = uiState.routeSearchQuery,
+                onValueChange = onSearchQueryChange,
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp),
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.textPrimary),
+                placeholder = {
+                    Text(
+                        text = "Hledat linku nebo obec (např. 050, Punta del Hidalgo)…",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textMuted
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Outlined.Search,
+                        contentDescription = null,
+                        tint = colors.textSecondary
+                    )
+                },
+                trailingIcon = {
+                    if (uiState.routeSearchQuery.isNotEmpty()) {
+                        IconButton(onClick = onClearSearch) {
+                            Icon(
+                                imageVector = Icons.Outlined.Clear,
+                                contentDescription = "Vymazat",
+                                tint = colors.textSecondary
+                            )
+                        }
+                    }
+                },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = colors.boardSurface,
+                    unfocusedContainerColor = colors.boardSurface,
+                    focusedBorderColor = colors.accentAmber,
+                    unfocusedBorderColor = colors.boardBorder,
+                    cursorColor = colors.accentAmber
+                )
+            )
+        }
+
+        val activeRoute = uiState.selectedRoute
+        if (activeRoute != null) {
+            item(key = "selected_route_diagram") {
+                RouteDiagramCard(
+                    route = activeRoute,
+                    allStops = uiState.selectedRouteStops,
+                    stops = uiState.visibleRouteStops,
+                    directions = uiState.selectedRouteDirections,
+                    selectedDirectionIndex = uiState.selectedDirectionIndex,
+                    totalStopsCount = uiState.selectedRouteStops.size,
+                    transferStopsCount = uiState.transferStopsCountOnRoute,
+                    isLoading = uiState.isLoadingRouteStops,
+                    onlyTransferStops = uiState.onlyTransferStopsOnRoute,
+                    hasGtfsData = uiState.hasGtfsData,
+                    resolveTransferWeather = resolveTransferWeather,
+                    onSelectDirection = onSelectRouteDirection,
+                    onToggleOnlyTransferStops = onToggleOnlyTransferStops,
+                    onOpenFullscreen = onOpenFullscreen,
+                    onOpenLineOnBoard = { onOpenLineOnBoard(activeRoute.shortName) },
+                    onClose = onClearSelectedRoute
+                )
+            }
+        }
+
+        if (uiState.filteredBusRoutes.isEmpty()) {
+            item(key = "empty_routes") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = colors.boardSurface,
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, colors.boardBorder)
+                ) {
+                    Text(
+                        text = "Žádná autobusová linka TITSA neodpovídá dotazu „${uiState.routeSearchQuery}“.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textSecondary,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+            }
+        } else {
+            items(
+                items = uiState.filteredBusRoutes,
+                key = { it.routeId }
+            ) { route ->
+                val isSelected = route.routeId == uiState.selectedRouteId
+                val normalizedKey = TitsaBusLineFilter.normalizeLineKey(route.shortName)
+                val isFavorite = normalizedKey in uiState.favoriteLines || route.shortName in uiState.favoriteLines
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .combinedClickable(
+                            onClick = { onSelectRoute(route.routeId) },
+                            onLongClick = { onLongPressRoute(route) }
+                        ),
+                    color = if (isSelected) colors.accentAmberContainer else colors.boardSurface,
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(
+                        width = if (isSelected) 1.5.dp else 1.dp,
+                        color = if (isSelected) colors.accentAmber else colors.boardBorder
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        LineNumberBadge(
+                            lineNumber = route.shortName,
+                            colorHex = route.colorHex
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = route.longName,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = if (isSelected) colors.accentAmber else colors.textPrimary,
+                                softWrap = true,
+                                maxLines = Int.MAX_VALUE
+                            )
+                            Text(
+                                text = if (isSelected) {
+                                    "Zobrazen diagram trasy výše"
+                                } else if (route.fromGtfs) {
+                                    "Klepnutím zobrazíte trasu · dlouhý stisk: oblíbené"
+                                } else {
+                                    "Klepnutím zobrazíte schéma · dlouhý stisk: oblíbené"
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.textSecondary,
+                                softWrap = true,
+                                maxLines = Int.MAX_VALUE
+                            )
+                        }
+                        if (isFavorite) {
+                            Icon(
+                                imageVector = Icons.Filled.Star,
+                                contentDescription = "Oblíbená linka",
+                                tint = colors.accentAmber,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RouteDiagramCard(
+    route: BusRouteSummary,
+    allStops: List<RouteDiagramStop>,
+    stops: List<RouteDiagramStop>,
+    directions: List<RouteDirectionOption>,
+    selectedDirectionIndex: Int,
+    totalStopsCount: Int,
+    transferStopsCount: Int,
+    isLoading: Boolean,
+    onlyTransferStops: Boolean,
+    hasGtfsData: Boolean,
+    resolveTransferWeather: (String, Double?, Double?) -> StationWeatherInfo?,
+    onSelectDirection: (Int) -> Unit,
+    onToggleOnlyTransferStops: () -> Unit,
+    onOpenFullscreen: () -> Unit,
+    onOpenLineOnBoard: () -> Unit,
+    onClose: () -> Unit
+) {
+    val colors = TenerifeGuideTheme.colors
+    val lineColor = Color(route.colorHex)
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = colors.boardSurface,
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.5.dp, colors.accentAmber.copy(alpha = 0.7f))
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                LineNumberBadge(
+                    lineNumber = route.shortName,
+                    colorHex = route.colorHex,
+                    large = true
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = route.longName,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.textPrimary,
+                        softWrap = true,
+                        maxLines = Int.MAX_VALUE
+                    )
+                    if (totalStopsCount > 0) {
+                        Text(
+                            text = "$totalStopsCount zastávek · $transferStopsCount přestupních bodů (T)",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.accentAmber,
+                            softWrap = true
+                        )
+                    }
+                }
+                IconButton(onClick = onOpenFullscreen) {
+                    Icon(
+                        imageVector = Icons.Outlined.Fullscreen,
+                        contentDescription = "Diagram linky na celou obrazovku",
+                        tint = colors.accentAmber
+                    )
+                }
+                IconButton(onClick = onClose) {
+                    Icon(
+                        imageVector = Icons.Outlined.Close,
+                        contentDescription = "Zavřít detail linky",
+                        tint = colors.textSecondary
+                    )
+                }
+            }
+
+            if (directions.size > 1) {
+                RouteDirectionChips(
+                    directions = directions,
+                    selectedIndex = selectedDirectionIndex,
+                    onSelectDirection = onSelectDirection
+                )
+            }
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedButton(
+                    onClick = onOpenLineOnBoard,
+                    border = BorderStroke(1.dp, colors.accentAmber),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentAmber)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.DepartureBoard,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Odjezdy linky ${route.shortName}",
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+
+                if (allStops.isNotEmpty()) {
+                    OutlinedButton(
+                        onClick = onOpenFullscreen,
+                        border = BorderStroke(1.dp, colors.boardBorder),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.textPrimary)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Fullscreen,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Diagram na celou obrazovku",
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+                }
+
+                if (totalStopsCount > 0) {
+                    FilterChip(
+                        selected = onlyTransferStops,
+                        onClick = onToggleOnlyTransferStops,
+                        leadingIcon = { TransferBadgeIcon(size = 18.dp) },
+                        label = {
+                            Text(
+                                text = "Jen přestupní body (T) ($transferStopsCount)",
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = colors.boardSurfaceElevated,
+                            labelColor = colors.textSecondary,
+                            selectedContainerColor = colors.accentAmberContainer,
+                            selectedLabelColor = colors.accentAmber
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = onlyTransferStops,
+                            borderColor = colors.boardBorder,
+                            selectedBorderColor = colors.accentAmber
+                        )
+                    )
+                }
+            }
+
+            HorizontalDivider(color = colors.boardDivider)
+
+            when {
+                isLoading -> {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 12.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        CircularProgressIndicator(
+                            color = colors.accentAmber,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = "Načítám trasu a přestupní body…",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textSecondary
+                        )
+                    }
+                }
+
+                allStops.isEmpty() -> {
+                    Text(
+                        text = if (!hasGtfsData) {
+                            "Pro detailní mapu všech zastávek této linky stáhněte offline GTFS databázi v Nastavení."
+                        } else {
+                            "Pro tuto linku nejsou v GTFS k dispozici žádné zastávky."
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textSecondary
+                    )
+                }
+
+                else -> {
+                    val legForPreview = remember(route, allStops) {
+                        listOf(
+                            JourneyLeg(
+                                routeId = route.routeId,
+                                lineNumber = route.shortName,
+                                routeLongName = route.longName,
+                                colorHex = route.colorHex,
+                                boardStopName = allStops.first().name,
+                                alightStopName = allStops.last().name,
+                                stops = allStops
+                            )
+                        )
+                    }
+                    SelectedRouteMapCanvas(
+                        legs = legForPreview,
+                        isFullscreen = false,
+                        onToggleFullscreen = onOpenFullscreen
+                    )
+
+                    if (stops.isEmpty()) {
+                        Text(
+                            text = "Pro zvolený filtr (jen body (T)) nejsou na této trase žádné zastávky.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textSecondary
+                        )
+                    } else {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            stops.forEachIndexed { index, stop ->
+                                val stopWeather = if (stop.isTransferHub) {
+                                    resolveTransferWeather(stop.name, stop.lat, stop.lon)
+                                } else {
+                                    null
+                                }
+                                SchematicRouteStopRow(
+                                    stop = stop,
+                                    weather = stopWeather,
+                                    isFirst = index == 0,
+                                    isLast = index == stops.lastIndex,
+                                    lineColor = lineColor
+                                )
+                            }
+                        }
+                    }
+
+                    TextButton(
+                        onClick = onClose,
+                        modifier = Modifier.align(Alignment.End)
+                    ) {
+                        Text(text = "Skrýt trasu", color = colors.accentAmber)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RouteDirectionChips(
+    directions: List<RouteDirectionOption>,
+    selectedIndex: Int,
+    onSelectDirection: (Int) -> Unit
+) {
+    val colors = TenerifeGuideTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        directions.forEachIndexed { idx, dir ->
+            val selected = idx == selectedIndex
+            FilterChip(
+                selected = selected,
+                onClick = { onSelectDirection(idx) },
+                label = {
+                    Text(
+                        text = dir.label,
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = colors.boardSurfaceElevated,
+                    labelColor = colors.textSecondary,
+                    selectedContainerColor = colors.accentAmberContainer,
+                    selectedLabelColor = colors.accentAmber
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = selected,
+                    borderColor = colors.boardBorder,
+                    selectedBorderColor = colors.accentAmber
+                )
+            )
+        }
+    }
+}
+
+@Composable
+private fun SelectedRouteFullscreenDialog(
+    route: BusRouteSummary,
+    allStops: List<RouteDiagramStop>,
+    visibleStops: List<RouteDiagramStop>,
+    directions: List<RouteDirectionOption>,
+    selectedDirectionIndex: Int,
+    isLoading: Boolean,
+    onlyTransferStops: Boolean,
+    hasGtfsData: Boolean,
+    resolveTransferWeather: (String, Double?, Double?) -> StationWeatherInfo?,
+    onSelectDirection: (Int) -> Unit,
+    onToggleOnlyTransferStops: () -> Unit,
+    onOpenLineOnBoard: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val colors = TenerifeGuideTheme.colors
+    var showMapMode by rememberSaveable { mutableStateOf(true) }
+    var selectedStop by remember(route.routeId, selectedDirectionIndex) {
+        mutableStateOf<RouteDiagramStop?>(null)
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false
+        )
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(colors.boardBackground)
+                .systemBarsPadding(),
+            color = colors.boardBackground
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(colors.boardSurface)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    LineNumberBadge(
+                        lineNumber = route.shortName,
+                        colorHex = route.colorHex,
+                        large = true
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = route.longName,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = colors.textPrimary,
+                            softWrap = true,
+                            maxLines = 2
+                        )
+                        if (allStops.isNotEmpty()) {
+                            Text(
+                                text = "${allStops.size} zastávek · ${allStops.count { it.isTransferHub }} bodů (T)",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.accentAmber
+                            )
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = onOpenLineOnBoard,
+                        border = BorderStroke(1.dp, colors.accentAmber),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = "Odjezdy",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.accentAmber
+                        )
+                    }
+                    IconButton(onClick = onDismiss) {
+                        Icon(
+                            imageVector = Icons.Outlined.FullscreenExit,
+                            contentDescription = "Ukončit celou obrazovku",
+                            tint = colors.accentAmber
+                        )
+                    }
+                }
+                HorizontalDivider(color = colors.boardDivider)
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(colors.boardSurface)
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        FilterChip(
+                            selected = showMapMode,
+                            onClick = { showMapMode = true },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.Map,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            },
+                            label = { Text("Mapa linky", style = MaterialTheme.typography.labelMedium) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = colors.boardSurfaceElevated,
+                                labelColor = colors.textSecondary,
+                                selectedContainerColor = colors.accentAmberContainer,
+                                selectedLabelColor = colors.accentAmber
+                            )
+                        )
+                        FilterChip(
+                            selected = !showMapMode,
+                            onClick = { showMapMode = false },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Outlined.FormatListBulleted,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            },
+                            label = { Text("Seznam zastávek", style = MaterialTheme.typography.labelMedium) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = colors.boardSurfaceElevated,
+                                labelColor = colors.textSecondary,
+                                selectedContainerColor = colors.accentAmberContainer,
+                                selectedLabelColor = colors.accentAmber
+                            )
+                        )
+                        if (!showMapMode && allStops.isNotEmpty()) {
+                            FilterChip(
+                                selected = onlyTransferStops,
+                                onClick = onToggleOnlyTransferStops,
+                                leadingIcon = { TransferBadgeIcon(size = 16.dp) },
+                                label = {
+                                    Text(
+                                        text = "Jen (T)",
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    containerColor = colors.boardSurfaceElevated,
+                                    labelColor = colors.textSecondary,
+                                    selectedContainerColor = colors.accentAmberContainer,
+                                    selectedLabelColor = colors.accentAmber
+                                )
+                            )
+                        }
+                    }
+
+                    if (directions.size > 1) {
+                        RouteDirectionChips(
+                            directions = directions,
+                            selectedIndex = selectedDirectionIndex,
+                            onSelectDirection = onSelectDirection
+                        )
+                    }
+                }
+                HorizontalDivider(color = colors.boardDivider)
+
+                when {
+                    isLoading -> {
+                        Box(
+                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(color = colors.accentAmber)
+                        }
+                    }
+
+                    allStops.isEmpty() -> {
+                        Box(
+                            modifier = Modifier.weight(1f).fillMaxWidth().padding(24.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = if (!hasGtfsData) {
+                                    "Pro kompletní zastávky stáhněte GTFS databázi v Nastavení."
+                                } else {
+                                    "Pro tuto linku nejsou k dispozici žádné zastávky."
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.textSecondary
+                            )
+                        }
+                    }
+
+                    showMapMode -> {
+                        val legs = remember(route, allStops) {
+                            listOf(
+                                JourneyLeg(
+                                    routeId = route.routeId,
+                                    lineNumber = route.shortName,
+                                    routeLongName = route.longName,
+                                    colorHex = route.colorHex,
+                                    boardStopName = allStops.first().name,
+                                    alightStopName = allStops.last().name,
+                                    stops = allStops
+                                )
+                            )
+                        }
+                        SelectedRouteMapCanvas(
+                            legs = legs,
+                            selectedStopId = selectedStop?.stopId,
+                            onSelectStop = { selectedStop = it },
+                            isFullscreen = true,
+                            onToggleFullscreen = onDismiss,
+                            modifier = Modifier.weight(1f)
+                        )
+                        val inspected = selectedStop ?: allStops.firstOrNull()
+                        if (inspected != null) {
+                            HorizontalDivider(color = colors.boardDivider)
+                            val inspectedWeather = if (inspected.isTransferHub) {
+                                resolveTransferWeather(inspected.name, inspected.lat, inspected.lon)
+                            } else {
+                                null
+                            }
+                            InspectedStopFooterBar(
+                                stop = inspected,
+                                weather = inspectedWeather
+                            )
+                        }
+                    }
+
+                    else -> {
+                        val lineColor = Color(route.colorHex)
+                        LazyColumn(
+                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                            contentPadding = PaddingValues(16.dp)
+                        ) {
+                            items(
+                                items = visibleStops,
+                                key = { "${it.stopId}_${it.sequence}" }
+                            ) { stop ->
+                                val idx = visibleStops.indexOf(stop)
+                                val stopWeather = if (stop.isTransferHub) {
+                                    resolveTransferWeather(stop.name, stop.lat, stop.lon)
+                                } else {
+                                    null
+                                }
+                                SchematicRouteStopRow(
+                                    stop = stop,
+                                    weather = stopWeather,
+                                    isFirst = idx == 0,
+                                    isLast = idx == visibleStops.lastIndex,
+                                    lineColor = lineColor
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun InspectedStopFooterBar(
+    stop: RouteDiagramStop,
+    weather: StationWeatherInfo? = null
+) {
+    val colors = TenerifeGuideTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.boardSurface)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        if (stop.isTransferHub) {
+            TransferBadgeIcon(size = 24.dp)
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(12.dp)
+                    .clip(CircleShape)
+                    .background(colors.accentAmber)
+            )
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stop.name,
+                style = MaterialTheme.typography.titleSmall,
+                color = colors.textPrimary,
+                softWrap = true,
+                maxLines = Int.MAX_VALUE
+            )
+            Text(
+                text = "Pořadí ${stop.sequence} · TITSA ${stop.stopCode}" +
+                    (stop.platformCode?.let { " · Dársena $it" } ?: ""),
+                style = BoardMonoStyles.platformNumber,
+                color = colors.textSecondary
+            )
+        }
+        if (weather != null) {
+            StationWeatherBadge(weather = weather, compact = true)
+        }
+    }
+}
+
+@Composable
+private fun SchematicRouteStopRow(
+    stop: RouteDiagramStop,
+    weather: StationWeatherInfo? = null,
+    isFirst: Boolean,
+    isLast: Boolean,
+    lineColor: Color
+) {
+    val colors = TenerifeGuideTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+    ) {
+        Box(
+            modifier = Modifier
+                .width(34.dp)
+                .fillMaxHeight(),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Canvas(modifier = Modifier.fillMaxHeight().width(34.dp)) {
+                val centerX = size.width / 2f
+                val dotY = 14.dp.toPx()
+                val railColor = lineColor.copy(alpha = 0.8f)
+
+                if (!isFirst) {
+                    drawLine(
+                        color = railColor,
+                        start = Offset(centerX, 0f),
+                        end = Offset(centerX, dotY),
+                        strokeWidth = 3.dp.toPx()
+                    )
+                }
+                if (!isLast) {
+                    drawLine(
+                        color = railColor,
+                        start = Offset(centerX, dotY),
+                        end = Offset(centerX, size.height),
+                        strokeWidth = 3.dp.toPx()
+                    )
+                }
+
+                if (stop.isTransferHub) {
+                    drawCircle(
+                        color = colors.accentAmber.copy(alpha = 0.25f),
+                        radius = 12.dp.toPx(),
+                        center = Offset(centerX, dotY)
+                    )
+                    drawCircle(
+                        color = colors.accentAmber,
+                        radius = 8.5.dp.toPx(),
+                        center = Offset(centerX, dotY)
+                    )
+                    drawCircle(
+                        color = colors.boardBackground,
+                        radius = 8.5.dp.toPx(),
+                        center = Offset(centerX, dotY),
+                        style = Stroke(width = 1.5.dp.toPx())
+                    )
+                } else {
+                    drawCircle(
+                        color = colors.boardSurface,
+                        radius = 4.5.dp.toPx(),
+                        center = Offset(centerX, dotY)
+                    )
+                    drawCircle(
+                        color = lineColor,
+                        radius = 4.5.dp.toPx(),
+                        center = Offset(centerX, dotY),
+                        style = Stroke(width = 2.dp.toPx())
+                    )
+                }
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(top = 2.dp, bottom = if (isLast) 2.dp else 12.dp)
+        ) {
+            if (stop.isTransferHub) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    TransferBadgeIcon(size = 18.dp)
+                    Text(
+                        text = "PŘESTUPNÍ BOD",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.accentAmber
+                    )
+                    if (weather != null) {
+                        StationWeatherBadge(weather = weather, compact = true)
+                    }
+                }
+                Spacer(modifier = Modifier.height(2.dp))
+            }
+
+            Text(
+                text = stop.name,
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontWeight = if (stop.isTransferHub) FontWeight.Bold else FontWeight.Normal
+                ),
+                color = if (stop.isTransferHub) colors.textPrimary else colors.textPrimary.copy(alpha = 0.88f),
+                softWrap = true,
+                maxLines = Int.MAX_VALUE
+            )
+            val meta = "Zastávka ${stop.stopCode}" + (stop.platformCode?.let { " · Dársena $it" } ?: "")
+            Text(
+                text = meta,
+                style = BoardMonoStyles.platformNumber,
+                color = colors.textMuted
+            )
+        }
+    }
+}
+
+@Composable
+internal fun TransferBadgeIcon(
+    size: Dp,
+    modifier: Modifier = Modifier
+) {
+    val colors = TenerifeGuideTheme.colors
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(colors.accentAmber)
+            .border(1.dp, colors.boardBackground, CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "T",
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+            color = colors.boardBackground,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+}

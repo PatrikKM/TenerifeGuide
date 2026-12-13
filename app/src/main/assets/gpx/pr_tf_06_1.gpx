@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>PR-TF 06.1 Chamorga – Casas de Tafada – Faro de Anaga</name></metadata>
+  <trk><name>PR-TF 06.1</name><trkseg>
+    <trkpt lat="28.5733" lon="-16.1822"><ele>510</ele></trkpt>
+    <trkpt lat="28.5748" lon="-16.1710"><ele>460</ele></trkpt>
+    <trkpt lat="28.5754" lon="-16.1610"><ele>410</ele></trkpt>
+    <trkpt lat="28.5752" lon="-16.1356"><ele>238</ele></trkpt>
+  </trkseg></trk>
+</gpx>

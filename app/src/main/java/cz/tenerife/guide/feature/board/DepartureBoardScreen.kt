@@ -1,0 +1,1427 @@
+package cz.tenerife.guide.feature.board
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.CloudDownload
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import cz.tenerife.guide.core.data.transport.weather.StationWeatherInfo
+import cz.tenerife.guide.core.di.TransitNavigationBridge
+import cz.tenerife.guide.core.model.transport.DataSourceMode
+import cz.tenerife.guide.core.model.transport.StationConfig
+import cz.tenerife.guide.core.ui.components.BoardEmptyView
+import cz.tenerife.guide.core.ui.components.BoardErrorView
+import cz.tenerife.guide.core.ui.components.BoardLoadingView
+import cz.tenerife.guide.core.ui.components.DemoModeBanner
+import cz.tenerife.guide.core.ui.components.LineContextMenuDialog
+import cz.tenerife.guide.core.ui.components.LineNumberBadge
+import cz.tenerife.guide.core.ui.components.StationContextMenuDialog
+import cz.tenerife.guide.core.ui.components.StationWeatherBadge
+import cz.tenerife.guide.core.ui.components.resolveWeatherForStation
+import cz.tenerife.guide.core.ui.components.stationConfigToPlannerPlace
+import cz.tenerife.guide.core.ui.i18n.AppLanguage
+import cz.tenerife.guide.core.ui.i18n.LocalAppLanguage
+import cz.tenerife.guide.core.ui.i18n.tr
+import cz.tenerife.guide.core.ui.theme.TenerifeGuideTheme
+import cz.tenerife.guide.feature.board.components.AddStationDialog
+import cz.tenerife.guide.feature.board.components.BoardTopBar
+import cz.tenerife.guide.feature.board.components.DepartureRowCard
+import cz.tenerife.guide.feature.board.components.DepartureSearchBar
+import cz.tenerife.guide.feature.lines.PlannerPlace
+import cz.tenerife.guide.feature.lines.TitsaBusLineFilter
+import cz.tenerife.guide.feature.lines.TitsaIslandNetworkData
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+
+@Composable
+fun DepartureBoardRouteScreen(
+    navigationBridge: TransitNavigationBridge,
+    onDepartureClick: (stationId: String, departureId: String) -> Unit,
+    onOpenLineDetail: (lineNumber: String) -> Unit = {},
+    onOpenTripPlanner: () -> Unit = {},
+    favoriteCount: Int = 0,
+    language: AppLanguage = LocalAppLanguage.current,
+    onToggleLanguage: () -> Unit = {},
+    demoModeEnabled: Boolean = false,
+    onToggleDemoMode: (Boolean) -> Unit = {},
+    onOpenFavorites: () -> Unit = {},
+    onOpenHelp: () -> Unit = {},
+    onBackClick: () -> Unit = {},
+    onRequestExit: () -> Unit = {},
+    viewModel: DepartureBoardViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val chromeState by viewModel.chromeState.collectAsStateWithLifecycle()
+    val stopSearchResults by viewModel.stopSearchResults.collectAsStateWithLifecycle()
+    val globalSearchState by viewModel.globalSearchState.collectAsStateWithLifecycle()
+    val pendingLineFilter by navigationBridge.pendingBoardLineFilter.collectAsStateWithLifecycle()
+    val pendingStationId by navigationBridge.pendingBoardStationId.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var showAddStationDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(pendingLineFilter) {
+        val line = pendingLineFilter
+        if (!line.isNullOrBlank()) {
+            viewModel.onApplyExternalLineFilter(line)
+            navigationBridge.clearPendingBoardLineFilter()
+        }
+    }
+
+    LaunchedEffect(pendingStationId) {
+        val stId = pendingStationId
+        if (!stId.isNullOrBlank()) {
+            viewModel.onSelectStation(stId)
+            navigationBridge.clearPendingBoardStationId()
+        }
+    }
+
+    LaunchedEffect(
+        lifecycleOwner,
+        chromeState.selectedStation.id,
+        chromeState.liveRefreshInterval
+    ) {
+        val intervalSeconds = chromeState.liveRefreshInterval.seconds
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            if (intervalSeconds == null) {
+                viewModel.onRefreshLive()
+            } else {
+                while (true) {
+                    viewModel.onRefreshLive()
+                    delay(intervalSeconds * 1_000L)
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.syncErrorEvents.collectLatest { message ->
+            val result = snackbarHostState.showSnackbar(
+                message = message,
+                actionLabel = "Opakovat",
+                duration = SnackbarDuration.Long
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                viewModel.onSyncGtfs()
+            } else {
+                viewModel.onDismissSyncError()
+            }
+        }
+    }
+
+    DepartureBoardScreen(
+        uiState = uiState,
+        chromeState = chromeState,
+        globalSearchState = globalSearchState,
+        snackbarHostState = snackbarHostState,
+        onSelectStation = viewModel::onSelectStation,
+        onAddStationClick = { showAddStationDialog = true },
+        onSearchQueryChange = viewModel::onSearchQueryChange,
+        onInsertIntoSearch = viewModel::onInsertIntoSearch,
+        onClearSearch = viewModel::onClearSearch,
+        onToggleFavoritesFilter = viewModel::onToggleFavoritesOnlyFilter,
+        onDisableFavoritesFilter = viewModel::onDisableFavoritesFilter,
+        onToggleFavoriteLine = viewModel::onToggleFavoriteLine,
+        onToggleFavoriteStation = viewModel::onToggleFavoriteStation,
+        onRefreshLiveClick = viewModel::onRefreshLive,
+        onDownloadGtfsClick = viewModel::onSyncGtfs,
+        onToggleHighContrast = viewModel::onToggleHighContrast,
+        onPreviewSimulationClick = viewModel::onEnableSimulationPreview,
+        onDepartureClick = { departureId ->
+            onDepartureClick(chromeState.selectedStation.id, departureId)
+        },
+        onSelectGlobalStationMatch = viewModel::onSelectGlobalStationMatch,
+        onOpenGlobalLineDepartures = viewModel::onOpenGlobalLineDepartures,
+        onOpenLineDetail = onOpenLineDetail,
+        onPlanFromPlace = { place ->
+            navigationBridge.requestPlannerOrigin(place)
+            onOpenTripPlanner()
+        },
+        onPlanToPlace = { place ->
+            navigationBridge.requestPlannerDestination(place)
+            onOpenTripPlanner()
+        },
+        favoriteCount = favoriteCount,
+        language = language,
+        onToggleLanguage = onToggleLanguage,
+        demoModeEnabled = demoModeEnabled,
+        onToggleDemoMode = onToggleDemoMode,
+        onOpenFavorites = onOpenFavorites,
+        onOpenHelp = onOpenHelp,
+        onBackClick = onBackClick,
+        onRequestExit = onRequestExit
+    )
+
+    if (showAddStationDialog) {
+        AddStationDialog(
+            hasGtfsData = chromeState.gtfsLastUpdatedFormatted != null,
+            searchResults = stopSearchResults,
+            onSearchQueryChange = viewModel::onSearchStopsForAdd,
+            onSelectStopGroup = { group ->
+                viewModel.onAddCustomStation(group)
+                showAddStationDialog = false
+            },
+            onDismiss = {
+                viewModel.onClearStopSearch()
+                showAddStationDialog = false
+            }
+        )
+    }
+}
+
+private data class StationContextTarget(
+    val stationId: String,
+    val name: String,
+    val subtitle: String?,
+    val weather: StationWeatherInfo?,
+    val isSelectableStation: Boolean,
+    val plannerPlace: PlannerPlace
+)
+
+private data class LineContextTarget(
+    val lineNumber: String,
+    val longName: String?
+)
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun DepartureBoardScreen(
+    uiState: DepartureBoardUiState,
+    chromeState: BoardChromeState,
+    globalSearchState: GlobalBoardSearchState = GlobalBoardSearchState(),
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    onSelectStation: (String) -> Unit,
+    onAddStationClick: () -> Unit = {},
+    onSearchQueryChange: (String) -> Unit,
+    onInsertIntoSearch: (String) -> Unit = onSearchQueryChange,
+    onClearSearch: () -> Unit,
+    onToggleFavoritesFilter: () -> Unit = {},
+    onDisableFavoritesFilter: () -> Unit = {},
+    onToggleFavoriteLine: (String) -> Unit = {},
+    onToggleFavoriteStation: (String) -> Unit = {},
+    onRefreshLiveClick: () -> Unit,
+    onDownloadGtfsClick: () -> Unit,
+    onToggleHighContrast: () -> Unit = {},
+    onPreviewSimulationClick: () -> Unit,
+    onDepartureClick: (String) -> Unit,
+    onSelectGlobalStationMatch: (GlobalStationMatch) -> Unit = {},
+    onOpenGlobalLineDepartures: (String) -> Unit = {},
+    onOpenLineDetail: (String) -> Unit = {},
+    onPlanFromPlace: (PlannerPlace) -> Unit = {},
+    onPlanToPlace: (PlannerPlace) -> Unit = {},
+    favoriteCount: Int = 0,
+    language: AppLanguage = LocalAppLanguage.current,
+    onToggleLanguage: () -> Unit = {},
+    demoModeEnabled: Boolean = false,
+    onToggleDemoMode: (Boolean) -> Unit = {},
+    onOpenFavorites: () -> Unit = {},
+    onOpenHelp: () -> Unit = {},
+    onBackClick: () -> Unit = {},
+    onRequestExit: () -> Unit = {},
+    modifier: Modifier = Modifier
+) {
+    val colors = TenerifeGuideTheme.colors
+    val scope = rememberCoroutineScope()
+    var showDirectoryList by rememberSaveable { mutableStateOf(false) }
+    var lineContextTarget by remember { mutableStateOf<LineContextTarget?>(null) }
+    var stationContextTarget by remember { mutableStateOf<StationContextTarget?>(null) }
+
+    BackHandler(enabled = showDirectoryList || chromeState.searchQuery.isNotEmpty()) {
+        if (showDirectoryList) {
+            showDirectoryList = false
+        } else {
+            onClearSearch()
+        }
+    }
+
+    val hasActiveGlobalQuery = chromeState.searchQuery.trim().length >= 2
+    val otherStationMatches = remember(globalSearchState.matchingStations, chromeState.selectedStation.id) {
+        globalSearchState.matchingStations.filter { it.existingStationId != chromeState.selectedStation.id }
+    }
+    val hasIndependentMatches = hasActiveGlobalQuery &&
+        (globalSearchState.matchingRoutes.isNotEmpty() || globalSearchState.matchingStations.isNotEmpty())
+
+    fun showPlainListTapHint() {
+        scope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(
+                message = "Pro přechod vložte položku do vyhledávání nebo na ní dlouze podržte prst.",
+                duration = SnackbarDuration.Short
+            )
+        }
+    }
+
+    Scaffold(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.boardBackground),
+        containerColor = colors.boardBackground,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState) { data ->
+                Snackbar(
+                    snackbarData = data,
+                    containerColor = colors.boardSurfaceElevated,
+                    contentColor = colors.textPrimary,
+                    actionColor = colors.accentAmber
+                )
+            }
+        },
+        topBar = {
+            Column(
+                modifier = Modifier
+                    .background(colors.boardSurface)
+                    .statusBarsPadding()
+            ) {
+                BoardTopBar(
+                    chromeState = chromeState,
+                    onSelectStation = onSelectStation,
+                    onAddStationClick = onAddStationClick,
+                    onRefreshLiveClick = onRefreshLiveClick,
+                    onSyncGtfsClick = onDownloadGtfsClick,
+                    onToggleHighContrast = onToggleHighContrast,
+                    favoriteCount = favoriteCount,
+                    language = language,
+                    onToggleLanguage = onToggleLanguage,
+                    onOpenFavorites = onOpenFavorites,
+                    onOpenHelp = onOpenHelp,
+                    onBackClick = {
+                        when {
+                            showDirectoryList -> showDirectoryList = false
+                            chromeState.searchQuery.isNotEmpty() -> onClearSearch()
+                            else -> onBackClick()
+                        }
+                    },
+                    onRequestExit = onRequestExit,
+                    onToggleFavoriteStation = onToggleFavoriteStation,
+                    onInsertStationIntoSearch = { station -> onInsertIntoSearch(station.stationName) },
+                    onPlanFromStation = { station -> onPlanFromPlace(stationConfigToPlannerPlace(station)) },
+                    onPlanToStation = { station -> onPlanToPlace(stationConfigToPlannerPlace(station)) }
+                )
+                HorizontalDivider(color = colors.boardDivider)
+            }
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            if (demoModeEnabled || chromeState.dataSourceMode == DataSourceMode.SIMULATION ||
+                chromeState.gtfsLastUpdatedFormatted == null
+            ) {
+                DemoModeBanner(
+                    demoModeEnabled = demoModeEnabled,
+                    onToggleDemoMode = onToggleDemoMode,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                )
+            }
+
+            DepartureSearchBar(
+                query = chromeState.searchQuery,
+                onQueryChange = onSearchQueryChange,
+                onClearClick = onClearSearch,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp)
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val favCount = chromeState.favoriteLines.size + chromeState.favoriteStationIds.size
+                FilterChip(
+                    selected = chromeState.onlyFavoritesFilter,
+                    onClick = onToggleFavoritesFilter,
+                    label = {
+                        Text(
+                            text = if (favCount > 0) "Jen oblíbené ($favCount)" else "Jen oblíbené",
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = if (chromeState.onlyFavoritesFilter) {
+                                Icons.Filled.Star
+                            } else {
+                                Icons.Outlined.StarOutline
+                            },
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    },
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = colors.boardSurface,
+                        labelColor = colors.textSecondary,
+                        iconColor = colors.textSecondary,
+                        selectedContainerColor = colors.accentAmberContainer,
+                        selectedLabelColor = colors.accentAmber,
+                        selectedLeadingIconColor = colors.accentAmber
+                    ),
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = chromeState.onlyFavoritesFilter,
+                        borderColor = colors.boardBorder,
+                        selectedBorderColor = colors.accentAmber
+                    )
+                )
+
+                FilterChip(
+                    selected = showDirectoryList,
+                    onClick = { showDirectoryList = !showDirectoryList },
+                    label = {
+                        Text(
+                            text = "Stanice a oblíbené",
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Outlined.FormatListBulleted,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    },
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = colors.boardSurface,
+                        labelColor = colors.textSecondary,
+                        iconColor = colors.textSecondary,
+                        selectedContainerColor = colors.accentAmberContainer,
+                        selectedLabelColor = colors.accentAmber,
+                        selectedLeadingIconColor = colors.accentAmber
+                    ),
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = showDirectoryList,
+                        borderColor = colors.boardBorder,
+                        selectedBorderColor = colors.accentAmber
+                    )
+                )
+            }
+
+            if (showDirectoryList) {
+                PlainFavoritesAndStationsList(
+                    chromeState = chromeState,
+                    onShortTapHint = ::showPlainListTapHint,
+                    onLongPressStation = { target -> stationContextTarget = target },
+                    onLongPressLine = { line ->
+                        lineContextTarget = LineContextTarget(
+                            lineNumber = line,
+                            longName = TitsaIslandNetworkData.fallbackBusRoutes
+                                .firstOrNull {
+                                    TitsaBusLineFilter.normalizeLineKey(it.shortName) ==
+                                        TitsaBusLineFilter.normalizeLineKey(line)
+                                }?.longName
+                        )
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                )
+            } else {
+                BoardColumnsHeader(
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
+                )
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                ) {
+                    when (uiState) {
+                        is DepartureBoardUiState.Loading -> {
+                            BoardLoadingView()
+                        }
+
+                        is DepartureBoardUiState.Empty -> {
+                            when {
+                                hasIndependentMatches -> {
+                                    IndependentGlobalSearchList(
+                                        activeStationName = chromeState.selectedStation.stationName,
+                                        matchingRoutes = globalSearchState.matchingRoutes,
+                                        matchingStations = globalSearchState.matchingStations,
+                                        favoriteLines = chromeState.favoriteLines,
+                                        favoriteStationIds = chromeState.favoriteStationIds,
+                                        onOpenLineDepartures = onOpenGlobalLineDepartures,
+                                        onOpenLineDetail = onOpenLineDetail,
+                                        onSelectStationMatch = onSelectGlobalStationMatch,
+                                        onLongPressLine = { route ->
+                                            lineContextTarget = LineContextTarget(
+                                                lineNumber = route.lineNumber,
+                                                longName = route.routeLongName
+                                            )
+                                        },
+                                        onLongPressStation = { station ->
+                                            val stationId = station.existingStationId ?: station.id
+                                            val existing = station.existingStationId?.let { id ->
+                                                chromeState.stations.firstOrNull { it.id == id }
+                                            }
+                                            stationContextTarget = StationContextTarget(
+                                                stationId = stationId,
+                                                name = station.name,
+                                                subtitle = station.subtitle,
+                                                weather = existing?.let {
+                                                    resolveWeatherForStation(it, chromeState.stationWeatherMap)
+                                                },
+                                                isSelectableStation = existing != null,
+                                                plannerPlace = existing?.let(::stationConfigToPlannerPlace)
+                                                    ?: PlannerPlace(
+                                                        id = stationId,
+                                                        name = station.name,
+                                                        subtitle = station.subtitle,
+                                                        stopIds = station.gtfsStopGroup?.allStopIds.orEmpty()
+                                                    )
+                                            )
+                                        }
+                                    )
+                                }
+                                hasActiveGlobalQuery -> {
+                                    BoardEmptyView(
+                                        title = "Žádný odpovídající spoj ani zastávka",
+                                        message = "Pro dotaz „${chromeState.searchQuery}“ nebyla na Tenerife nalezena žádná linka ani zastávka.",
+                                        actionLabel = "Zrušit hledání",
+                                        onActionClick = onClearSearch
+                                    )
+                                }
+                                uiState.isMissingGtfsData -> {
+                                    MissingGtfsPromptView(
+                                        stationName = uiState.stationName,
+                                        description = uiState.reason,
+                                        isDownloading = chromeState.isRefreshing,
+                                        onDownloadGtfsClick = onDownloadGtfsClick,
+                                        onPreviewSimulationClick = onPreviewSimulationClick
+                                    )
+                                }
+                                else -> {
+                                    BoardEmptyView(
+                                        title = "Žádné naplánované odjezdy",
+                                        message = uiState.reason,
+                                        actionLabel = "Obnovit data",
+                                        onActionClick = onRefreshLiveClick
+                                    )
+                                }
+                            }
+                        }
+
+                        is DepartureBoardUiState.Error -> {
+                            BoardErrorView(
+                                message = uiState.message,
+                                onRetry = onRefreshLiveClick
+                            )
+                        }
+
+                        is DepartureBoardUiState.Success -> {
+                            when {
+                                uiState.isFavoritesFilterEmpty -> {
+                                    BoardEmptyView(
+                                        title = "Žádná oblíbená linka na této stanici",
+                                        message = "Dlouhým podržením přidejte linku nebo stanici do oblíbených.",
+                                        actionLabel = "Vypnout filtr oblíbených",
+                                        onActionClick = onDisableFavoritesFilter
+                                    )
+                                }
+                                uiState.isFilteredEmpty && hasIndependentMatches -> {
+                                    IndependentGlobalSearchList(
+                                        activeStationName = chromeState.selectedStation.stationName,
+                                        matchingRoutes = globalSearchState.matchingRoutes,
+                                        matchingStations = globalSearchState.matchingStations,
+                                        favoriteLines = chromeState.favoriteLines,
+                                        favoriteStationIds = chromeState.favoriteStationIds,
+                                        onOpenLineDepartures = onOpenGlobalLineDepartures,
+                                        onOpenLineDetail = onOpenLineDetail,
+                                        onSelectStationMatch = onSelectGlobalStationMatch,
+                                        onLongPressLine = { route ->
+                                            lineContextTarget = LineContextTarget(
+                                                lineNumber = route.lineNumber,
+                                                longName = route.routeLongName
+                                            )
+                                        },
+                                        onLongPressStation = { station ->
+                                            val stationId = station.existingStationId ?: station.id
+                                            val existing = station.existingStationId?.let { id ->
+                                                chromeState.stations.firstOrNull { it.id == id }
+                                            }
+                                            stationContextTarget = StationContextTarget(
+                                                stationId = stationId,
+                                                name = station.name,
+                                                subtitle = station.subtitle,
+                                                weather = existing?.let {
+                                                    resolveWeatherForStation(it, chromeState.stationWeatherMap)
+                                                },
+                                                isSelectableStation = existing != null,
+                                                plannerPlace = existing?.let(::stationConfigToPlannerPlace)
+                                                    ?: PlannerPlace(
+                                                        id = stationId,
+                                                        name = station.name,
+                                                        subtitle = station.subtitle,
+                                                        stopIds = station.gtfsStopGroup?.allStopIds.orEmpty()
+                                                    )
+                                            )
+                                        }
+                                    )
+                                }
+                                uiState.isFilteredEmpty -> {
+                                    BoardEmptyView(
+                                        title = "Žádný odpovídající spoj",
+                                        message = "Pro dotaz „${chromeState.searchQuery}“ nebyla na této stanici ani v databázi nalezena žádná linka či zastávka.",
+                                        actionLabel = "Zrušit filtr",
+                                        onActionClick = onClearSearch
+                                    )
+                                }
+                                else -> {
+                                    LazyColumn(
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentPadding = PaddingValues(
+                                            start = 16.dp,
+                                            end = 16.dp,
+                                            top = 8.dp,
+                                            bottom = 24.dp
+                                        ),
+                                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        items(
+                                            items = uiState.filteredDepartures,
+                                            key = { it.id }
+                                        ) { departure ->
+                                            DepartureRowCard(
+                                                departure = departure,
+                                                currentCanaryTime = chromeState.currentCanaryTime,
+                                                onClick = { onDepartureClick(departure.id) },
+                                                onToggleFavorite = { onToggleFavoriteLine(departure.lineNumber) },
+                                                onLongClickLine = {
+                                                    lineContextTarget = LineContextTarget(
+                                                        lineNumber = departure.lineNumber,
+                                                        longName = departure.destination
+                                                    )
+                                                }
+                                            )
+                                        }
+
+                                        if (hasActiveGlobalQuery &&
+                                            (otherStationMatches.isNotEmpty() || globalSearchState.matchingRoutes.isNotEmpty())
+                                        ) {
+                                            item(key = "global_section_divider") {
+                                                Spacer(modifier = Modifier.height(6.dp))
+                                                HorizontalDivider(color = colors.boardDivider)
+                                                Spacer(modifier = Modifier.height(6.dp))
+                                                Text(
+                                                    text = "DALŠÍ SHODY NA CELÉM TENERIFE",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = colors.accentAmber
+                                                )
+                                            }
+                                            globalSearchItems(
+                                                matchingRoutes = globalSearchState.matchingRoutes,
+                                                matchingStations = otherStationMatches,
+                                                favoriteLines = chromeState.favoriteLines,
+                                                favoriteStationIds = chromeState.favoriteStationIds,
+                                                onOpenLineDepartures = onOpenGlobalLineDepartures,
+                                                onOpenLineDetail = onOpenLineDetail,
+                                                onSelectStationMatch = onSelectGlobalStationMatch,
+                                                onLongPressLine = { route ->
+                                                    lineContextTarget = LineContextTarget(
+                                                        lineNumber = route.lineNumber,
+                                                        longName = route.routeLongName
+                                                    )
+                                                },
+                                                onLongPressStation = { station ->
+                                                    val stationId = station.existingStationId ?: station.id
+                                                    val existing = station.existingStationId?.let { id ->
+                                                        chromeState.stations.firstOrNull { it.id == id }
+                                                    }
+                                                    stationContextTarget = StationContextTarget(
+                                                        stationId = stationId,
+                                                        name = station.name,
+                                                        subtitle = station.subtitle,
+                                                        weather = existing?.let {
+                                                            resolveWeatherForStation(it, chromeState.stationWeatherMap)
+                                                        },
+                                                        isSelectableStation = existing != null,
+                                                        plannerPlace = existing?.let(::stationConfigToPlannerPlace)
+                                                            ?: PlannerPlace(
+                                                                id = stationId,
+                                                                name = station.name,
+                                                                subtitle = station.subtitle,
+                                                                stopIds = station.gtfsStopGroup?.allStopIds.orEmpty()
+                                                            )
+                                                    )
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    lineContextTarget?.let { target ->
+        val normalized = TitsaBusLineFilter.normalizeLineKey(target.lineNumber)
+        val isFav = normalized in chromeState.favoriteLines || target.lineNumber in chromeState.favoriteLines
+        LineContextMenuDialog(
+            lineNumber = target.lineNumber,
+            routeLongName = target.longName,
+            isFavorite = isFav,
+            onDismiss = { lineContextTarget = null },
+            onOpenDepartures = {
+                showDirectoryList = false
+                onOpenGlobalLineDepartures(target.lineNumber)
+            },
+            onOpenLineDetail = { onOpenLineDetail(target.lineNumber) },
+            onInsertIntoSearch = {
+                showDirectoryList = false
+                onInsertIntoSearch(target.lineNumber)
+            },
+            onToggleFavorite = { onToggleFavoriteLine(target.lineNumber) }
+        )
+    }
+
+    stationContextTarget?.let { target ->
+        val isFav = target.stationId in chromeState.favoriteStationIds
+        StationContextMenuDialog(
+            stationName = target.name,
+            subtitle = target.subtitle,
+            weather = target.weather,
+            isFavorite = isFav,
+            onDismiss = { stationContextTarget = null },
+            onOpenDepartures = if (target.isSelectableStation) {
+                {
+                    showDirectoryList = false
+                    onSelectStation(target.stationId)
+                }
+            } else {
+                {
+                    showDirectoryList = false
+                    onInsertIntoSearch(target.name)
+                }
+            },
+            onInsertIntoSearch = {
+                showDirectoryList = false
+                onInsertIntoSearch(target.name)
+            },
+            onToggleFavorite = { onToggleFavoriteStation(target.stationId) },
+            onPlanFromHere = { onPlanFromPlace(target.plannerPlace) },
+            onPlanToHere = { onPlanToPlace(target.plannerPlace) }
+        )
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun PlainFavoritesAndStationsList(
+    chromeState: BoardChromeState,
+    onShortTapHint: () -> Unit,
+    onLongPressStation: (StationContextTarget) -> Unit,
+    onLongPressLine: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = TenerifeGuideTheme.colors
+    val favoriteStations = remember(chromeState.favoriteStationIds, chromeState.stations, chromeState.stationWeatherMap) {
+        val stationById = chromeState.stations.associateBy { it.id }
+        val nodeById = TitsaIslandNetworkData.nodes.associateBy { it.id }
+        chromeState.favoriteStationIds.map { favId ->
+            val st = stationById[favId]
+            val node = nodeById[favId]
+            when {
+                st != null -> StationContextTarget(
+                    stationId = st.id,
+                    name = st.stationName,
+                    subtitle = st.subtitle ?: st.city,
+                    weather = resolveWeatherForStation(st, chromeState.stationWeatherMap),
+                    isSelectableStation = true,
+                    plannerPlace = stationConfigToPlannerPlace(st)
+                )
+                node != null -> StationContextTarget(
+                    stationId = node.id,
+                    name = node.name,
+                    subtitle = node.region,
+                    weather = if (node.isTransferHub) chromeState.stationWeatherMap[node.id] else null,
+                    isSelectableStation = false,
+                    plannerPlace = PlannerPlace(
+                        id = "node_${node.id}",
+                        name = node.name,
+                        subtitle = node.region,
+                        nodeId = node.id,
+                        x = node.x,
+                        y = node.y
+                    )
+                )
+                else -> StationContextTarget(
+                    stationId = favId,
+                    name = favId,
+                    subtitle = "Oblíbená stanice",
+                    weather = chromeState.stationWeatherMap[favId],
+                    isSelectableStation = false,
+                    plannerPlace = PlannerPlace(id = favId, name = favId, subtitle = "Oblíbená stanice")
+                )
+            }
+        }.sortedBy { it.name }
+    }
+    val favoriteLines = remember(chromeState.favoriteLines) {
+        chromeState.favoriteLines.sortedWith(
+            compareBy(
+                { TitsaBusLineFilter.naturalRouteSortKey(it).first },
+                { TitsaBusLineFilter.naturalRouteSortKey(it).second }
+            )
+        )
+    }
+
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        item(key = "directory_hint") {
+            Surface(
+                color = colors.boardSurfaceElevated,
+                shape = RoundedCornerShape(10.dp),
+                border = BorderStroke(1.dp, colors.boardBorder)
+            ) {
+                Text(
+                    text = "Prostý seznam: pro přechod na konkrétní stanici nebo linku ji vložte do vyhledávacího pole nebo na ní dlouze podržte prst.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textSecondary,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 10.dp)
+                )
+            }
+        }
+
+        item(key = "header_fav_stations") {
+            Text(
+                text = "OBLÍBENÉ STANICE (${favoriteStations.size})",
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.accentAmber
+            )
+        }
+        if (favoriteStations.isEmpty()) {
+            item(key = "empty_fav_stations") {
+                Text(
+                    text = "Zatím žádné oblíbené stanice. Dlouze podržte prst na libovolné stanici.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textMuted,
+                    modifier = Modifier.padding(vertical = 4.dp)
+                )
+            }
+        } else {
+            items(favoriteStations, key = { "fav_station_${it.stationId}" }) { item ->
+                PlainStationRow(
+                    target = item,
+                    isFavorite = true,
+                    isActive = item.stationId == chromeState.selectedStation.id,
+                    onClick = onShortTapHint,
+                    onLongClick = { onLongPressStation(item) }
+                )
+            }
+        }
+
+        item(key = "header_fav_lines") {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "OBLÍBENÉ LINKY (${favoriteLines.size})",
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.accentAmber
+            )
+        }
+        if (favoriteLines.isEmpty()) {
+            item(key = "empty_fav_lines") {
+                Text(
+                    text = "Zatím žádné oblíbené linky. Dlouze podržte prst na čísle linky.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textMuted,
+                    modifier = Modifier.padding(vertical = 4.dp)
+                )
+            }
+        } else {
+            items(favoriteLines, key = { "fav_line_$it" }) { line ->
+                val route = TitsaIslandNetworkData.fallbackBusRoutes.firstOrNull {
+                    TitsaBusLineFilter.normalizeLineKey(it.shortName) ==
+                        TitsaBusLineFilter.normalizeLineKey(line)
+                }
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .combinedClickable(
+                            onClick = onShortTapHint,
+                            onLongClick = { onLongPressLine(line) }
+                        ),
+                    color = colors.boardSurface,
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, colors.boardBorder)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        LineNumberBadge(
+                            lineNumber = line,
+                            colorHex = route?.colorHex ?: 0xFFF59E0B
+                        )
+                        Text(
+                            text = route?.longName ?: "Autobusová linka TITSA $line",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textPrimary,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Icon(
+                            imageVector = Icons.Filled.Star,
+                            contentDescription = "Oblíbená linka",
+                            tint = colors.accentAmber,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        item(key = "header_main_stations") {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "HLAVNÍ STANICE (T) (${chromeState.stations.size})",
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.accentAmber
+            )
+        }
+        items(chromeState.stations, key = { "main_station_${it.id}" }) { station ->
+            val target = StationContextTarget(
+                stationId = station.id,
+                name = station.stationName,
+                subtitle = station.subtitle ?: station.city,
+                weather = resolveWeatherForStation(station, chromeState.stationWeatherMap),
+                isSelectableStation = true,
+                plannerPlace = stationConfigToPlannerPlace(station)
+            )
+            PlainStationRow(
+                target = target,
+                isFavorite = station.id in chromeState.favoriteStationIds,
+                isActive = station.id == chromeState.selectedStation.id,
+                onClick = onShortTapHint,
+                onLongClick = { onLongPressStation(target) }
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun PlainStationRow(
+    target: StationContextTarget,
+    isFavorite: Boolean,
+    isActive: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit
+) {
+    val colors = TenerifeGuideTheme.colors
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
+            ),
+        color = colors.boardSurface,
+        shape = RoundedCornerShape(10.dp),
+        border = BorderStroke(
+            1.dp,
+            if (isActive) colors.accentAmber.copy(alpha = 0.65f) else colors.boardBorder
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.LocationOn,
+                contentDescription = null,
+                tint = if (isActive) colors.accentAmber else colors.textSecondary,
+                modifier = Modifier.size(18.dp)
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = target.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (isActive) colors.accentAmber else colors.textPrimary,
+                    softWrap = true
+                )
+                if (!target.subtitle.isNullOrBlank()) {
+                    Text(
+                        text = target.subtitle,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.textSecondary,
+                        softWrap = true
+                    )
+                }
+            }
+            target.weather?.let { weather ->
+                StationWeatherBadge(weather = weather, compact = true)
+            }
+            if (isFavorite) {
+                Icon(
+                    imageVector = Icons.Filled.Star,
+                    contentDescription = "Oblíbená stanice",
+                    tint = colors.accentAmber,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun IndependentGlobalSearchList(
+    activeStationName: String,
+    matchingRoutes: List<GlobalLineMatch>,
+    matchingStations: List<GlobalStationMatch>,
+    favoriteLines: Set<String>,
+    favoriteStationIds: Set<String>,
+    onOpenLineDepartures: (String) -> Unit,
+    onOpenLineDetail: (String) -> Unit,
+    onSelectStationMatch: (GlobalStationMatch) -> Unit,
+    onLongPressLine: (GlobalLineMatch) -> Unit,
+    onLongPressStation: (GlobalStationMatch) -> Unit
+) {
+    val colors = TenerifeGuideTheme.colors
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item(key = "global_banner") {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = colors.accentAmberContainer,
+                shape = RoundedCornerShape(10.dp),
+                border = BorderStroke(1.dp, colors.accentAmber.copy(alpha = 0.5f))
+            ) {
+                Text(
+                    text = "Na stanici $activeStationName tento spoj neodjíždí — výsledky nezávislého vyhledávání na Tenerife:",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textPrimary,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+                )
+            }
+        }
+
+        globalSearchItems(
+            matchingRoutes = matchingRoutes,
+            matchingStations = matchingStations,
+            favoriteLines = favoriteLines,
+            favoriteStationIds = favoriteStationIds,
+            onOpenLineDepartures = onOpenLineDepartures,
+            onOpenLineDetail = onOpenLineDetail,
+            onSelectStationMatch = onSelectStationMatch,
+            onLongPressLine = onLongPressLine,
+            onLongPressStation = onLongPressStation
+        )
+    }
+}
+
+private fun LazyListScope.globalSearchItems(
+    matchingRoutes: List<GlobalLineMatch>,
+    matchingStations: List<GlobalStationMatch>,
+    favoriteLines: Set<String>,
+    favoriteStationIds: Set<String>,
+    onOpenLineDepartures: (String) -> Unit,
+    onOpenLineDetail: (String) -> Unit,
+    onSelectStationMatch: (GlobalStationMatch) -> Unit,
+    onLongPressLine: (GlobalLineMatch) -> Unit,
+    onLongPressStation: (GlobalStationMatch) -> Unit
+) {
+    if (matchingRoutes.isNotEmpty()) {
+        item(key = "global_routes_header") {
+            Text(
+                text = "LINKY TITSA (${matchingRoutes.size})",
+                style = MaterialTheme.typography.labelSmall,
+                color = TenerifeGuideTheme.colors.textSecondary
+            )
+        }
+        items(
+            items = matchingRoutes,
+            key = { "global_route_${it.routeId}_${it.lineNumber}" }
+        ) { route ->
+            val key = TitsaBusLineFilter.normalizeLineKey(route.lineNumber)
+            GlobalRouteMatchCard(
+                route = route,
+                isFavorite = key in favoriteLines || route.lineNumber in favoriteLines,
+                onOpenDepartures = { onOpenLineDepartures(route.lineNumber) },
+                onOpenLineDetail = { onOpenLineDetail(route.lineNumber) },
+                onLongClick = { onLongPressLine(route) }
+            )
+        }
+    }
+
+    if (matchingStations.isNotEmpty()) {
+        item(key = "global_stations_header") {
+            Text(
+                text = "STANICE A ZASTÁVKY (${matchingStations.size})",
+                style = MaterialTheme.typography.labelSmall,
+                color = TenerifeGuideTheme.colors.textSecondary
+            )
+        }
+        items(
+            items = matchingStations,
+            key = { "global_station_${it.id}" }
+        ) { station ->
+            val stationId = station.existingStationId ?: station.id
+            GlobalStationMatchCard(
+                match = station,
+                isFavorite = stationId in favoriteStationIds,
+                onClick = { onSelectStationMatch(station) },
+                onLongClick = { onLongPressStation(station) }
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun GlobalRouteMatchCard(
+    route: GlobalLineMatch,
+    isFavorite: Boolean,
+    onOpenDepartures: () -> Unit,
+    onOpenLineDetail: () -> Unit,
+    onLongClick: () -> Unit
+) {
+    val colors = TenerifeGuideTheme.colors
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .combinedClickable(
+                onClick = onOpenDepartures,
+                onLongClick = onLongClick
+            ),
+        color = colors.boardSurface,
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, colors.boardBorder)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            LineNumberBadge(
+                lineNumber = route.lineNumber,
+                colorHex = route.colorHex
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = route.routeLongName,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colors.textPrimary,
+                    softWrap = true,
+                    maxLines = Int.MAX_VALUE
+                )
+                Text(
+                    text = "Klepnutím zobrazíte odjezdy · dlouhý stisk: menu",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textSecondary
+                )
+            }
+            if (isFavorite) {
+                Icon(
+                    imageVector = Icons.Filled.Star,
+                    contentDescription = "Oblíbená linka",
+                    tint = colors.accentAmber,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+            TextButton(onClick = onOpenLineDetail) {
+                Text(
+                    text = "Trasa",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.accentAmber
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun GlobalStationMatchCard(
+    match: GlobalStationMatch,
+    isFavorite: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit
+) {
+    val colors = TenerifeGuideTheme.colors
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
+            ),
+        color = colors.boardSurface,
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, colors.boardBorder)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.LocationOn,
+                contentDescription = null,
+                tint = colors.accentAmber,
+                modifier = Modifier.size(20.dp)
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = match.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colors.textPrimary,
+                    softWrap = true,
+                    maxLines = Int.MAX_VALUE
+                )
+                Text(
+                    text = match.subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textSecondary,
+                    softWrap = true,
+                    maxLines = Int.MAX_VALUE
+                )
+            }
+            if (isFavorite) {
+                Icon(
+                    imageVector = Icons.Filled.Star,
+                    contentDescription = "Oblíbená stanice",
+                    tint = colors.accentAmber,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+            Text(
+                text = "Odjezdy",
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.accentAmber
+            )
+        }
+    }
+}
+
+@Composable
+private fun MissingGtfsPromptView(
+    stationName: String,
+    description: String,
+    isDownloading: Boolean,
+    onDownloadGtfsClick: () -> Unit,
+    onPreviewSimulationClick: () -> Unit
+) {
+    val colors = TenerifeGuideTheme.colors
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Surface(
+            color = colors.boardSurface,
+            shape = RoundedCornerShape(16.dp),
+            border = BorderStroke(1.dp, colors.boardBorder)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.CloudDownload,
+                    contentDescription = null,
+                    tint = colors.accentAmber,
+                    modifier = Modifier.size(44.dp)
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = "Reálná data TITSA zatím nejsou stažena",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.textPrimary,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "$stationName · $description",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(18.dp))
+                Button(
+                    onClick = onDownloadGtfsClick,
+                    enabled = !isDownloading,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colors.accentAmber,
+                        contentColor = colors.boardBackground
+                    )
+                ) {
+                    Text(
+                        text = if (isDownloading) {
+                            "Probíhá stahování GTFS…"
+                        } else {
+                            "Stáhnout jízdní řády TITSA"
+                        },
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = onPreviewSimulationClick,
+                    enabled = !isDownloading,
+                    modifier = Modifier.fillMaxWidth(),
+                    border = BorderStroke(1.dp, colors.boardBorder),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.textPrimary)
+                ) {
+                    Text(
+                        text = "Zobrazit testovací data (Simulace)",
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SimulationNoticeStrip(
+    isBusy: Boolean,
+    onDownloadClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = TenerifeGuideTheme.colors
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = colors.boardSurfaceElevated,
+        shape = RoundedCornerShape(10.dp),
+        border = BorderStroke(1.dp, colors.boardBorder)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "Zobrazena testovací data",
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary,
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            TextButton(
+                onClick = onDownloadClick,
+                enabled = !isBusy
+            ) {
+                Text(
+                    text = "Stáhnout GTFS",
+                    color = colors.accentAmber,
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BoardColumnsHeader(modifier: Modifier = Modifier) {
+    val colors = TenerifeGuideTheme.colors
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = "LINKA · CÍL · DÁRSENA",
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.textMuted
+        )
+        Text(
+            text = "ODJEZD · ODPOČET",
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.textSecondary
+        )
+    }
+}

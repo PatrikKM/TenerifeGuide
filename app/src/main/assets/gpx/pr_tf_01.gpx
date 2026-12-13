@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>PR-TF 01 Las Mercedes – Cruz del Carmen</name></metadata>
+  <trk><name>PR-TF 01</name><trkseg>
+    <trkpt lat="28.5260" lon="-16.2983"><ele>740</ele></trkpt>
+    <trkpt lat="28.5266" lon="-16.2912"><ele>810</ele></trkpt>
+    <trkpt lat="28.5282" lon="-16.2855"><ele>870</ele></trkpt>
+    <trkpt lat="28.5308" lon="-16.2799"><ele>920</ele></trkpt>
+  </trkseg></trk>
+</gpx>

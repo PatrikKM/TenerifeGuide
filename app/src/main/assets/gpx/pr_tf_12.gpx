@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>PR-TF 12 Cruz del Carmen – El Moquinal – Bajamar</name></metadata>
+  <trk><name>PR-TF 12</name><trkseg>
+    <trkpt lat="28.5308" lon="-16.2799"><ele>920</ele></trkpt>
+    <trkpt lat="28.5415" lon="-16.2985"><ele>760</ele></trkpt>
+    <trkpt lat="28.5498" lon="-16.3145"><ele>430</ele></trkpt>
+    <trkpt lat="28.5540" lon="-16.3320"><ele>180</ele></trkpt>
+    <trkpt lat="28.5570" lon="-16.3468"><ele>18</ele></trkpt>
+  </trkseg></trk>
+</gpx>

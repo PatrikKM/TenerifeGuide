@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>PR-TF 06.3 Benijo – Cruz del Draguillo</name></metadata>
+  <trk><name>PR-TF 06.3</name><trkseg>
+    <trkpt lat="28.5725" lon="-16.1942"><ele>85</ele></trkpt>
+    <trkpt lat="28.5685" lon="-16.1912"><ele>290</ele></trkpt>
+    <trkpt lat="28.5648" lon="-16.1872"><ele>480</ele></trkpt>
+    <trkpt lat="28.5610" lon="-16.1835"><ele>620</ele></trkpt>
+  </trkseg></trk>
+</gpx>
