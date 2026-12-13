@@ -13,6 +13,7 @@ import cz.tenerife.guide.core.data.transport.local.RawRouteTripCountRow
 import cz.tenerife.guide.core.data.transport.local.RawTripStopLinkRow
 import cz.tenerife.guide.core.data.transport.local.RawTripStopRow
 import cz.tenerife.guide.core.data.transport.repository.MockDepartureRepository
+import cz.tenerife.guide.core.di.BoardLineLaunchRequest
 import cz.tenerife.guide.core.domain.transport.DefaultStationRegistry
 import cz.tenerife.guide.core.time.CanaryClock
 import cz.tenerife.guide.core.time.SystemCanaryClock
@@ -186,6 +187,41 @@ class DepartureBoardViewModelTest {
             val global = viewModel.globalSearchState.value
             assertTrue(global.matchingStations.any { it.name.contains("HIDALGO", ignoreCase = true) })
             assertTrue(global.matchingRoutes.any { it.lineNumber == "050" })
+
+            uiCollector.cancel()
+            chromeCollector.cancel()
+        }
+
+    @Test
+    fun openingLineDeparturesWithContextUsesActualBoardingStopAndReverseDirectionFlips() =
+        runTest(UnconfinedTestDispatcher()) {
+            val viewModel = createViewModel(this)
+            val uiCollector = backgroundScope.launch { viewModel.uiState.collect {} }
+            val chromeCollector = backgroundScope.launch { viewModel.chromeState.collect {} }
+            advanceUntilIdle()
+
+            viewModel.onOpenLineDeparturesWithContext(
+                BoardLineLaunchRequest(
+                    lineNumber = "910",
+                    boardStopName = "San Andrés",
+                    targetDestinationName = "Intercambiador Sta. Cruz"
+                )
+            )
+            advanceUntilIdle()
+
+            assertEquals("San Andrés", viewModel.chromeState.value.selectedStation.stationName)
+            val success = viewModel.uiState.value as DepartureBoardUiState.Success
+            assertFalse(success.filteredDepartures.isEmpty())
+            val firstDep = success.filteredDepartures.first()
+            assertEquals("910", firstDep.lineNumber)
+            assertEquals("San Andrés", firstDep.originStationName)
+            assertEquals("Intercambiador Sta. Cruz", firstDep.destination)
+            assertFalse(firstDep.upcomingTrips.isEmpty())
+
+            // Reversing direction flips back to Intercambiador Sta. Cruz -> San Andrés
+            viewModel.onReverseActiveDirection()
+            advanceUntilIdle()
+            assertEquals("Intercambiador Sta. Cruz", viewModel.chromeState.value.selectedStation.stationName)
 
             uiCollector.cancel()
             chromeCollector.cancel()

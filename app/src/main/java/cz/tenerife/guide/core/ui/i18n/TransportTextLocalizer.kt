@@ -84,6 +84,7 @@ private val EXACT_TRANSLATIONS: Map<String, String> = mapOf(
     "Směr dle jízdního řádu" to "As scheduled",
     "Zítra" to "Tomorrow",
     "Dnes" to "Today",
+    "Orientační řád" to "Estimated timetable",
 
     // Station subtitles, custom stations, platforms & zones
     "Vlastní zastávka" to "Custom stop",

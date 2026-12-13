@@ -19,7 +19,8 @@ data class RouteDirectionOption(
     val tripId: String,
     val directionId: Int?,
     val label: String,
-    val stops: List<RouteDiagramStop>
+    val stops: List<RouteDiagramStop>,
+    val isSyntheticReverse: Boolean = false
 )
 
 data class TitsaLinesUiState(
@@ -42,6 +43,9 @@ data class TitsaLinesUiState(
     val selectedDirectionIndex: Int = 0,
     val isLoadingRouteStops: Boolean = false,
     val onlyTransferStopsOnRoute: Boolean = false,
+    val selectedRouteDepartureStopName: String? = null,
+    val selectedRouteDepartures: List<LegDepartureTime> = emptyList(),
+    val isLoadingRouteDepartures: Boolean = false,
     val plannerOriginQuery: String = "",
     val plannerDestinationQuery: String = "",
     val plannerOrigin: PlannerPlace? = null,

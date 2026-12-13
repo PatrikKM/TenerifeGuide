@@ -16,7 +16,8 @@ sealed interface DepartureBoardUiState {
         val allDepartures: List<Departure>,
         val filteredDepartures: List<Departure>,
         val isFilteredEmpty: Boolean,
-        val isFavoritesFilterEmpty: Boolean = false
+        val isFavoritesFilterEmpty: Boolean = false,
+        val availableDirections: List<String> = emptyList()
     ) : DepartureBoardUiState
 
     data class Empty(
@@ -46,6 +47,7 @@ data class BoardChromeState(
     val favoriteStationIds: Set<String> = emptySet(),
     val stationWeatherMap: Map<String, StationWeatherInfo> = emptyMap(),
     val onlyFavoritesFilter: Boolean = false,
+    val selectedDirectionFilter: String? = null,
     val liveRefreshInterval: LiveRefreshInterval = LiveRefreshInterval.SECONDS_45,
     val highContrastEnabled: Boolean = false
 )

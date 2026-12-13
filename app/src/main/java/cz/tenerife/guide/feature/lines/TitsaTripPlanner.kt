@@ -41,7 +41,9 @@ data class JourneyLeg(
     val colorHex: Long,
     val boardStopName: String,
     val alightStopName: String,
-    val stops: List<RouteDiagramStop>
+    val stops: List<RouteDiagramStop>,
+    val directionId: Int? = null,
+    val upcomingDepartures: List<LegDepartureTime> = emptyList()
 )
 
 /**
@@ -554,7 +556,8 @@ object TitsaTripPlanner {
             colorHex = pattern.colorHex,
             boardStopName = normalizedStops.first().name,
             alightStopName = normalizedStops.last().name,
-            stops = normalizedStops
+            stops = normalizedStops,
+            directionId = pattern.directionId
         )
     }
 

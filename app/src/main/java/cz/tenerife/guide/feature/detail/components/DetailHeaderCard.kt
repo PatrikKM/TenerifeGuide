@@ -15,8 +15,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
 import cz.tenerife.guide.core.model.transport.DelayStatus
 import cz.tenerife.guide.core.model.transport.DepartureDetail
 import cz.tenerife.guide.core.time.SystemCanaryClock
@@ -46,6 +52,7 @@ fun DetailHeaderCard(
     detail: DepartureDetail,
     currentCanaryTime: ZonedDateTime,
     modifier: Modifier = Modifier,
+    onReverseDirectionClick: (() -> Unit)? = null,
     headerActions: @Composable RowScope.() -> Unit = {}
 ) {
     val colors = TenerifeGuideTheme.colors
@@ -142,6 +149,30 @@ fun DetailHeaderCard(
                     softWrap = true,
                     maxLines = Int.MAX_VALUE
                 )
+                if (onReverseDirectionClick != null) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    OutlinedButton(
+                        onClick = onReverseDirectionClick,
+                        border = BorderStroke(1.dp, colors.accentAmber),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.SwapHoriz,
+                            contentDescription = null,
+                            tint = colors.accentAmber,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = tr(
+                                "Obrácený směr (${detail.activeDestination} → ${departure.originStationName})",
+                                "Reverse direction (${detail.activeDestination} → ${departure.originStationName})"
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.accentAmber
+                        )
+                    }
+                }
             }
 
             HorizontalDivider(color = colors.boardDivider)

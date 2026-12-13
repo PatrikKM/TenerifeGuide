@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -207,6 +208,7 @@ fun FullscreenResultsHeaderDialog(
     title: String,
     subtitle: String? = null,
     onBackClick: () -> Unit,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable BoxScope.() -> Unit
 ) {
     val colors = TenerifeGuideTheme.colors
@@ -230,7 +232,7 @@ fun FullscreenResultsHeaderDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(colors.boardSurface)
-                        .padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+                        .padding(start = 4.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
@@ -256,6 +258,11 @@ fun FullscreenResultsHeaderDialog(
                             )
                         }
                     }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        content = actions
+                    )
                 }
                 HorizontalDivider(color = colors.boardDivider)
 

@@ -26,6 +26,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import cz.tenerife.guide.core.di.BoardLineLaunchRequest
 import cz.tenerife.guide.core.di.TransitNavigationBridge
 import cz.tenerife.guide.core.ui.components.ExitAppConfirmDialog
 import cz.tenerife.guide.core.ui.i18n.AppLanguage
@@ -105,6 +106,15 @@ fun AppNavHost(
         navigateToTopLevel(DepartureBoardRoute, recordInHistory = returnTarget == null)
     }
 
+    fun navigateToBoardWithRequest(
+        request: BoardLineLaunchRequest,
+        returnTarget: Any? = null
+    ) {
+        externalBoardSearchReturnTarget = returnTarget
+        navigationBridge.requestBoardLineDepartures(request)
+        navigateToTopLevel(DepartureBoardRoute, recordInHistory = returnTarget == null)
+    }
+
     fun handleBackNavigation() {
         if (!showBottomBar) {
             if (!navController.popBackStack()) {
@@ -124,6 +134,7 @@ fun AppNavHost(
         when (target) {
             is FavoritesRoute -> openFavoritesScreen()
             is TitsaLineInspectRoute -> navController.navigate(target) { launchSingleTop = true }
+            is DepartureDetailRoute -> navController.navigate(target) { launchSingleTop = true }
             else -> handleBackNavigation()
         }
     }
@@ -224,9 +235,16 @@ fun AppNavHost(
                     )
                 }
 
-                composable<DepartureDetailRoute> {
+                composable<DepartureDetailRoute> { entry ->
+                    val detailRoute = entry.toRoute<DepartureDetailRoute>()
                     DepartureDetailRouteScreen(
                         onBackClick = ::handleBackNavigation,
+                        onReverseDirectionClick = { request ->
+                            navigateToBoardWithRequest(
+                                request = request,
+                                returnTarget = detailRoute
+                            )
+                        },
                         favoriteCount = favoriteCount,
                         language = language,
                         onToggleLanguage = onToggleLanguage,
@@ -244,8 +262,8 @@ fun AppNavHost(
                                 launchSingleTop = true
                             }
                         },
-                        onOpenLineOnBoard = { lineNumber ->
-                            navigateToBoardWithLine(lineNumber)
+                        onOpenLineOnBoard = { request ->
+                            navigateToBoardWithRequest(request)
                         },
                         favoriteCount = favoriteCount,
                         language = language,
@@ -274,8 +292,8 @@ fun AppNavHost(
                         onOpenTripPlanner = {
                             navigateToTopLevel(TripPlannerRoute)
                         },
-                        onOpenLineOnBoard = { lineNumber ->
-                            navigateToBoardWithLine(lineNumber)
+                        onOpenLineOnBoard = { request ->
+                            navigateToBoardWithRequest(request)
                         }
                     )
                 }
@@ -296,9 +314,9 @@ fun AppNavHost(
                         onOpenTripPlanner = {
                             navigateToTopLevel(TripPlannerRoute)
                         },
-                        onOpenLineOnBoard = { lineNumber ->
-                            navigateToBoardWithLine(
-                                lineNumber = lineNumber,
+                        onOpenLineOnBoard = { request ->
+                            navigateToBoardWithRequest(
+                                request = request,
                                 returnTarget = TitsaLineInspectRoute(lineNumber = route.lineNumber)
                             )
                         }

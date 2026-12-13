@@ -6,6 +6,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
@@ -32,6 +34,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -123,6 +126,7 @@ fun DepartureBoardRouteScreen(
     val stopSearchResults by viewModel.stopSearchResults.collectAsStateWithLifecycle()
     val globalSearchState by viewModel.globalSearchState.collectAsStateWithLifecycle()
     val pendingLineFilter by navigationBridge.pendingBoardLineFilter.collectAsStateWithLifecycle()
+    val pendingLineRequest by navigationBridge.pendingBoardLineRequest.collectAsStateWithLifecycle()
     val pendingStationId by navigationBridge.pendingBoardStationId.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -136,6 +140,17 @@ fun DepartureBoardRouteScreen(
         if (!line.isNullOrBlank()) {
             viewModel.onApplyExternalLineFilter(line)
             navigationBridge.clearPendingBoardLineFilter()
+            openedFromExternalSearch = true
+            searchAutoFocus = false
+            isSearchFullscreen = true
+        }
+    }
+
+    LaunchedEffect(pendingLineRequest) {
+        val req = pendingLineRequest
+        if (req != null) {
+            viewModel.onOpenLineDeparturesWithContext(req)
+            navigationBridge.clearPendingBoardLineRequest()
             openedFromExternalSearch = true
             searchAutoFocus = false
             isSearchFullscreen = true
@@ -206,6 +221,8 @@ fun DepartureBoardRouteScreen(
         },
         onSelectGlobalStationMatch = viewModel::onSelectGlobalStationMatch,
         onOpenGlobalLineDepartures = viewModel::onOpenGlobalLineDepartures,
+        onSelectDirectionFilter = viewModel::onSelectDirectionFilter,
+        onReverseActiveDirection = viewModel::onReverseActiveDirection,
         onOpenLineDetail = onOpenLineDetail,
         onPlanFromPlace = { place ->
             navigationBridge.requestPlannerOrigin(place)
@@ -294,6 +311,8 @@ fun DepartureBoardScreen(
     onDepartureClick: (String) -> Unit,
     onSelectGlobalStationMatch: (GlobalStationMatch) -> Unit = {},
     onOpenGlobalLineDepartures: (String) -> Unit = {},
+    onSelectDirectionFilter: (String?) -> Unit = {},
+    onReverseActiveDirection: () -> Unit = {},
     onOpenLineDetail: (String) -> Unit = {},
     onPlanFromPlace: (PlannerPlace) -> Unit = {},
     onPlanToPlace: (PlannerPlace) -> Unit = {},
@@ -709,87 +728,100 @@ fun DepartureBoardScreen(
                                     )
                                 }
                                 else -> {
-                                    LazyColumn(
-                                        modifier = Modifier.fillMaxSize(),
-                                        contentPadding = PaddingValues(
-                                            start = 16.dp,
-                                            end = 16.dp,
-                                            top = 8.dp,
-                                            bottom = 24.dp
-                                        ),
-                                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                                    ) {
-                                        items(
-                                            items = uiState.filteredDepartures,
-                                            key = { it.id }
-                                        ) { departure ->
-                                            DepartureRowCard(
-                                                departure = departure,
-                                                currentCanaryTime = chromeState.currentCanaryTime,
-                                                onClick = { onDepartureClick(departure.id) },
-                                                onToggleFavorite = { onToggleFavoriteLine(departure.lineNumber) },
-                                                onLongClickLine = {
-                                                    lineContextTarget = LineContextTarget(
-                                                        lineNumber = departure.lineNumber,
-                                                        longName = departure.destination
-                                                    )
-                                                }
+                                    Column(modifier = Modifier.fillMaxSize()) {
+                                        if (uiState.availableDirections.size > 1 || !chromeState.selectedDirectionFilter.isNullOrBlank()) {
+                                            DirectionFilterAndReverseBar(
+                                                availableDirections = uiState.availableDirections,
+                                                selectedDirection = chromeState.selectedDirectionFilter,
+                                                canReverse = true,
+                                                onSelectDirection = onSelectDirectionFilter,
+                                                onReverseDirection = onReverseActiveDirection
                                             )
                                         }
-
-                                        if (hasActiveGlobalQuery &&
-                                            (otherStationMatches.isNotEmpty() || globalSearchState.matchingRoutes.isNotEmpty())
+                                        LazyColumn(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .fillMaxWidth(),
+                                            contentPadding = PaddingValues(
+                                                start = 16.dp,
+                                                end = 16.dp,
+                                                top = 8.dp,
+                                                bottom = 24.dp
+                                            ),
+                                            verticalArrangement = Arrangement.spacedBy(10.dp)
                                         ) {
-                                            item(key = "global_section_divider") {
-                                                Spacer(modifier = Modifier.height(6.dp))
-                                                HorizontalDivider(color = colors.boardDivider)
-                                                Spacer(modifier = Modifier.height(6.dp))
-                                                Text(
-                                                    text = tr(
-                                                        "DALŠÍ SHODY NA CELÉM TENERIFE",
-                                                        "MORE MATCHES ACROSS TENERIFE"
-                                                    ),
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = colors.accentAmber
+                                            items(
+                                                items = uiState.filteredDepartures,
+                                                key = { it.id }
+                                            ) { departure ->
+                                                DepartureRowCard(
+                                                    departure = departure,
+                                                    currentCanaryTime = chromeState.currentCanaryTime,
+                                                    onClick = { onDepartureClick(departure.id) },
+                                                    onToggleFavorite = { onToggleFavoriteLine(departure.lineNumber) },
+                                                    onLongClickLine = {
+                                                        lineContextTarget = LineContextTarget(
+                                                            lineNumber = departure.lineNumber,
+                                                            longName = departure.destination
+                                                        )
+                                                    }
                                                 )
                                             }
-                                            globalSearchItems(
-                                                matchingRoutes = globalSearchState.matchingRoutes,
-                                                matchingStations = otherStationMatches,
-                                                favoriteLines = chromeState.favoriteLines,
-                                                favoriteStationIds = chromeState.favoriteStationIds,
-                                                onOpenLineDepartures = onOpenGlobalLineDepartures,
-                                                onOpenLineDetail = onOpenLineDetail,
-                                                onSelectStationMatch = onSelectGlobalStationMatch,
-                                                onLongPressLine = { route ->
-                                                    lineContextTarget = LineContextTarget(
-                                                        lineNumber = route.lineNumber,
-                                                        longName = route.routeLongName
-                                                    )
-                                                },
-                                                onLongPressStation = { station ->
-                                                    val stationId = station.existingStationId ?: station.id
-                                                    val existing = station.existingStationId?.let { id ->
-                                                        chromeState.stations.firstOrNull { it.id == id }
-                                                    }
-                                                    stationContextTarget = StationContextTarget(
-                                                        stationId = stationId,
-                                                        name = station.name,
-                                                        subtitle = station.subtitle,
-                                                        weather = existing?.let {
-                                                            resolveWeatherForStation(it, chromeState.stationWeatherMap)
-                                                        },
-                                                        isSelectableStation = existing != null,
-                                                        plannerPlace = existing?.let(::stationConfigToPlannerPlace)
-                                                            ?: PlannerPlace(
-                                                                id = stationId,
-                                                                name = station.name,
-                                                                subtitle = station.subtitle,
-                                                                stopIds = station.gtfsStopGroup?.allStopIds.orEmpty()
-                                                            )
+
+                                            if (hasActiveGlobalQuery &&
+                                                (otherStationMatches.isNotEmpty() || globalSearchState.matchingRoutes.isNotEmpty())
+                                            ) {
+                                                item(key = "global_section_divider") {
+                                                    Spacer(modifier = Modifier.height(6.dp))
+                                                    HorizontalDivider(color = colors.boardDivider)
+                                                    Spacer(modifier = Modifier.height(6.dp))
+                                                    Text(
+                                                        text = tr(
+                                                            "DALŠÍ SHODY NA CELÉM TENERIFE",
+                                                            "MORE MATCHES ACROSS TENERIFE"
+                                                        ),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = colors.accentAmber
                                                     )
                                                 }
-                                            )
+                                                globalSearchItems(
+                                                    matchingRoutes = globalSearchState.matchingRoutes,
+                                                    matchingStations = otherStationMatches,
+                                                    favoriteLines = chromeState.favoriteLines,
+                                                    favoriteStationIds = chromeState.favoriteStationIds,
+                                                    onOpenLineDepartures = onOpenGlobalLineDepartures,
+                                                    onOpenLineDetail = onOpenLineDetail,
+                                                    onSelectStationMatch = onSelectGlobalStationMatch,
+                                                    onLongPressLine = { route ->
+                                                        lineContextTarget = LineContextTarget(
+                                                            lineNumber = route.lineNumber,
+                                                            longName = route.routeLongName
+                                                        )
+                                                    },
+                                                    onLongPressStation = { station ->
+                                                        val stationId = station.existingStationId ?: station.id
+                                                        val existing = station.existingStationId?.let { id ->
+                                                            chromeState.stations.firstOrNull { it.id == id }
+                                                        }
+                                                        stationContextTarget = StationContextTarget(
+                                                            stationId = stationId,
+                                                            name = station.name,
+                                                            subtitle = station.subtitle,
+                                                            weather = existing?.let {
+                                                                resolveWeatherForStation(it, chromeState.stationWeatherMap)
+                                                            },
+                                                            isSelectableStation = existing != null,
+                                                            plannerPlace = existing?.let(::stationConfigToPlannerPlace)
+                                                                ?: PlannerPlace(
+                                                                    id = stationId,
+                                                                    name = station.name,
+                                                                    subtitle = station.subtitle,
+                                                                    stopIds = station.gtfsStopGroup?.allStopIds.orEmpty()
+                                                                )
+                                                        )
+                                                    }
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -1042,6 +1074,14 @@ fun DepartureBoardScreen(
 
                             else -> {
                                 Column(modifier = Modifier.fillMaxSize()) {
+                                    DirectionFilterAndReverseBar(
+                                        availableDirections = uiState.availableDirections,
+                                        selectedDirection = chromeState.selectedDirectionFilter,
+                                        canReverse = uiState.filteredDepartures.isNotEmpty() ||
+                                            chromeState.searchQuery.isNotBlank(),
+                                        onSelectDirection = onSelectDirectionFilter,
+                                        onReverseDirection = onReverseActiveDirection
+                                    )
                                     BoardColumnsHeader(
                                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)
                                     )
@@ -1889,4 +1929,111 @@ private fun BoardColumnsHeader(modifier: Modifier = Modifier) {
             color = colors.textSecondary
         )
     }
+}
+
+@Composable
+private fun DirectionFilterAndReverseBar(
+    availableDirections: List<String>,
+    selectedDirection: String?,
+    canReverse: Boolean,
+    onSelectDirection: (String?) -> Unit,
+    onReverseDirection: () -> Unit
+) {
+    val colors = TenerifeGuideTheme.colors
+    if (availableDirections.size <= 1 && !canReverse) return
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.boardSurface)
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (canReverse) {
+            FilterChip(
+                selected = false,
+                onClick = onReverseDirection,
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Outlined.SwapHoriz,
+                        contentDescription = null,
+                        tint = colors.accentAmber,
+                        modifier = Modifier.size(16.dp)
+                    )
+                },
+                label = {
+                    Text(
+                        text = tr("Obrácený směr", "Reverse direction"),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.accentAmber
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = colors.accentAmberContainer,
+                    labelColor = colors.accentAmber
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = false,
+                    borderColor = colors.accentAmber
+                )
+            )
+        }
+
+        if (availableDirections.size > 1) {
+            val allSelected = selectedDirection.isNullOrBlank()
+            FilterChip(
+                selected = allSelected,
+                onClick = { onSelectDirection(null) },
+                label = {
+                    Text(
+                        text = tr("Všechny směry", "All directions"),
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = colors.boardSurfaceElevated,
+                    labelColor = colors.textSecondary,
+                    selectedContainerColor = colors.accentAmberContainer,
+                    selectedLabelColor = colors.accentAmber
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = allSelected,
+                    borderColor = colors.boardBorder,
+                    selectedBorderColor = colors.accentAmber
+                )
+            )
+
+            availableDirections.forEach { dir ->
+                val isSelected = selectedDirection != null &&
+                    dir.equals(selectedDirection, ignoreCase = true)
+                FilterChip(
+                    selected = isSelected,
+                    onClick = { onSelectDirection(if (isSelected) null else dir) },
+                    label = {
+                        Text(
+                            text = "→ $dir",
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    },
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = colors.boardSurfaceElevated,
+                        labelColor = colors.textSecondary,
+                        selectedContainerColor = colors.accentAmberContainer,
+                        selectedLabelColor = colors.accentAmber
+                    ),
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = isSelected,
+                        borderColor = colors.boardBorder,
+                        selectedBorderColor = colors.accentAmber
+                    )
+                )
+            }
+        }
+    }
+    HorizontalDivider(color = colors.boardDivider)
 }

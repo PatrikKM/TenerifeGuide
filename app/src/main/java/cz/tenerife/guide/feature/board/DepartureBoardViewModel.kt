@@ -13,6 +13,8 @@ import cz.tenerife.guide.core.data.transport.local.GtfsStopEntity
 import cz.tenerife.guide.core.data.transport.repository.AdaptiveDepartureRepository
 import cz.tenerife.guide.core.data.transport.weather.StationWeatherInfo
 import cz.tenerife.guide.core.data.transport.weather.TenerifeStationWeatherProvider
+import cz.tenerife.guide.core.di.BoardLineLaunchRequest
+import cz.tenerife.guide.core.di.TransitNavigationBridge
 import cz.tenerife.guide.core.domain.transport.DefaultStationRegistry
 import cz.tenerife.guide.core.domain.transport.DepartureRepository
 import cz.tenerife.guide.core.domain.transport.StationRegistry
@@ -25,6 +27,7 @@ import cz.tenerife.guide.core.model.transport.StationConfig
 import cz.tenerife.guide.core.model.treks.UserPreferences
 import cz.tenerife.guide.core.time.CanaryClock
 import cz.tenerife.guide.core.time.SystemCanaryClock
+import cz.tenerife.guide.feature.lines.OfflineTimetableLookup
 import cz.tenerife.guide.feature.lines.TitsaBusLineFilter
 import cz.tenerife.guide.feature.lines.TitsaIslandNetworkData
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -65,6 +68,7 @@ class DepartureBoardViewModel(
     private val trekPreferencesRepository: TrekPreferencesRepository? = null,
     private val gtfsDao: GtfsDao? = null,
     private val weatherProvider: TenerifeStationWeatherProvider? = null,
+    private val navigationBridge: TransitNavigationBridge? = null,
     coroutineScopeOverride: CoroutineScope? = null,
     enableClockTicker: Boolean = true,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -80,7 +84,8 @@ class DepartureBoardViewModel(
         userPreferencesRepository: TransportPreferencesRepository,
         trekPreferencesRepository: TrekPreferencesRepository,
         gtfsDao: GtfsDao,
-        weatherProvider: TenerifeStationWeatherProvider
+        weatherProvider: TenerifeStationWeatherProvider,
+        navigationBridge: TransitNavigationBridge
     ) : this(
         stationRegistry = stationRegistry,
         departureRepository = departureRepository,
@@ -90,6 +95,7 @@ class DepartureBoardViewModel(
         trekPreferencesRepository = trekPreferencesRepository,
         gtfsDao = gtfsDao,
         weatherProvider = weatherProvider,
+        navigationBridge = navigationBridge,
         coroutineScopeOverride = null,
         enableClockTicker = true,
         ioDispatcher = Dispatchers.IO,
@@ -100,6 +106,9 @@ class DepartureBoardViewModel(
     private val selectedStationId = MutableStateFlow(stationRegistry.getDefaultStation().id)
     private val searchQuery = MutableStateFlow("")
     private val onlyFavoritesFilter = MutableStateFlow(false)
+    private val selectedDirectionFilter = MutableStateFlow<String?>(null)
+    private val contextualLineDepartures = MutableStateFlow<Pair<String, List<Departure>>?>(null)
+    private val transientCustomStations = MutableStateFlow<List<StationConfig>>(emptyList())
     private val isRefreshing = MutableStateFlow(false)
     private val currentCanaryTime = MutableStateFlow(canaryClock.now())
     private val refreshTrigger = MutableStateFlow(0)
@@ -142,7 +151,20 @@ class DepartureBoardViewModel(
     private val trekPreferencesFlow =
         trekPreferencesRepository?.observePreferences() ?: flowOf(UserPreferences())
 
-    private val stationsFlow = stationRegistry.observeStations()
+    private val stationsFlow = combine(
+        stationRegistry.observeStations(),
+        transientCustomStations
+    ) { registered, transient ->
+        val seenIds = HashSet<String>(registered.size + transient.size)
+        val combined = ArrayList<StationConfig>(registered.size + transient.size)
+        for (st in registered) {
+            if (seenIds.add(st.id)) combined.add(st)
+        }
+        for (st in transient) {
+            if (seenIds.add(st.id)) combined.add(st)
+        }
+        combined
+    }
 
     private val selectedStationFlow = combine(
         stationsFlow,
@@ -166,7 +188,8 @@ class DepartureBoardViewModel(
         settingsFlow,
         onlyFavoritesFilter,
         trekPreferencesFlow,
-        stationWeatherState
+        stationWeatherState,
+        selectedDirectionFilter
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val stations = values[0] as List<StationConfig>
@@ -183,6 +206,7 @@ class DepartureBoardViewModel(
         val trekPrefs = values[11] as UserPreferences
         @Suppress("UNCHECKED_CAST")
         val weatherMap = values[12] as Map<String, StationWeatherInfo>
+        val dirFilter = values[13] as String?
 
         val syncBusy = syncState is GtfsSyncState.Downloading || syncState is GtfsSyncState.Importing
 
@@ -202,6 +226,7 @@ class DepartureBoardViewModel(
             favoriteStationIds = settings.favoriteStationIds,
             stationWeatherMap = weatherMap,
             onlyFavoritesFilter = favoritesOnly,
+            selectedDirectionFilter = dirFilter,
             liveRefreshInterval = settings.liveRefreshInterval,
             highContrastEnabled = trekPrefs.highContrastEnabled
         )
@@ -223,15 +248,26 @@ class DepartureBoardViewModel(
             departureRepository.observeLastUpdated(),
             searchQuery,
             settingsFlow,
-            onlyFavoritesFilter
+            onlyFavoritesFilter,
+            selectedDirectionFilter,
+            contextualLineDepartures
         ) { values ->
             @Suppress("UNCHECKED_CAST")
-            val departures = values[0] as List<Departure>
+            val rawDepartures = values[0] as List<Departure>
             val mode = values[1] as DataSourceMode
             val lastUpdated = values[2] as ZonedDateTime?
             val query = values[3] as String
             val settings = values[4] as AppSettings
             val favoritesOnly = values[5] as Boolean
+            val directionFilter = values[6] as String?
+            @Suppress("UNCHECKED_CAST")
+            val contextualPair = values[7] as Pair<String, List<Departure>>?
+
+            val departures = if (rawDepartures.isEmpty() && contextualPair != null && contextualPair.first == station.id) {
+                contextualPair.second
+            } else {
+                rawDepartures
+            }
 
             mapToUiState(
                 station = station,
@@ -240,7 +276,8 @@ class DepartureBoardViewModel(
                 lastUpdated = lastUpdated,
                 query = query,
                 settings = settings,
-                favoritesOnly = favoritesOnly
+                favoritesOnly = favoritesOnly,
+                directionFilter = directionFilter
             )
         }.catch { throwable ->
             emit(
@@ -289,10 +326,12 @@ class DepartureBoardViewModel(
     }
 
     fun onSelectStation(stationId: String) {
-        val nextStation = stationRegistry.getStationById(stationId) ?: return
+        val nextStation = findAnyStationById(stationId) ?: return
         if (nextStation.id != selectedStationId.value) {
             selectedStationId.value = nextStation.id
             searchQuery.value = ""
+            selectedDirectionFilter.value = null
+            contextualLineDepartures.value = null
             globalSearchJob?.cancel()
             _globalSearchState.value = GlobalBoardSearchState()
             activeScope.launch {
@@ -302,14 +341,23 @@ class DepartureBoardViewModel(
         }
     }
 
+    private fun findAnyStationById(stationId: String): StationConfig? {
+        return stationRegistry.getStationById(stationId)
+            ?: transientCustomStations.value.firstOrNull { it.id == stationId }
+    }
+
     fun onSearchQueryChange(query: String) {
         searchQuery.value = query
+        selectedDirectionFilter.value = null
+        contextualLineDepartures.value = null
         scheduleGlobalSearch(query)
     }
 
     fun onInsertIntoSearch(text: String) {
         val cleaned = text.trim()
         searchQuery.value = cleaned
+        selectedDirectionFilter.value = null
+        contextualLineDepartures.value = null
         scheduleGlobalSearch(cleaned)
     }
 
@@ -320,8 +368,192 @@ class DepartureBoardViewModel(
 
     fun onClearSearch() {
         searchQuery.value = ""
+        selectedDirectionFilter.value = null
+        contextualLineDepartures.value = null
         globalSearchJob?.cancel()
         _globalSearchState.value = GlobalBoardSearchState()
+    }
+
+    fun onSelectDirectionFilter(direction: String?) {
+        selectedDirectionFilter.value = direction
+    }
+
+    fun onOpenLineDeparturesWithContext(request: BoardLineLaunchRequest) {
+        val cleanLine = request.lineNumber.trim()
+        if (cleanLine.isEmpty()) return
+
+        val explicitBoardStop = request.boardStopName?.trim()?.takeIf { it.isNotEmpty() }
+        if (explicitBoardStop == null && request.boardStopIds.isEmpty()) {
+            selectedDirectionFilter.value = request.targetDestinationName?.trim()?.takeIf { it.isNotEmpty() }
+            onOpenGlobalLineDepartures(cleanLine)
+            scheduleGlobalSearch(cleanLine)
+            return
+        }
+
+        globalSearchJob?.cancel()
+        _globalSearchState.value = GlobalBoardSearchState()
+        onlyFavoritesFilter.value = false
+        contextualLineDepartures.value = null
+        searchQuery.value = cleanLine
+        selectedDirectionFilter.value = request.targetDestinationName?.trim()?.takeIf { it.isNotEmpty() }
+
+        activeScope.launch {
+            val resolvedStation = try {
+                withContext(ioDispatcher) {
+                    resolveOrCreateBoardStation(
+                        boardStopName = explicitBoardStop ?: cleanLine,
+                        boardStopIds = request.boardStopIds
+                    )
+                }
+            } catch (c: CancellationException) {
+                throw c
+            } catch (_: Exception) {
+                null
+            }
+
+            if (resolvedStation != null) {
+                if (resolvedStation.id != selectedStationId.value) {
+                    selectedStationId.value = resolvedStation.id
+                    if (!resolvedStation.id.startsWith("transient_")) {
+                        userPreferencesRepository?.setSelectedStationId(resolvedStation.id)
+                    }
+                }
+
+                val gtfsHasMatch = hasGtfsDeparturesForStationAndLine(resolvedStation, cleanLine)
+                if (!gtfsHasMatch) {
+                    val syntheticDeps = OfflineTimetableLookup.buildContextualFallbackDepartures(
+                        station = resolvedStation,
+                        lineNumber = cleanLine,
+                        targetDestinationName = request.targetDestinationName.orEmpty(),
+                        routeStops = emptyList(),
+                        directionId = request.directionId,
+                        canaryClock = canaryClock
+                    )
+                    contextualLineDepartures.value = resolvedStation.id to syntheticDeps
+                    navigationBridge?.cacheContextualDepartures(syntheticDeps)
+                }
+                onRefreshLive()
+            }
+            scheduleGlobalSearch(cleanLine)
+        }
+    }
+
+    fun onReverseActiveDirection() {
+        val currentUi = uiState.value
+        val currentChrome = chromeState.value
+        val currentDir = currentChrome.selectedDirectionFilter
+
+        if (currentUi is DepartureBoardUiState.Success && currentUi.availableDirections.size >= 2) {
+            val dirs = currentUi.availableDirections
+            val currentIdx = dirs.indexOfFirst { dir ->
+                currentDir != null && TitsaTextMatcher.matches(dir, currentDir)
+            }
+            val nextDir = if (currentIdx >= 0) {
+                dirs[(currentIdx + 1) % dirs.size]
+            } else {
+                dirs[1]
+            }
+            selectedDirectionFilter.value = nextDir
+            return
+        }
+
+        val activeDep = (currentUi as? DepartureBoardUiState.Success)?.filteredDepartures?.firstOrNull()
+        val activeLine = activeDep?.lineNumber
+            ?: currentChrome.searchQuery.trim().takeIf { it.isNotEmpty() }
+            ?: return
+        val nextOrigin = activeDep?.destination?.trim()?.takeIf { it.isNotEmpty() }
+            ?: return
+        val nextDest = currentChrome.selectedStation.stationName
+
+        onOpenLineDeparturesWithContext(
+            BoardLineLaunchRequest(
+                lineNumber = activeLine,
+                boardStopName = nextOrigin,
+                boardStopIds = emptyList(),
+                targetDestinationName = nextDest
+            )
+        )
+    }
+
+    private suspend fun resolveOrCreateBoardStation(
+        boardStopName: String,
+        boardStopIds: List<String>
+    ): StationConfig {
+        val allKnown = stationRegistry.getStations() + transientCustomStations.value
+        val cleanIds = boardStopIds.map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+        val targetNormKey = StopGroupingHelper.normalizeForSiblingMatch(boardStopName)
+
+        allKnown.firstOrNull { st ->
+            cleanIds.isNotEmpty() && st.titsaStopIds.any { it in cleanIds }
+        }?.let { return it }
+
+        allKnown.firstOrNull { st ->
+            StopGroupingHelper.normalizeForSiblingMatch(st.stationName) == targetNormKey ||
+                TitsaTextMatcher.matches(st.stationName, boardStopName) ||
+                st.gtfsNameKeywords.any { kw -> TitsaTextMatcher.matches(boardStopName, kw) }
+        }?.let { return it }
+
+        val dao = gtfsDao
+        val hasMetadata = dao?.getMetadata() != null
+        if (dao != null && hasMetadata) {
+            val gtfsStops = loadCachedGtfsStops(dao)
+            val grouped = StopGroupingHelper.searchAndGroupStops(
+                allStops = gtfsStops,
+                query = boardStopName,
+                limit = 10
+            ).firstOrNull()
+            if (grouped != null) {
+                val prefsRepo = userPreferencesRepository
+                if (prefsRepo != null) {
+                    return prefsRepo.addCustomStation(
+                        stopId = grouped.primaryStop.stopId,
+                        stopCode = grouped.primaryStop.stopCode,
+                        stopName = grouped.displayName,
+                        extraStopIds = (grouped.allStopIds + grouped.allStopCodes + cleanIds).distinct()
+                    )
+                }
+            }
+        }
+
+        val fallbackStopId = cleanIds.firstOrNull()
+            ?: "ctx_${targetNormKey.replace(Regex("[^A-Z0-9]+"), "_").lowercase()}"
+        val prefsRepo = userPreferencesRepository
+        if (prefsRepo != null) {
+            return prefsRepo.addCustomStation(
+                stopId = fallbackStopId,
+                stopCode = cleanIds.firstOrNull(),
+                stopName = boardStopName,
+                extraStopIds = cleanIds.toList()
+            )
+        }
+
+        val transient = StationConfig(
+            id = "transient_$fallbackStopId",
+            city = boardStopName,
+            stationName = boardStopName,
+            titsaStopIds = (listOf(fallbackStopId) + cleanIds).distinct(),
+            subtitle = "TITSA · $boardStopName",
+            isCustom = true
+        )
+        transientCustomStations.update { existing ->
+            (existing.filterNot { it.id == transient.id } + transient).takeLast(12)
+        }
+        return transient
+    }
+
+    private suspend fun hasGtfsDeparturesForStationAndLine(
+        station: StationConfig,
+        lineNumber: String
+    ): Boolean {
+        val dao = gtfsDao ?: return false
+        if (dao.getMetadata() == null) return false
+        val lineKey = TitsaBusLineFilter.normalizeLineKey(lineNumber)
+        val routes = loadCachedBusRoutes().filter {
+            TitsaBusLineFilter.normalizeLineKey(it.lineNumber) == lineKey
+        }
+        if (routes.isEmpty()) return false
+        val stopKeys = (station.titsaStopIds + station.gtfsNameKeywords).filter { it.isNotBlank() }
+        return stopKeys.isNotEmpty() && dao.findStopsByIdsOrCodesOrParent(station.titsaStopIds).isNotEmpty()
     }
 
     fun onSelectGlobalStationMatch(match: GlobalStationMatch) {
@@ -776,7 +1008,8 @@ class DepartureBoardViewModel(
         lastUpdated: ZonedDateTime?,
         query: String,
         settings: AppSettings,
-        favoritesOnly: Boolean
+        favoritesOnly: Boolean,
+        directionFilter: String?
     ): DepartureBoardUiState {
         if (departures.isEmpty()) {
             val isMissingGtfs = mode != DataSourceMode.SIMULATION && lastUpdated == null
@@ -802,7 +1035,7 @@ class DepartureBoardViewModel(
             decorated
         }
 
-        val filtered = if (query.trim().isEmpty()) {
+        val filteredByQuery = if (query.trim().isEmpty()) {
             afterFavorites
         } else {
             afterFavorites.filter { departure ->
@@ -812,13 +1045,28 @@ class DepartureBoardViewModel(
             }
         }
 
+        val availableDirections = filteredByQuery
+            .map { it.destination.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+
+        val filtered = if (!directionFilter.isNullOrBlank()) {
+            val matchedDir = filteredByQuery.filter { dep ->
+                TitsaTextMatcher.matches(dep.destination, directionFilter)
+            }
+            matchedDir.ifEmpty { filteredByQuery }
+        } else {
+            filteredByQuery
+        }
+
         val favoritesEmpty = favoritesOnly && afterFavorites.isEmpty()
 
         return DepartureBoardUiState.Success(
             allDepartures = decorated,
             filteredDepartures = filtered,
             isFilteredEmpty = filtered.isEmpty(),
-            isFavoritesFilterEmpty = favoritesEmpty
+            isFavoritesFilterEmpty = favoritesEmpty,
+            availableDirections = availableDirections
         )
     }
 

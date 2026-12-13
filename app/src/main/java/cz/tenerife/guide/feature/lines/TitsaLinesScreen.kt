@@ -43,6 +43,8 @@ import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material.icons.outlined.FullscreenExit
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -81,6 +83,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.tenerife.guide.core.data.transport.weather.StationWeatherInfo
+import cz.tenerife.guide.core.di.BoardLineLaunchRequest
 import cz.tenerife.guide.core.di.TransitNavigationBridge
 import cz.tenerife.guide.core.ui.components.AppTopBarBackButton
 import cz.tenerife.guide.core.ui.components.AppTopBarStandardActions
@@ -125,7 +128,7 @@ fun TitsaLinesRouteScreen(
     onBackClick: () -> Unit = {},
     onRequestExit: () -> Unit = {},
     onOpenTripPlanner: () -> Unit = {},
-    onOpenLineOnBoard: (String) -> Unit,
+    onOpenLineOnBoard: (BoardLineLaunchRequest) -> Unit,
     viewModel: TitsaLinesViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -160,6 +163,8 @@ fun TitsaLinesRouteScreen(
         onClearRouteSearch = viewModel::onClearRouteSearch,
         onSelectRoute = viewModel::onSelectRoute,
         onSelectRouteDirection = viewModel::onSelectRouteDirection,
+        onReverseRouteDirection = viewModel::onReverseSelectedRouteDirection,
+        onSelectRouteStopForDepartures = viewModel::onSelectRouteStopForDepartures,
         onClearSelectedRoute = viewModel::onClearSelectedRoute,
         onToggleOnlyTransferStops = viewModel::onToggleOnlyTransferStopsOnRoute,
         onQuickSetOriginFromPlace = { place ->
@@ -205,6 +210,8 @@ fun TitsaLinesScreen(
     onClearRouteSearch: () -> Unit,
     onSelectRoute: (String) -> Unit,
     onSelectRouteDirection: (Int) -> Unit = {},
+    onReverseRouteDirection: () -> Unit = {},
+    onSelectRouteStopForDepartures: (RouteDiagramStop) -> Unit = {},
     onClearSelectedRoute: () -> Unit,
     onToggleOnlyTransferStops: () -> Unit,
     onQuickSetOriginFromPlace: (PlannerPlace) -> Unit = {},
@@ -212,7 +219,7 @@ fun TitsaLinesScreen(
     onToggleFavoriteLine: (String) -> Unit = {},
     onToggleFavoriteStation: (String) -> Unit = {},
     resolveTransferWeather: (String, Double?, Double?) -> StationWeatherInfo? = { _, _, _ -> null },
-    onOpenLineOnBoard: (String) -> Unit = {},
+    onOpenLineOnBoard: (BoardLineLaunchRequest) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = TenerifeGuideTheme.colors
@@ -364,6 +371,8 @@ fun TitsaLinesScreen(
                         onClearSearch = onClearRouteSearch,
                         onSelectRoute = onSelectRoute,
                         onSelectRouteDirection = onSelectRouteDirection,
+                        onReverseRouteDirection = onReverseRouteDirection,
+                        onSelectRouteStopForDepartures = onSelectRouteStopForDepartures,
                         onClearSelectedRoute = onClearSelectedRoute,
                         onToggleOnlyTransferStops = onToggleOnlyTransferStops,
                         resolveTransferWeather = resolveTransferWeather,
@@ -412,12 +421,29 @@ fun TitsaLinesScreen(
             isLoading = uiState.isLoadingRouteStops,
             onlyTransferStops = uiState.onlyTransferStopsOnRoute,
             hasGtfsData = uiState.hasGtfsData,
+            departureStopName = uiState.selectedRouteDepartureStopName,
+            departures = uiState.selectedRouteDepartures,
+            isLoadingDepartures = uiState.isLoadingRouteDepartures,
             resolveTransferWeather = resolveTransferWeather,
             onSelectDirection = onSelectRouteDirection,
+            onReverseDirection = onReverseRouteDirection,
+            onSelectStopForDepartures = onSelectRouteStopForDepartures,
             onToggleOnlyTransferStops = onToggleOnlyTransferStops,
             onOpenLineOnBoard = {
                 isSelectedRouteFullscreen = false
-                onOpenLineOnBoard(activeRoute.shortName)
+                val dir = uiState.selectedRouteDirections.getOrNull(uiState.selectedDirectionIndex)
+                val activeStops = uiState.selectedRouteStops
+                val activeStop = activeStops.firstOrNull { it.name == uiState.selectedRouteDepartureStopName }
+                    ?: activeStops.firstOrNull()
+                onOpenLineOnBoard(
+                    BoardLineLaunchRequest(
+                        lineNumber = activeRoute.shortName,
+                        boardStopName = activeStop?.name,
+                        boardStopIds = activeStop?.let { listOf(it.stopId, it.stopCode) }.orEmpty(),
+                        targetDestinationName = activeStops.lastOrNull()?.name,
+                        directionId = dir?.takeIf { !it.isSyntheticReverse }?.directionId
+                    )
+                )
             },
             onDismiss = { isSelectedRouteFullscreen = false }
         )
@@ -633,7 +659,20 @@ fun TitsaLinesScreen(
             routeLongName = target.longName,
             isFavorite = isFav,
             onDismiss = { lineContextTarget = null },
-            onOpenDepartures = { onOpenLineOnBoard(target.lineNumber) },
+            onOpenDepartures = {
+                val activeDir = uiState.selectedRouteDirections.getOrNull(uiState.selectedDirectionIndex)
+                val matchesActive = uiState.selectedRoute?.shortName.equals(target.lineNumber, ignoreCase = true)
+                val activeStops = if (matchesActive) uiState.selectedRouteStops else emptyList()
+                onOpenLineOnBoard(
+                    BoardLineLaunchRequest(
+                        lineNumber = target.lineNumber,
+                        boardStopName = activeStops.firstOrNull()?.name,
+                        boardStopIds = activeStops.firstOrNull()?.let { listOf(it.stopId, it.stopCode) }.orEmpty(),
+                        targetDestinationName = activeStops.lastOrNull()?.name,
+                        directionId = activeDir?.takeIf { matchesActive && !it.isSyntheticReverse }?.directionId
+                    )
+                )
+            },
             onOpenLineDetail = { onOpenLineFromDiagram(target.lineNumber) },
             onInsertIntoSearch = {
                 routeSearchSnapshot = uiState.routeSearchQuery
@@ -1370,12 +1409,14 @@ private fun BusRoutesListContent(
     onClearSearch: () -> Unit,
     onSelectRoute: (String) -> Unit,
     onSelectRouteDirection: (Int) -> Unit,
+    onReverseRouteDirection: () -> Unit,
+    onSelectRouteStopForDepartures: (RouteDiagramStop) -> Unit,
     onClearSelectedRoute: () -> Unit,
     onToggleOnlyTransferStops: () -> Unit,
     resolveTransferWeather: (String, Double?, Double?) -> StationWeatherInfo?,
     onLongPressRoute: (BusRouteSummary) -> Unit,
     onOpenFullscreen: () -> Unit,
-    onOpenLineOnBoard: (String) -> Unit
+    onOpenLineOnBoard: (BoardLineLaunchRequest) -> Unit
 ) {
     val colors = TenerifeGuideTheme.colors
     LazyColumn(
@@ -1404,16 +1445,35 @@ private fun BusRoutesListContent(
                     stops = uiState.visibleRouteStops,
                     directions = uiState.selectedRouteDirections,
                     selectedDirectionIndex = uiState.selectedDirectionIndex,
-                    totalStopsCount = uiState.selectedRouteStops.size,
-                    transferStopsCount = uiState.transferStopsCountOnRoute,
                     isLoading = uiState.isLoadingRouteStops,
                     onlyTransferStops = uiState.onlyTransferStopsOnRoute,
                     hasGtfsData = uiState.hasGtfsData,
+                    departureStopName = uiState.selectedRouteDepartureStopName,
+                    departures = uiState.selectedRouteDepartures,
+                    isLoadingDepartures = uiState.isLoadingRouteDepartures,
+                    totalStopsCount = uiState.selectedRouteStops.size,
+                    transferStopsCount = uiState.transferStopsCountOnRoute,
                     resolveTransferWeather = resolveTransferWeather,
                     onSelectDirection = onSelectRouteDirection,
+                    onReverseDirection = onReverseRouteDirection,
+                    onSelectStopForDepartures = onSelectRouteStopForDepartures,
                     onToggleOnlyTransferStops = onToggleOnlyTransferStops,
                     onOpenFullscreen = onOpenFullscreen,
-                    onOpenLineOnBoard = { onOpenLineOnBoard(activeRoute.shortName) },
+                    onOpenLineOnBoard = {
+                        val dir = uiState.selectedRouteDirections.getOrNull(uiState.selectedDirectionIndex)
+                        val activeStops = uiState.selectedRouteStops
+                        val activeStop = activeStops.firstOrNull { it.name == uiState.selectedRouteDepartureStopName }
+                            ?: activeStops.firstOrNull()
+                        onOpenLineOnBoard(
+                            BoardLineLaunchRequest(
+                                lineNumber = activeRoute.shortName,
+                                boardStopName = activeStop?.name,
+                                boardStopIds = activeStop?.let { listOf(it.stopId, it.stopCode) }.orEmpty(),
+                                targetDestinationName = activeStops.lastOrNull()?.name,
+                                directionId = dir?.takeIf { !it.isSyntheticReverse }?.directionId
+                            )
+                        )
+                    },
                     onClose = onClearSelectedRoute
                 )
             }
@@ -1600,8 +1660,13 @@ private fun RouteDiagramCard(
     isLoading: Boolean,
     onlyTransferStops: Boolean,
     hasGtfsData: Boolean,
+    departureStopName: String?,
+    departures: List<LegDepartureTime>,
+    isLoadingDepartures: Boolean,
     resolveTransferWeather: (String, Double?, Double?) -> StationWeatherInfo?,
     onSelectDirection: (Int) -> Unit,
+    onReverseDirection: () -> Unit,
+    onSelectStopForDepartures: (RouteDiagramStop) -> Unit,
     onToggleOnlyTransferStops: () -> Unit,
     onOpenFullscreen: () -> Unit,
     onOpenLineOnBoard: () -> Unit,
@@ -1672,7 +1737,20 @@ private fun RouteDiagramCard(
                 RouteDirectionChips(
                     directions = directions,
                     selectedIndex = selectedDirectionIndex,
-                    onSelectDirection = onSelectDirection
+                    onSelectDirection = onSelectDirection,
+                    onReverseDirection = onReverseDirection
+                )
+            }
+
+            if (!isLoading && allStops.isNotEmpty() &&
+                (isLoadingDepartures || departures.isNotEmpty())
+            ) {
+                RouteDeparturesStripCard(
+                    stopName = departureStopName ?: allStops.first().name,
+                    destinationName = allStops.lastOrNull()?.name,
+                    departures = departures,
+                    isLoading = isLoadingDepartures,
+                    onReverseDirection = if (directions.size > 1) onReverseDirection else null
                 )
             }
 
@@ -1831,7 +1909,9 @@ private fun RouteDiagramCard(
                                     weather = stopWeather,
                                     isFirst = index == 0,
                                     isLast = index == stops.lastIndex,
-                                    lineColor = lineColor
+                                    isSelectedDepartureStop = stop.name == departureStopName,
+                                    lineColor = lineColor,
+                                    onClick = { onSelectStopForDepartures(stop) }
                                 )
                             }
                         }
@@ -1853,15 +1933,46 @@ private fun RouteDiagramCard(
 private fun RouteDirectionChips(
     directions: List<RouteDirectionOption>,
     selectedIndex: Int,
-    onSelectDirection: (Int) -> Unit
+    onSelectDirection: (Int) -> Unit,
+    onReverseDirection: () -> Unit
 ) {
     val colors = TenerifeGuideTheme.colors
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
+        FilterChip(
+            selected = false,
+            onClick = onReverseDirection,
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Outlined.SwapHoriz,
+                    contentDescription = null,
+                    tint = colors.accentAmber,
+                    modifier = Modifier.size(16.dp)
+                )
+            },
+            label = {
+                Text(
+                    text = tr("Obrátit", "Reverse"),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.accentAmber,
+                    maxLines = 1
+                )
+            },
+            colors = FilterChipDefaults.filterChipColors(
+                containerColor = colors.accentAmberContainer,
+                labelColor = colors.accentAmber
+            ),
+            border = FilterChipDefaults.filterChipBorder(
+                enabled = true,
+                selected = false,
+                borderColor = colors.accentAmber
+            )
+        )
         directions.forEachIndexed { idx, dir ->
             val selected = idx == selectedIndex
             FilterChip(
@@ -1891,6 +2002,124 @@ private fun RouteDirectionChips(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RouteDeparturesStripCard(
+    stopName: String,
+    destinationName: String?,
+    departures: List<LegDepartureTime>,
+    isLoading: Boolean,
+    onReverseDirection: (() -> Unit)? = null
+) {
+    val colors = TenerifeGuideTheme.colors
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = colors.boardSurfaceElevated,
+        shape = RoundedCornerShape(10.dp),
+        border = BorderStroke(1.dp, colors.boardBorder)
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Schedule,
+                        contentDescription = null,
+                        tint = colors.accentAmber,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = if (!destinationName.isNullOrBlank()) {
+                            tr("Odjezdy z $stopName → $destinationName", "From $stopName → $destinationName")
+                        } else {
+                            tr("Odjezdy ze zastávky $stopName", "Departures from $stopName")
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.textPrimary,
+                        softWrap = true
+                    )
+                }
+                if (onReverseDirection != null) {
+                    TextButton(
+                        onClick = onReverseDirection,
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.SwapHoriz,
+                            contentDescription = null,
+                            tint = colors.accentAmber,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Spacer(modifier = Modifier.width(3.dp))
+                        Text(
+                            text = tr("Obrátit", "Reverse"),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.accentAmber
+                        )
+                    }
+                }
+            }
+
+            if (isLoading) {
+                Text(
+                    text = tr("Načítám časy odjezdů…", "Loading departure times…"),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textSecondary
+                )
+            } else if (departures.isEmpty()) {
+                Text(
+                    text = tr("Žádné odjezdy nenalezeny.", "No departures found."),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textSecondary
+                )
+            } else {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    departures.forEachIndexed { idx, item ->
+                        val label = if (!item.dayNote.isNullOrBlank()) {
+                            "${localizeTransportText(item.dayNote, LocalAppLanguage.current)} ${item.departureTimeText}"
+                        } else {
+                            item.departureTimeText
+                        }
+                        Surface(
+                            color = if (idx == 0) colors.accentAmberContainer else colors.boardSurface,
+                            shape = RoundedCornerShape(6.dp),
+                            border = BorderStroke(1.dp, if (idx == 0) colors.accentAmber else colors.boardBorder)
+                        ) {
+                            Text(
+                                text = label,
+                                style = BoardMonoStyles.platformNumber,
+                                color = if (idx == 0) colors.accentAmber else colors.textPrimary,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
+                Text(
+                    text = tr(
+                        "Klepnutím na libovolnou zastávku v trase zobrazíte její odjezdy.",
+                        "Tap any stop along the route to view departures from that stop."
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textMuted
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun SelectedRouteFullscreenDialog(
     route: BusRouteSummary,
@@ -1901,8 +2130,13 @@ private fun SelectedRouteFullscreenDialog(
     isLoading: Boolean,
     onlyTransferStops: Boolean,
     hasGtfsData: Boolean,
+    departureStopName: String?,
+    departures: List<LegDepartureTime>,
+    isLoadingDepartures: Boolean,
     resolveTransferWeather: (String, Double?, Double?) -> StationWeatherInfo?,
     onSelectDirection: (Int) -> Unit,
+    onReverseDirection: () -> Unit,
+    onSelectStopForDepartures: (RouteDiagramStop) -> Unit,
     onToggleOnlyTransferStops: () -> Unit,
     onOpenLineOnBoard: () -> Unit,
     onDismiss: () -> Unit
@@ -2054,7 +2288,19 @@ private fun SelectedRouteFullscreenDialog(
                         RouteDirectionChips(
                             directions = directions,
                             selectedIndex = selectedDirectionIndex,
-                            onSelectDirection = onSelectDirection
+                            onSelectDirection = onSelectDirection,
+                            onReverseDirection = onReverseDirection
+                        )
+                    }
+                    if (!isLoading && allStops.isNotEmpty() &&
+                        (isLoadingDepartures || departures.isNotEmpty())
+                    ) {
+                        RouteDeparturesStripCard(
+                            stopName = departureStopName ?: allStops.first().name,
+                            destinationName = allStops.lastOrNull()?.name,
+                            departures = departures,
+                            isLoading = isLoadingDepartures,
+                            onReverseDirection = null
                         )
                     }
                 }
@@ -2110,7 +2356,10 @@ private fun SelectedRouteFullscreenDialog(
                         SelectedRouteMapCanvas(
                             legs = legs,
                             selectedStopId = selectedStop?.stopId,
-                            onSelectStop = { selectedStop = it },
+                            onSelectStop = {
+                                selectedStop = it
+                                onSelectStopForDepartures(it)
+                            },
                             isFullscreen = true,
                             onToggleFullscreen = onDismiss,
                             modifier = Modifier.weight(1f)
@@ -2151,7 +2400,9 @@ private fun SelectedRouteFullscreenDialog(
                                     weather = stopWeather,
                                     isFirst = idx == 0,
                                     isLast = idx == visibleStops.lastIndex,
-                                    lineColor = lineColor
+                                    isSelectedDepartureStop = stop.name == departureStopName,
+                                    lineColor = lineColor,
+                                    onClick = { onSelectStopForDepartures(stop) }
                                 )
                             }
                         }
@@ -2215,13 +2466,21 @@ private fun SchematicRouteStopRow(
     weather: StationWeatherInfo? = null,
     isFirst: Boolean,
     isLast: Boolean,
-    lineColor: Color
+    isSelectedDepartureStop: Boolean = false,
+    lineColor: Color,
+    onClick: () -> Unit = {}
 ) {
     val colors = TenerifeGuideTheme.colors
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
+            .clip(RoundedCornerShape(8.dp))
+            .background(
+                if (isSelectedDepartureStop) colors.accentAmberContainer.copy(alpha = 0.45f)
+                else Color.Transparent
+            )
+            .clickable(onClick = onClick)
     ) {
         Box(
             modifier = Modifier

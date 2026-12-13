@@ -12,6 +12,8 @@ import cz.tenerife.guide.core.data.transport.local.RawTripStopRow
 import cz.tenerife.guide.core.data.transport.weather.StationWeatherInfo
 import cz.tenerife.guide.core.data.transport.weather.TenerifeStationWeatherProvider
 import cz.tenerife.guide.core.domain.transport.TransportPreferencesRepository
+import cz.tenerife.guide.core.time.CanaryClock
+import cz.tenerife.guide.core.time.SystemCanaryClock
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -33,6 +35,7 @@ class TitsaLinesViewModel(
     private val gtfsDao: GtfsDao,
     private val preferencesRepository: TransportPreferencesRepository? = null,
     private val weatherProvider: TenerifeStationWeatherProvider? = null,
+    private val canaryClock: CanaryClock = SystemCanaryClock(),
     coroutineScopeOverride: CoroutineScope? = null,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val searchDebounceMs: Long = 120L
@@ -42,11 +45,13 @@ class TitsaLinesViewModel(
     constructor(
         gtfsDao: GtfsDao,
         preferencesRepository: TransportPreferencesRepository,
-        weatherProvider: TenerifeStationWeatherProvider
+        weatherProvider: TenerifeStationWeatherProvider,
+        canaryClock: CanaryClock
     ) : this(
         gtfsDao = gtfsDao,
         preferencesRepository = preferencesRepository,
         weatherProvider = weatherProvider,
+        canaryClock = canaryClock,
         coroutineScopeOverride = null,
         ioDispatcher = Dispatchers.IO,
         searchDebounceMs = 120L
@@ -77,6 +82,7 @@ class TitsaLinesViewModel(
     private var cachedGtfsPatterns: List<GtfsRoutePattern>? = null
 
     private var routeStopSearchJob: Job? = null
+    private var routeDeparturesJob: Job? = null
     private var plannerOriginSearchJob: Job? = null
     private var plannerDestSearchJob: Job? = null
     private var diagramSearchJob: Job? = null
@@ -438,9 +444,15 @@ class TitsaLinesViewModel(
                 onlyTransferStopsOnRoute = false
             )
         }
+        loadDeparturesForSelectedRoute(
+            route = route,
+            direction = directions.firstOrNull(),
+            boardingStop = forward.firstOrNull()
+        )
     }
 
     private fun loadSelectedRouteDetails(route: BusRouteSummary) {
+        routeDeparturesJob?.cancel()
         _uiState.update {
             it.copy(
                 selectedRouteId = route.routeId,
@@ -448,7 +460,10 @@ class TitsaLinesViewModel(
                 selectedRouteDirections = emptyList(),
                 selectedDirectionIndex = 0,
                 isLoadingRouteStops = true,
-                onlyTransferStopsOnRoute = false
+                onlyTransferStopsOnRoute = false,
+                selectedRouteDepartureStopName = null,
+                selectedRouteDepartures = emptyList(),
+                isLoadingRouteDepartures = false
             )
         }
 
@@ -462,13 +477,23 @@ class TitsaLinesViewModel(
                         .mapNotNull { list -> list.maxByOrNull { it.stopCount } }
                         .sortedBy { it.directionId ?: 0 }
 
-                    val chosenTrips = if (bestByDirection.isNotEmpty()) {
-                        bestByDirection.take(2).map { it.tripId to it.directionId }
-                    } else {
-                        listOfNotNull(gtfsDao.getLongestTripIdForRoute(route.routeId)?.let { it to null })
+                    val candidates = LinkedHashMap<String, Int?>()
+                    bestByDirection.forEach { candidates[it.tripId] = it.directionId }
+                    if (candidates.size < 2 && tripCounts.isNotEmpty()) {
+                        tripCounts.sortedByDescending { it.stopCount }.take(5).forEach {
+                            candidates.putIfAbsent(it.tripId, it.directionId)
+                        }
+                        tripCounts.takeLast(5).forEach {
+                            candidates.putIfAbsent(it.tripId, it.directionId)
+                        }
+                    }
+                    if (candidates.isEmpty()) {
+                        gtfsDao.getLongestTripIdForRoute(route.routeId)?.let {
+                            candidates[it] = null
+                        }
                     }
 
-                    chosenTrips.mapNotNull { (tripId, dirId) ->
+                    val loaded = candidates.entries.mapNotNull { (tripId, dirId) ->
                         val rawStops = gtfsDao.getFullTripStops(tripId)
                         if (rawStops.isEmpty()) return@mapNotNull null
                         val mapped = mapRawTripStops(rawStops)
@@ -481,6 +506,39 @@ class TitsaLinesViewModel(
                             stops = mapped
                         )
                     }
+
+                    val distinctByEndpoints = LinkedHashMap<Pair<String, String>, RouteDirectionOption>()
+                    for (option in loaded) {
+                        val firstKey = StopGroupingHelper.normalizeForSiblingMatch(option.stops.first().name)
+                        val lastKey = StopGroupingHelper.normalizeForSiblingMatch(option.stops.last().name)
+                        val pair = firstKey to lastKey
+                        val existing = distinctByEndpoints[pair]
+                        if (existing == null || option.stops.size > existing.stops.size) {
+                            distinctByEndpoints[pair] = option
+                        }
+                    }
+
+                    val finalDirs = distinctByEndpoints.values.take(2).toMutableList()
+                    if (finalDirs.size == 1 && finalDirs.first().stops.size >= 2) {
+                        val primary = finalDirs.first()
+                        val fKey = StopGroupingHelper.normalizeForSiblingMatch(primary.stops.first().name)
+                        val lKey = StopGroupingHelper.normalizeForSiblingMatch(primary.stops.last().name)
+                        if (fKey != lKey) {
+                            val reversed = primary.stops.reversed().mapIndexed { idx, s ->
+                                s.copy(sequence = idx + 1)
+                            }
+                            finalDirs.add(
+                                RouteDirectionOption(
+                                    tripId = "reverse_${primary.tripId}",
+                                    directionId = if (primary.directionId == 0) 1 else 0,
+                                    label = "${reversed.first().name} → ${reversed.last().name}",
+                                    stops = reversed,
+                                    isSyntheticReverse = true
+                                )
+                            )
+                        }
+                    }
+                    finalDirs
                 }
             } catch (c: CancellationException) {
                 throw c
@@ -489,29 +547,119 @@ class TitsaLinesViewModel(
             }
 
             if (_uiState.value.selectedRouteId == route.routeId) {
+                val activeDir = directions.firstOrNull()
+                val activeStops = activeDir?.stops.orEmpty()
                 _uiState.update {
                     it.copy(
                         selectedRouteDirections = directions,
                         selectedDirectionIndex = 0,
-                        selectedRouteStops = directions.firstOrNull()?.stops.orEmpty(),
+                        selectedRouteStops = activeStops,
                         isLoadingRouteStops = false
+                    )
+                }
+                loadDeparturesForSelectedRoute(
+                    route = route,
+                    direction = activeDir,
+                    boardingStop = activeStops.firstOrNull()
+                )
+            }
+        }
+    }
+
+    fun onSelectRouteDirection(index: Int) {
+        val current = _uiState.value
+        val dir = current.selectedRouteDirections.getOrNull(index) ?: return
+        val route = current.selectedRoute ?: return
+        _uiState.update {
+            it.copy(
+                selectedDirectionIndex = index,
+                selectedRouteStops = dir.stops
+            )
+        }
+        loadDeparturesForSelectedRoute(
+            route = route,
+            direction = dir,
+            boardingStop = dir.stops.firstOrNull()
+        )
+    }
+
+    fun onReverseSelectedRouteDirection() {
+        val current = _uiState.value
+        if (current.selectedRouteDirections.size < 2) return
+        val nextIndex = (current.selectedDirectionIndex + 1) % current.selectedRouteDirections.size
+        onSelectRouteDirection(nextIndex)
+    }
+
+    fun onSelectRouteStopForDepartures(stop: RouteDiagramStop) {
+        val current = _uiState.value
+        val route = current.selectedRoute ?: return
+        val activeDir = current.selectedRouteDirections.getOrNull(current.selectedDirectionIndex)
+        loadDeparturesForSelectedRoute(
+            route = route,
+            direction = activeDir,
+            boardingStop = stop
+        )
+    }
+
+    private fun loadDeparturesForSelectedRoute(
+        route: BusRouteSummary,
+        direction: RouteDirectionOption?,
+        boardingStop: RouteDiagramStop?
+    ) {
+        routeDeparturesJob?.cancel()
+        val stops = direction?.stops ?: _uiState.value.selectedRouteStops
+        val chosenStop = boardingStop ?: stops.firstOrNull() ?: return
+        val chosenIdx = stops.indexOfFirst {
+            it.stopId == chosenStop.stopId && it.sequence == chosenStop.sequence
+        }.let { if (it >= 0) it else 0 }
+        val alightStop = if (chosenIdx < stops.lastIndex) stops.last() else stops.lastOrNull()
+        val effectiveDirId = if (direction?.isSyntheticReverse == true) null else direction?.directionId
+
+        _uiState.update {
+            it.copy(
+                selectedRouteDepartureStopName = chosenStop.name,
+                isLoadingRouteDepartures = true
+            )
+        }
+
+        routeDeparturesJob = activeScope.launch {
+            val times = try {
+                withContext(ioDispatcher) {
+                    OfflineTimetableLookup.findUpcomingDeparturesForLeg(
+                        gtfsDao = gtfsDao,
+                        canaryClock = canaryClock,
+                        routeId = route.routeId,
+                        lineNumber = route.shortName,
+                        directionId = effectiveDirId,
+                        boardStopIds = listOf(chosenStop.stopId, chosenStop.stopCode),
+                        boardStopName = chosenStop.name,
+                        alightStopIds = alightStop?.let { listOf(it.stopId, it.stopCode) }.orEmpty(),
+                        alightStopName = alightStop?.name.orEmpty(),
+                        stopsCount = (stops.size - chosenIdx).coerceAtLeast(2),
+                        limit = 5
+                    )
+                }
+            } catch (c: CancellationException) {
+                throw c
+            } catch (_: Exception) {
+                emptyList()
+            }
+
+            if (_uiState.value.selectedRouteId == route.routeId &&
+                _uiState.value.selectedRouteDepartureStopName == chosenStop.name
+            ) {
+                _uiState.update {
+                    it.copy(
+                        selectedRouteDepartures = times,
+                        isLoadingRouteDepartures = false
                     )
                 }
             }
         }
     }
 
-    fun onSelectRouteDirection(index: Int) {
-        _uiState.update { current ->
-            val dir = current.selectedRouteDirections.getOrNull(index) ?: return@update current
-            current.copy(
-                selectedDirectionIndex = index,
-                selectedRouteStops = dir.stops
-            )
-        }
-    }
-
     fun onClearSelectedRoute() {
+        routeDeparturesJob?.cancel()
         _uiState.update {
             it.copy(
                 selectedRouteId = null,
@@ -519,7 +667,10 @@ class TitsaLinesViewModel(
                 selectedRouteDirections = emptyList(),
                 selectedDirectionIndex = 0,
                 isLoadingRouteStops = false,
-                onlyTransferStopsOnRoute = false
+                onlyTransferStopsOnRoute = false,
+                selectedRouteDepartureStopName = null,
+                selectedRouteDepartures = emptyList(),
+                isLoadingRouteDepartures = false
             )
         }
     }
@@ -669,6 +820,11 @@ class TitsaLinesViewModel(
         }
     }
 
+    fun onSwapAndReplanJourney() {
+        onSwapPlannerPlaces()
+        onPlanJourney()
+    }
+
     fun onPlanJourney() {
         val current = _uiState.value
         val origin = current.plannerOrigin
@@ -705,7 +861,7 @@ class TitsaLinesViewModel(
         activeScope.launch {
             val journeys = try {
                 withContext(ioDispatcher) {
-                    if (_uiState.value.hasGtfsData) {
+                    val baseJourneys = if (_uiState.value.hasGtfsData) {
                         val patterns = getOrBuildGtfsPatterns()
                         val fromGtfs = if (patterns.isNotEmpty()) {
                             TitsaTripPlanner.planFromGtfs(
@@ -738,6 +894,7 @@ class TitsaLinesViewModel(
                             emptyList()
                         }
                     }
+                    enrichJourneysWithTimes(baseJourneys, origin, destination)
                 }
             } catch (c: CancellationException) {
                 throw c
@@ -763,6 +920,60 @@ class TitsaLinesViewModel(
         _uiState.update { it.copy(activeJourneyForDiagram = null) }
     }
 
+    private suspend fun enrichJourneysWithTimes(
+        journeys: List<PlannedJourney>,
+        origin: PlannerPlace,
+        destination: PlannerPlace
+    ): List<PlannedJourney> {
+        if (journeys.isEmpty()) return emptyList()
+        val now = canaryClock.now().withZoneSameInstant(canaryClock.zoneId)
+
+        return journeys.map { journey ->
+            var legAnchor = now
+            val enrichedLegs = journey.legs.mapIndexed { idx, leg ->
+                val boardIds = buildList {
+                    if (idx == 0) addAll(origin.stopIds)
+                    leg.stops.firstOrNull()?.let {
+                        add(it.stopId)
+                        add(it.stopCode)
+                    }
+                }.distinct()
+                val alightIds = buildList {
+                    if (idx == journey.legs.lastIndex) addAll(destination.stopIds)
+                    leg.stops.lastOrNull()?.let {
+                        add(it.stopId)
+                        add(it.stopCode)
+                    }
+                }.distinct()
+
+                val times = OfflineTimetableLookup.findUpcomingDeparturesForLeg(
+                    gtfsDao = gtfsDao,
+                    canaryClock = canaryClock,
+                    routeId = leg.routeId,
+                    lineNumber = leg.lineNumber,
+                    directionId = leg.directionId,
+                    boardStopIds = boardIds,
+                    boardStopName = leg.boardStopName,
+                    alightStopIds = alightIds,
+                    alightStopName = leg.alightStopName,
+                    stopsCount = leg.stops.size,
+                    afterTime = legAnchor,
+                    limit = 4
+                )
+
+                val firstLegTime = times.firstOrNull()
+                if (firstLegTime != null) {
+                    val waitMin = (firstLegTime.minutesUntil ?: 5L).coerceAtLeast(1L)
+                    val durMin = (firstLegTime.durationMinutes ?: ((leg.stops.size - 1) * 3)).toLong().coerceAtLeast(2L)
+                    legAnchor = now.plusMinutes(waitMin + durMin + 3L)
+                }
+
+                leg.copy(upcomingDepartures = times)
+            }
+            journey.copy(legs = enrichedLegs)
+        }
+    }
+
     private suspend fun getOrBuildGtfsPatterns(): List<GtfsRoutePattern> {
         cachedGtfsPatterns?.let { return it }
         val routeById = _uiState.value.busRoutes.associateBy { it.routeId }
@@ -771,9 +982,21 @@ class TitsaLinesViewModel(
 
         val selectedTrips = tripCounts
             .filter { it.routeId in routeById }
-            .groupBy { it.routeId to it.directionId }
+            .groupBy { it.routeId }
             .values
-            .mapNotNull { group -> group.maxByOrNull { it.stopCount } }
+            .flatMap { routeTrips ->
+                val byDir = routeTrips
+                    .groupBy { it.directionId }
+                    .values
+                    .mapNotNull { grp -> grp.maxByOrNull { it.stopCount } }
+                if (byDir.size >= 2) {
+                    byDir.take(2)
+                } else {
+                    val extras = (byDir + routeTrips.sortedByDescending { it.stopCount }.take(3) + listOf(routeTrips.last()))
+                        .distinctBy { it.tripId }
+                    extras.take(4)
+                }
+            }
 
         val tripIds = selectedTrips.map { it.tripId }.distinct()
         if (tripIds.isEmpty()) return emptyList()
@@ -783,7 +1006,7 @@ class TitsaLinesViewModel(
             .flatMap { chunk -> gtfsDao.getTripStopLinksForTrips(chunk) }
             .groupBy { it.tripId }
 
-        val built = selectedTrips.mapNotNull { tripMeta ->
+        val rawPatterns = selectedTrips.mapNotNull { tripMeta ->
             val route = routeById[tripMeta.routeId] ?: return@mapNotNull null
             val rawLinks = linksByTrip[tripMeta.tripId].orEmpty()
             if (rawLinks.size < 2) return@mapNotNull null
@@ -815,6 +1038,36 @@ class TitsaLinesViewModel(
                 directionId = tripMeta.directionId,
                 stops = diagramStops
             )
+        }
+
+        val built = ArrayList<GtfsRoutePattern>(rawPatterns.size * 2)
+        for ((_, groupPatterns) in rawPatterns.groupBy { it.routeId }) {
+            val distinctByDir = LinkedHashMap<Pair<String, String>, GtfsRoutePattern>()
+            for (p in groupPatterns) {
+                val firstKey = StopGroupingHelper.normalizeForSiblingMatch(p.stops.first().name)
+                val lastKey = StopGroupingHelper.normalizeForSiblingMatch(p.stops.last().name)
+                val pair = firstKey to lastKey
+                val prev = distinctByDir[pair]
+                if (prev == null || p.stops.size > prev.stops.size) {
+                    distinctByDir[pair] = p
+                }
+            }
+            val selected = distinctByDir.values.take(2)
+            built.addAll(selected)
+            if (selected.size == 1) {
+                val primary = selected.first()
+                val firstKey = StopGroupingHelper.normalizeForSiblingMatch(primary.stops.first().name)
+                val lastKey = StopGroupingHelper.normalizeForSiblingMatch(primary.stops.last().name)
+                if (firstKey != lastKey) {
+                    val reversed = primary.stops.reversed().mapIndexed { idx, s -> s.copy(sequence = idx + 1) }
+                    built.add(
+                        primary.copy(
+                            directionId = if (primary.directionId == 0) 1 else 0,
+                            stops = reversed
+                        )
+                    )
+                }
+            }
         }
         cachedGtfsPatterns = built
         return built

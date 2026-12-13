@@ -1,21 +1,37 @@
 package cz.tenerife.guide.core.di
 
+import cz.tenerife.guide.core.model.transport.Departure
 import cz.tenerife.guide.feature.lines.PlannerPlace
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Coordinates cross-tab line filter and Od–Do trip planner requests (e.g., jumping from a
- * station/line context menu directly to the Departure Board or Od–Do planner).
+ * Directional request for opening a specific line & boarding stop on the Departure Board.
+ */
+data class BoardLineLaunchRequest(
+    val lineNumber: String,
+    val boardStopName: String? = null,
+    val boardStopIds: List<String> = emptyList(),
+    val targetDestinationName: String? = null,
+    val directionId: Int? = null
+)
+
+/**
+ * Coordinates cross-tab line filter, directional departure requests, and `Od–Do` trip planner
+ * requests across screens, plus fallback lookup for contextual directional departures.
  */
 @Singleton
 class TransitNavigationBridge @Inject constructor() {
 
     private val _pendingBoardLineFilter = MutableStateFlow<String?>(null)
     val pendingBoardLineFilter: StateFlow<String?> = _pendingBoardLineFilter.asStateFlow()
+
+    private val _pendingBoardLineRequest = MutableStateFlow<BoardLineLaunchRequest?>(null)
+    val pendingBoardLineRequest: StateFlow<BoardLineLaunchRequest?> = _pendingBoardLineRequest.asStateFlow()
 
     private val _pendingBoardStationId = MutableStateFlow<String?>(null)
     val pendingBoardStationId: StateFlow<String?> = _pendingBoardStationId.asStateFlow()
@@ -26,6 +42,8 @@ class TransitNavigationBridge @Inject constructor() {
     private val _pendingPlannerDestination = MutableStateFlow<PlannerPlace?>(null)
     val pendingPlannerDestination: StateFlow<PlannerPlace?> = _pendingPlannerDestination.asStateFlow()
 
+    private val contextualDeparturesCache = ConcurrentHashMap<String, Departure>()
+
     fun requestBoardLineFilter(lineNumber: String) {
         val cleaned = lineNumber.trim()
         if (cleaned.isNotEmpty()) {
@@ -35,6 +53,16 @@ class TransitNavigationBridge @Inject constructor() {
 
     fun clearPendingBoardLineFilter() {
         _pendingBoardLineFilter.value = null
+    }
+
+    fun requestBoardLineDepartures(request: BoardLineLaunchRequest) {
+        if (request.lineNumber.trim().isNotEmpty()) {
+            _pendingBoardLineRequest.value = request
+        }
+    }
+
+    fun clearPendingBoardLineRequest() {
+        _pendingBoardLineRequest.value = null
     }
 
     fun requestBoardStation(stationId: String) {
@@ -59,5 +87,15 @@ class TransitNavigationBridge @Inject constructor() {
     fun clearPendingPlannerPlaces() {
         _pendingPlannerOrigin.value = null
         _pendingPlannerDestination.value = null
+    }
+
+    fun cacheContextualDepartures(departures: List<Departure>) {
+        departures.forEach { dep ->
+            contextualDeparturesCache["${dep.stationId}::${dep.id}"] = dep
+        }
+    }
+
+    fun findContextualDeparture(stationId: String, departureId: String): Departure? {
+        return contextualDeparturesCache["$stationId::$departureId"]
     }
 }

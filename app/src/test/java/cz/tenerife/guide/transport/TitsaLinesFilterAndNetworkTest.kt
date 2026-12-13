@@ -173,6 +173,118 @@ class TitsaLinesFilterAndNetworkTest {
             assertNull(viewModel.uiState.value.selectedMinorStop)
         }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun linesViewModelSynthesizesReverseDirectionWhenGtfsOmitsDirectionIdAndLoadsTimes() =
+        runTest(UnconfinedTestDispatcher()) {
+            val viewModel = TitsaLinesViewModel(
+                gtfsDao = OneWayFeedFakeDao(),
+                coroutineScopeOverride = backgroundScope,
+                ioDispatcher = UnconfinedTestDispatcher(testScheduler),
+                searchDebounceMs = 0L
+            )
+            advanceUntilIdle()
+
+            viewModel.onSelectRoute("R910")
+            advanceUntilIdle()
+
+            val state = viewModel.uiState.value
+            assertEquals(2, state.selectedRouteDirections.size)
+            assertEquals("Intercambiador Sta. Cruz → Playa de Las Teresitas", state.selectedRouteDirections[0].label)
+            assertEquals("Playa de Las Teresitas → Intercambiador Sta. Cruz", state.selectedRouteDirections[1].label)
+            assertTrue(state.selectedRouteDirections[1].isSyntheticReverse)
+            assertEquals("Intercambiador Sta. Cruz", state.selectedRouteDepartureStopName)
+            assertFalse(state.selectedRouteDepartures.isEmpty())
+
+            viewModel.onReverseSelectedRouteDirection()
+            advanceUntilIdle()
+
+            val reversedState = viewModel.uiState.value
+            assertEquals(1, reversedState.selectedDirectionIndex)
+            assertEquals("Playa de Las Teresitas", reversedState.selectedRouteDepartureStopName)
+            assertFalse(reversedState.selectedRouteDepartures.isEmpty())
+        }
+
+    private class OneWayFeedFakeDao : GtfsDao {
+        private val metadataFlow = MutableStateFlow<GtfsMetadataEntity?>(
+            GtfsMetadataEntity(
+                lastUpdatedEpochMillis = 1_700_000_000_000L,
+                sourceUrl = "https://www.titsa.com/Google_transit.zip",
+                stopsCount = 3,
+                routesCount = 1,
+                tripsCount = 1,
+                stopTimesCount = 3
+            )
+        )
+        private val stops = listOf(
+            GtfsStopEntity("9181", "9181", "Intercambiador Sta. Cruz", 28.459, -16.256, 0, null, "31"),
+            GtfsStopEntity("9163", "9163", "San Andrés", 28.504, -16.191, 0, null, null),
+            GtfsStopEntity("9170", "9170", "Playa de Las Teresitas", 28.508, -16.185, 0, null, null)
+        )
+        private val routes = listOf(
+            GtfsRouteEntity("R910", "910", "Santa Cruz - Playa de Las Teresitas", 3, "0284C7", null)
+        )
+        private val tripStops = listOf(
+            RawTripStopRow("9181", "9181", "Intercambiador Sta. Cruz", "31", 1, "10:00:00", "10:00:00", 36000, 36000, 28.459, -16.256),
+            RawTripStopRow("9163", "9163", "San Andrés", null, 2, "10:12:00", "10:12:00", 36720, 36720, 28.504, -16.191),
+            RawTripStopRow("9170", "9170", "Playa de Las Teresitas", null, 3, "10:18:00", "10:18:00", 37080, 37080, 28.508, -16.185)
+        )
+
+        override fun observeMetadata(): Flow<GtfsMetadataEntity?> = metadataFlow
+        override suspend fun getMetadata(): GtfsMetadataEntity? = metadataFlow.value
+        override suspend fun upsertMetadata(metadata: GtfsMetadataEntity) = Unit
+        override suspend fun insertStops(items: List<GtfsStopEntity>) = Unit
+        override suspend fun insertRoutes(items: List<GtfsRouteEntity>) = Unit
+        override suspend fun insertTrips(items: List<GtfsTripEntity>) = Unit
+        override suspend fun insertStopTimes(items: List<GtfsStopTimeEntity>) = Unit
+        override suspend fun insertCalendars(items: List<GtfsCalendarEntity>) = Unit
+        override suspend fun insertCalendarDates(items: List<GtfsCalendarDateEntity>) = Unit
+        override suspend fun clearStops() = Unit
+        override suspend fun clearRoutes() = Unit
+        override suspend fun clearTrips() = Unit
+        override suspend fun clearStopTimes() = Unit
+        override suspend fun clearCalendars() = Unit
+        override suspend fun clearCalendarDates() = Unit
+        override suspend fun findStopsByIdsOrCodesOrParent(keys: List<String>) = emptyList<GtfsStopEntity>()
+        override suspend fun findChildStopsByParents(parentIds: List<String>) = emptyList<GtfsStopEntity>()
+        override suspend fun findStopsByNameKeyword(keyword: String) = emptyList<GtfsStopEntity>()
+        override suspend fun searchStops(query: String, limit: Int) = emptyList<GtfsStopEntity>()
+        override suspend fun getAllStops() = stops
+        override suspend fun findStopsInBoundingBox(minLat: Double, maxLat: Double, minLon: Double, maxLon: Double) = emptyList<GtfsStopEntity>()
+        override suspend fun getBusRoutes() = routes
+        override suspend fun getRoutesServingStopIds(stopIds: List<String>) = emptyList<GtfsRouteEntity>()
+        override suspend fun getTripStopCountsForRoute(routeId: String) = listOf(
+            RawRouteTripCountRow("R910", null, "TRIP_910_0", 3)
+        )
+        override suspend fun getBusTripStopCounts() = listOf(
+            RawRouteTripCountRow("R910", null, "TRIP_910_0", 3)
+        )
+        override suspend fun getTripStopLinksForTrips(tripIds: List<String>) = emptyList<RawTripStopLinkRow>()
+        override suspend fun getLongestTripIdForRoute(routeId: String): String? = "TRIP_910_0"
+        override suspend fun getCalendarsForDate(date: String) = emptyList<GtfsCalendarEntity>()
+        override suspend fun getCalendarDatesForDate(date: String) = emptyList<GtfsCalendarDateEntity>()
+        override suspend fun getDeparturesForStopsAndServices(
+            stopIds: List<String>,
+            serviceIds: List<String>,
+            minDepartureSeconds: Int,
+            maxDepartureSeconds: Int,
+            limit: Int
+        ) = emptyList<RawGtfsDepartureRow>()
+        override suspend fun getDeparturesForRouteAndDirection(
+            stopIds: List<String>,
+            routeId: String,
+            directionId: Int?,
+            tripHeadsign: String?,
+            serviceIds: List<String>,
+            minDepartureSeconds: Int,
+            limit: Int
+        ) = emptyList<RawGtfsDepartureRow>()
+        override suspend fun getTripDepartureRow(tripId: String, stopSequence: Int): RawGtfsDepartureRow? = null
+        override suspend fun getTripStopsFromSequence(tripId: String, fromStopSequence: Int) = emptyList<RawTripStopRow>()
+        override suspend fun getFullTripStops(tripId: String): List<RawTripStopRow> =
+            if (tripId == "TRIP_910_0") tripStops else emptyList()
+    }
+
     private class EmptyLinesFakeDao : GtfsDao {
         private val metadataFlow = MutableStateFlow<GtfsMetadataEntity?>(null)
         override fun observeMetadata(): Flow<GtfsMetadataEntity?> = metadataFlow

@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cz.tenerife.guide.core.di.BoardLineLaunchRequest
 import cz.tenerife.guide.core.ui.components.AppTopBarStandardActions
 import cz.tenerife.guide.core.ui.components.BoardEmptyView
 import cz.tenerife.guide.core.ui.components.BoardErrorView
@@ -43,6 +44,7 @@ import cz.tenerife.guide.feature.detail.components.UpcomingDeparturesSection
 @Composable
 fun DepartureDetailRouteScreen(
     onBackClick: () -> Unit,
+    onReverseDirectionClick: (BoardLineLaunchRequest) -> Unit = {},
     favoriteCount: Int = 0,
     language: AppLanguage = LocalAppLanguage.current,
     onToggleLanguage: () -> Unit = {},
@@ -56,6 +58,7 @@ fun DepartureDetailRouteScreen(
     DepartureDetailScreen(
         uiState = uiState,
         onBackClick = onBackClick,
+        onReverseDirectionClick = onReverseDirectionClick,
         favoriteCount = favoriteCount,
         language = language,
         onToggleLanguage = onToggleLanguage,
@@ -74,6 +77,7 @@ fun DepartureDetailRouteScreen(
 fun DepartureDetailScreen(
     uiState: DepartureDetailUiState,
     onBackClick: () -> Unit,
+    onReverseDirectionClick: (BoardLineLaunchRequest) -> Unit = {},
     favoriteCount: Int = 0,
     language: AppLanguage = LocalAppLanguage.current,
     onToggleLanguage: () -> Unit = {},
@@ -183,6 +187,23 @@ fun DepartureDetailScreen(
                             DetailHeaderCard(
                                 detail = detail,
                                 currentCanaryTime = uiState.currentCanaryTime,
+                                onReverseDirectionClick = {
+                                    val lastStop = detail.activeStops.lastOrNull()
+                                    val reverseOrigin = lastStop?.name?.takeIf { it.isNotBlank() }
+                                        ?: detail.activeDestination
+                                    val reverseOriginIds = lastStop
+                                        ?.let { listOfNotNull(it.stopId, it.titsaStopCode.takeIf { c -> c.isNotBlank() }) }
+                                        ?.distinct()
+                                        .orEmpty()
+                                    onReverseDirectionClick(
+                                        BoardLineLaunchRequest(
+                                            lineNumber = detail.departure.lineNumber,
+                                            boardStopName = reverseOrigin,
+                                            boardStopIds = reverseOriginIds,
+                                            targetDestinationName = detail.departure.originStationName
+                                        )
+                                    )
+                                },
                                 headerActions = {
                                     IconButton(onClick = onToggleFavoriteClick) {
                                         Icon(

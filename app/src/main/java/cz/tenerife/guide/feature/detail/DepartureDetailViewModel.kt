@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import cz.tenerife.guide.core.di.TransitNavigationBridge
 import cz.tenerife.guide.core.domain.transport.DepartureRepository
 import cz.tenerife.guide.core.domain.transport.StationRegistry
 import cz.tenerife.guide.core.domain.transport.TransportPreferencesRepository
@@ -30,6 +31,7 @@ class DepartureDetailViewModel(
     private val departureRepository: DepartureRepository,
     private val canaryClock: CanaryClock,
     private val userPreferencesRepository: TransportPreferencesRepository? = null,
+    private val navigationBridge: TransitNavigationBridge? = null,
     coroutineScopeOverride: CoroutineScope? = null,
     enableClockTicker: Boolean = true
 ) : ViewModel() {
@@ -40,7 +42,8 @@ class DepartureDetailViewModel(
         stationRegistry: StationRegistry,
         departureRepository: DepartureRepository,
         canaryClock: CanaryClock,
-        userPreferencesRepository: TransportPreferencesRepository
+        userPreferencesRepository: TransportPreferencesRepository,
+        navigationBridge: TransitNavigationBridge
     ) : this(
         stationId = savedStateHandle.toRoute<DepartureDetailRoute>().stationId,
         departureId = savedStateHandle.toRoute<DepartureDetailRoute>().departureId,
@@ -48,6 +51,7 @@ class DepartureDetailViewModel(
         departureRepository = departureRepository,
         canaryClock = canaryClock,
         userPreferencesRepository = userPreferencesRepository,
+        navigationBridge = navigationBridge,
         coroutineScopeOverride = null,
         enableClockTicker = true
     )
@@ -100,6 +104,7 @@ class DepartureDetailViewModel(
                 }
 
                 val departure = departureRepository.getDepartureById(stationId, departureId)
+                    ?: navigationBridge?.findContextualDeparture(stationId, departureId)
                 if (departure == null) {
                     _uiState.value = DepartureDetailUiState.Empty(
                         message = "Vybraný spoj už není v aktuální nabídce odjezdů."

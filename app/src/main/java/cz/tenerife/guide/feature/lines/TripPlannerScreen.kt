@@ -29,6 +29,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material.icons.outlined.FullscreenExit
 import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -64,7 +66,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
 import cz.tenerife.guide.core.data.transport.weather.StationWeatherInfo
+import cz.tenerife.guide.core.di.BoardLineLaunchRequest
 import cz.tenerife.guide.core.di.TransitNavigationBridge
+import cz.tenerife.guide.core.ui.theme.BoardMonoStyles
 import cz.tenerife.guide.core.ui.components.AppTopBarBackButton
 import cz.tenerife.guide.core.ui.components.AppTopBarStandardActions
 import cz.tenerife.guide.core.ui.components.DemoModeBanner
@@ -88,7 +92,7 @@ import cz.tenerife.guide.feature.lines.components.SelectedRouteMapCanvas
 fun TripPlannerRouteScreen(
     navigationBridge: TransitNavigationBridge,
     onOpenLineDetail: (String) -> Unit,
-    onOpenLineOnBoard: (String) -> Unit,
+    onOpenLineOnBoard: (BoardLineLaunchRequest) -> Unit,
     favoriteCount: Int = 0,
     language: AppLanguage = LocalAppLanguage.current,
     onToggleLanguage: () -> Unit = {},
@@ -123,6 +127,7 @@ fun TripPlannerRouteScreen(
         onRestoreOrigin = viewModel::onRestorePlannerOrigin,
         onRestoreDestination = viewModel::onRestorePlannerDestination,
         onSwapPlaces = viewModel::onSwapPlannerPlaces,
+        onSwapAndReplan = viewModel::onSwapAndReplanJourney,
         onPlanJourney = viewModel::onPlanJourney,
         onShowJourneyOnDiagram = viewModel::onShowJourneyOnDiagram,
         onDismissJourneyDiagram = viewModel::onDismissJourneyDiagram,
@@ -158,13 +163,14 @@ fun TripPlannerScreen(
     onRestoreOrigin: (PlannerPlace?, String) -> Unit = { _, _ -> },
     onRestoreDestination: (PlannerPlace?, String) -> Unit = { _, _ -> },
     onSwapPlaces: () -> Unit,
+    onSwapAndReplan: () -> Unit = onSwapPlaces,
     onPlanJourney: () -> Unit,
     onShowJourneyOnDiagram: (PlannedJourney) -> Unit,
     onDismissJourneyDiagram: () -> Unit,
     onToggleFavoriteLine: (String) -> Unit,
     resolveTransferWeather: (String) -> StationWeatherInfo?,
     onOpenLineDetail: (String) -> Unit,
-    onOpenLineOnBoard: (String) -> Unit,
+    onOpenLineOnBoard: (BoardLineLaunchRequest) -> Unit,
     favoriteCount: Int = 0,
     language: AppLanguage = LocalAppLanguage.current,
     onToggleLanguage: () -> Unit = {},
@@ -420,7 +426,28 @@ fun TripPlannerScreen(
         FullscreenResultsHeaderDialog(
             title = "$originLabel → $destinationLabel",
             subtitle = subtitleText,
-            onBackClick = { showResultsFullscreen = false }
+            onBackClick = { showResultsFullscreen = false },
+            actions = {
+                OutlinedButton(
+                    onClick = onSwapAndReplan,
+                    enabled = !uiState.isPlanningJourney,
+                    border = BorderStroke(1.dp, colors.accentAmber),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.SwapHoriz,
+                        contentDescription = null,
+                        tint = colors.accentAmber,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = tr("Obrátit", "Reverse"),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.accentAmber
+                    )
+                }
+            }
         ) {
             when {
                 uiState.isPlanningJourney -> {
@@ -469,12 +496,28 @@ fun TripPlannerScreen(
                                     color = colors.textSecondary
                                 )
                                 OutlinedButton(
-                                    onClick = { showResultsFullscreen = false },
+                                    onClick = onSwapAndReplan,
                                     border = BorderStroke(1.dp, colors.accentAmber)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.SwapHoriz,
+                                        contentDescription = null,
+                                        tint = colors.accentAmber,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = tr("Obrátit směr (Odkud ↔ Kam)", "Reverse direction (From ↔ To)"),
+                                        color = colors.accentAmber
+                                    )
+                                }
+                                OutlinedButton(
+                                    onClick = { showResultsFullscreen = false },
+                                    border = BorderStroke(1.dp, colors.boardBorder)
                                 ) {
                                     Text(
                                         text = tr("Upravit zadání", "Edit search"),
-                                        color = colors.accentAmber
+                                        color = colors.textPrimary
                                     )
                                 }
                             }
@@ -530,7 +573,18 @@ fun TripPlannerScreen(
             routeLongName = longName,
             isFavorite = isFavorite,
             onDismiss = { contextLineTarget = null },
-            onOpenDepartures = { onOpenLineOnBoard(lineNumber) },
+            onOpenDepartures = {
+                onOpenLineOnBoard(
+                    BoardLineLaunchRequest(
+                        lineNumber = lineNumber,
+                        boardStopName = uiState.plannerOrigin?.name
+                            ?: uiState.plannerOriginQuery.trim().takeIf { it.isNotEmpty() },
+                        boardStopIds = uiState.plannerOrigin?.stopIds.orEmpty(),
+                        targetDestinationName = uiState.plannerDestination?.name
+                            ?: uiState.plannerDestinationQuery.trim().takeIf { it.isNotEmpty() }
+                    )
+                )
+            },
             onOpenLineDetail = { onOpenLineDetail(lineNumber) },
             onInsertIntoSearch = null,
             onToggleFavorite = { onToggleFavoriteLine(lineNumber) }
@@ -780,14 +834,14 @@ private fun PlannerPlacePickerRow(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 private fun PlannedJourneyCard(
     journey: PlannedJourney,
     resolveTransferWeather: (String) -> StationWeatherInfo?,
     onShowOnDiagram: () -> Unit,
     onOpenLineDetail: (String) -> Unit,
-    onOpenLineOnBoard: (String) -> Unit,
+    onOpenLineOnBoard: (BoardLineLaunchRequest) -> Unit,
     onLongPressLine: (String, String?) -> Unit
 ) {
     val colors = TenerifeGuideTheme.colors
@@ -881,7 +935,19 @@ private fun PlannedJourneyCard(
                         )
                     }
                     TextButton(
-                        onClick = { onOpenLineOnBoard(leg.lineNumber) },
+                        onClick = {
+                            onOpenLineOnBoard(
+                                BoardLineLaunchRequest(
+                                    lineNumber = leg.lineNumber,
+                                    boardStopName = leg.boardStopName,
+                                    boardStopIds = leg.stops.firstOrNull()
+                                        ?.let { listOf(it.stopId, it.stopCode) }
+                                        .orEmpty(),
+                                    targetDestinationName = leg.alightStopName,
+                                    directionId = leg.directionId
+                                )
+                            )
+                        },
                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Text(
@@ -889,6 +955,94 @@ private fun PlannedJourneyCard(
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.accentAmber
                         )
+                    }
+                }
+
+                if (leg.upcomingDepartures.isNotEmpty()) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = colors.boardSurfaceElevated,
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, colors.boardBorder)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            val firstTime = leg.upcomingDepartures.first()
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Schedule,
+                                        contentDescription = null,
+                                        tint = colors.accentAmber,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Text(
+                                        text = tr(
+                                            "Odjezdy z ${leg.boardStopName}:",
+                                            "Departures from ${leg.boardStopName}:"
+                                        ),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = colors.textSecondary
+                                    )
+                                }
+                                if (firstTime.isEstimated) {
+                                    Text(
+                                        text = tr("Orientační", "Estimated"),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = colors.textMuted
+                                    )
+                                }
+                            }
+
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                leg.upcomingDepartures.forEachIndexed { timeIdx, depTime ->
+                                    val timeLabel = if (!depTime.dayNote.isNullOrBlank()) {
+                                        "${localizeTransportText(depTime.dayNote, LocalAppLanguage.current)} ${depTime.departureTimeText}"
+                                    } else {
+                                        depTime.departureTimeText
+                                    }
+                                    Surface(
+                                        color = if (timeIdx == 0) colors.accentAmberContainer else colors.boardSurface,
+                                        shape = RoundedCornerShape(6.dp),
+                                        border = BorderStroke(
+                                            1.dp,
+                                            if (timeIdx == 0) colors.accentAmber else colors.boardBorder
+                                        )
+                                    ) {
+                                        Text(
+                                            text = timeLabel,
+                                            style = BoardMonoStyles.platformNumber,
+                                            color = if (timeIdx == 0) colors.accentAmber else colors.textPrimary,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                        )
+                                    }
+                                }
+                            }
+
+                            if (firstTime.arrivalTimeText != null && firstTime.durationMinutes != null) {
+                                Text(
+                                    text = tr(
+                                        "Nejbližší příjezd do ${leg.alightStopName}: ${firstTime.arrivalTimeText} (${firstTime.durationMinutes} min)",
+                                        "Next arrival at ${leg.alightStopName}: ${firstTime.arrivalTimeText} (${firstTime.durationMinutes} min)"
+                                    ),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.textSecondary
+                                )
+                            }
+                        }
                     }
                 }
 
