@@ -95,7 +95,7 @@ fun ReadmeScreen(
                                     color = colors.textPrimary
                                 )
                                 Text(
-                                    text = tr("Tenerife Průvodce v1.3.0", "Tenerife Guide v1.3.0"),
+                                    text = tr("Tenerife Průvodce v1.3.1", "Tenerife Guide v1.3.1"),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = colors.accentAmber
                                 )

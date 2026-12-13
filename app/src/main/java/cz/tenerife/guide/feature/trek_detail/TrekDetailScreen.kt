@@ -181,7 +181,10 @@ fun TrekDetailRouteScreen(
                 is TrekDetailUiEffect.CopyUrlToClipboard -> {
                     val clipboard = context.getSystemService(ClipboardManager::class.java)
                     clipboard?.setPrimaryClip(
-                        ClipData.newPlainText("Trasa v Mapy.com", effect.url)
+                        ClipData.newPlainText(
+                            tr(language, "Trasa v Mapy.com", "Mapy.com route"),
+                            effect.url
+                        )
                     )
                     snackbarHostState.showSnackbar(
                         message = tr(

@@ -2,10 +2,17 @@ package cz.tenerife.guide.feature.lines
 
 import cz.tenerife.guide.core.data.transport.gtfs.TitsaTextMatcher
 import cz.tenerife.guide.core.data.transport.weather.StationWeatherInfo
+import cz.tenerife.guide.core.ui.i18n.AppLanguage
+import cz.tenerife.guide.core.ui.i18n.tr
 
 enum class TitsaLinesTab(val label: String) {
     ISLAND_DIAGRAM("Diagram ostrova"),
-    ROUTE_LIST("Seznam linek")
+    ROUTE_LIST("Seznam linek");
+
+    fun localizedLabel(language: AppLanguage): String = when (this) {
+        ISLAND_DIAGRAM -> tr(language, "Diagram ostrova", "Island Diagram")
+        ROUTE_LIST -> tr(language, "Seznam linek", "Lines List")
+    }
 }
 
 data class RouteDirectionOption(

@@ -298,10 +298,11 @@ fun TitsaLinesScreen(
             ) {
                 TitsaLinesTab.entries.forEach { tab ->
                     val selected = uiState.activeTab == tab
+                    val localizedTabLabel = tab.localizedLabel(language)
                     val label = if (tab == TitsaLinesTab.ROUTE_LIST) {
-                        "${tab.label} (${uiState.busRoutes.size})"
+                        "$localizedTabLabel (${uiState.busRoutes.size})"
                     } else {
-                        tab.label
+                        localizedTabLabel
                     }
                     FilterChip(
                         selected = selected,
@@ -470,7 +471,7 @@ private fun BusOnlyPill(modifier: Modifier = Modifier) {
             modifier = Modifier.size(13.dp)
         )
         Text(
-            text = "Pouze autobusy",
+            text = tr("Pouze autobusy", "Buses only"),
             style = MaterialTheme.typography.labelSmall,
             color = colors.statusOnTime,
             maxLines = 1,

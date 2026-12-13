@@ -4,6 +4,7 @@ import cz.tenerife.guide.core.model.AppThemeMode
 import cz.tenerife.guide.core.model.transport.DataSourceMode
 import cz.tenerife.guide.core.model.transport.DelayStatus
 import cz.tenerife.guide.core.model.transport.LineType
+import cz.tenerife.guide.core.model.transport.LiveRefreshInterval
 import cz.tenerife.guide.core.time.SystemCanaryClock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -24,6 +25,9 @@ class TransportTextLocalizerTest {
         assertEquals("+4 min", DelayStatus.SLIGHT_DELAY.localizedLabel(4, AppLanguage.EN))
         assertEquals("Meziměstská", LineType.INTERURBAN.localizedLabel(AppLanguage.CS))
         assertEquals("Interurban", LineType.INTERURBAN.localizedLabel(AppLanguage.EN))
+        assertEquals("Vypnuto", LiveRefreshInterval.OFF.localizedLabel(AppLanguage.CS))
+        assertEquals("Off", LiveRefreshInterval.OFF.localizedLabel(AppLanguage.EN))
+        assertEquals("30 s", LiveRefreshInterval.SECONDS_30.localizedLabel(AppLanguage.EN))
     }
 
     @Test

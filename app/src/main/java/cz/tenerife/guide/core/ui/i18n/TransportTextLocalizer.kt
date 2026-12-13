@@ -4,6 +4,7 @@ import cz.tenerife.guide.core.model.AppThemeMode
 import cz.tenerife.guide.core.model.transport.DataSourceMode
 import cz.tenerife.guide.core.model.transport.DelayStatus
 import cz.tenerife.guide.core.model.transport.LineType
+import cz.tenerife.guide.core.model.transport.LiveRefreshInterval
 import cz.tenerife.guide.core.time.SystemCanaryClock
 
 fun AppThemeMode.localizedLabel(language: AppLanguage): String = when (this) {
@@ -29,6 +30,11 @@ fun LineType.localizedLabel(language: AppLanguage): String = when (this) {
     LineType.INTERURBAN -> tr(language, "Meziměstská", "Interurban")
     LineType.EXPRESS -> "Express"
     LineType.AIRPORT -> tr(language, "Letištní", "Airport")
+}
+
+fun LiveRefreshInterval.localizedLabel(language: AppLanguage): String = when (this) {
+    LiveRefreshInterval.OFF -> tr(language, "Vypnuto", "Off")
+    else -> label
 }
 
 fun SystemCanaryClock.Companion.formatCountdownLocalized(

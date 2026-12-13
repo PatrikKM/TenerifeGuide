@@ -465,7 +465,7 @@ fun SettingsScreen(
                                 onClick = { onSelectLiveInterval(interval) },
                                 label = {
                                     Text(
-                                        text = interval.label,
+                                        text = interval.localizedLabel(language),
                                         style = BoardMonoStyles.platformNumber
                                     )
                                 },
