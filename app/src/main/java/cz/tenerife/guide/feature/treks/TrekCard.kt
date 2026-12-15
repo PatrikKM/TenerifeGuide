@@ -92,12 +92,20 @@ fun TrekCard(
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                     }
-                    trek.gpxSource?.let { source ->
+                    if (trek.isUserCustom) {
                         TrailCodeBadge(
-                            text = source,
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            text = tr("Vlastní GPX", "Custom GPX"),
+                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer
                         )
+                    } else {
+                        trek.gpxSource?.let { source ->
+                            TrailCodeBadge(
+                                text = source,
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
                     }
                 }
 

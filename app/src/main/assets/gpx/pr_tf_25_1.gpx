@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>PR-TF 25.1: Rekreační okruh Las Raíces (La Esperanza)</name></metadata>
+  <trk><name>PR-TF 25.1</name><trkseg>
+    <trkpt lat="28.4267" lon="-16.3822"><ele>1005</ele></trkpt>
+    <trkpt lat="28.422" lon="-16.386"><ele>1035</ele></trkpt>
+    <trkpt lat="28.4168" lon="-16.3812"><ele>1055</ele></trkpt>
+    <trkpt lat="28.4182" lon="-16.374"><ele>1020</ele></trkpt>
+    <trkpt lat="28.424" lon="-16.3765"><ele>980</ele></trkpt>
+    <trkpt lat="28.4267" lon="-16.3822"><ele>1005</ele></trkpt>
+  </trkseg></trk>
+</gpx>

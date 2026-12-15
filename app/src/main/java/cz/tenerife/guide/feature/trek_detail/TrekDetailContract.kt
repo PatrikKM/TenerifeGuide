@@ -23,6 +23,7 @@ sealed interface TrekDetailUiEvent {
     data object OpenInMapyCom : TrekDetailUiEvent
     data object CopyMapyUrl : TrekDetailUiEvent
     data class OpenTitsaLine(val lineNumber: String) : TrekDetailUiEvent
+    data object DeleteCustomTrek : TrekDetailUiEvent
 }
 
 sealed interface TrekDetailUiEffect {
@@ -30,4 +31,6 @@ sealed interface TrekDetailUiEffect {
     data class OpenExternalUrl(val url: String) : TrekDetailUiEffect
     data class CopyUrlToClipboard(val url: String) : TrekDetailUiEffect
     data class NavigateToTitsaLine(val lineNumber: String) : TrekDetailUiEffect
+    data class CustomTrekDeleted(val trekName: String) : TrekDetailUiEffect
+    data class CustomTrekDeleteError(val message: String) : TrekDetailUiEffect
 }

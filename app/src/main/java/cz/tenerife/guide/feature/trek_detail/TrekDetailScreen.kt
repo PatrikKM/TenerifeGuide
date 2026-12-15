@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -26,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.DirectionsBus
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Favorite
@@ -110,6 +112,7 @@ fun TrekDetailRouteScreen(
     var pendingMapyUrlForInstallPrompt by remember { mutableStateOf<String?>(null) }
     var outsideTenerifeDistanceKm by remember { mutableStateOf<Int?>(null) }
     var gpsUnavailablePrompt by remember { mutableStateOf(false) }
+    var confirmDeleteCustomTrek by remember { mutableStateOf(false) }
 
     fun launchExternalUrl(url: String) {
         val intent = Intent(Intent.ACTION_VIEW, url.toUri())
@@ -198,6 +201,23 @@ fun TrekDetailRouteScreen(
                 is TrekDetailUiEffect.NavigateToTitsaLine -> {
                     onNavigateToTitsaLine(effect.lineNumber)
                 }
+
+                is TrekDetailUiEffect.CustomTrekDeleted -> {
+                    Toast.makeText(
+                        context,
+                        tr(
+                            language,
+                            "Trasa \"${effect.trekName}\" byla smazána.",
+                            "Trail \"${effect.trekName}\" was deleted."
+                        ),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    onNavigateBack()
+                }
+
+                is TrekDetailUiEffect.CustomTrekDeleteError -> {
+                    snackbarHostState.showSnackbar(effect.message)
+                }
             }
         }
     }
@@ -231,8 +251,56 @@ fun TrekDetailRouteScreen(
         onOpenPermitPortalClick = { portalUrl ->
             launchExternalUrl(portalUrl)
         },
+        onDeleteCustomTrekClick = {
+            confirmDeleteCustomTrek = true
+        },
         onEvent = viewModel::onEvent
     )
+
+    if (confirmDeleteCustomTrek) {
+        val currentName = (uiState as? TrekDetailUiState.Success)
+            ?.trek
+            ?.localizedName(language)
+            .orEmpty()
+        AlertDialog(
+            onDismissRequest = { confirmDeleteCustomTrek = false },
+            title = {
+                Text(
+                    text = tr(language, "Smazat vlastní trasu?", "Delete custom trail?"),
+                    style = MaterialTheme.typography.titleLarge
+                )
+            },
+            text = {
+                Text(
+                    text = tr(
+                        language,
+                        "Opravdu chcete trvale odstranit vlastní GPX trasu \"$currentName\" z tohoto zařízení?",
+                        "Permanently delete custom GPX trail \"$currentName\" from this device?"
+                    ),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        confirmDeleteCustomTrek = false
+                        viewModel.onEvent(TrekDetailUiEvent.DeleteCustomTrek)
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
+                    )
+                ) {
+                    Text(tr(language, "Smazat", "Delete"))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDeleteCustomTrek = false }) {
+                    Text(tr(language, "Zrušit", "Cancel"))
+                }
+            }
+        )
+    }
 
     pendingMapyUrlForInstallPrompt?.let { pendingUrl ->
         AlertDialog(
@@ -379,6 +447,7 @@ fun TrekDetailScreen(
     onRouteFromMyLocationClick: () -> Unit = {},
     onDownloadMapyComClick: () -> Unit = {},
     onOpenPermitPortalClick: (String) -> Unit = {},
+    onDeleteCustomTrekClick: () -> Unit = {},
     onEvent: (TrekDetailUiEvent) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -479,12 +548,20 @@ fun TrekDetailScreen(
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         DifficultyBadge(difficulty = trek.difficulty)
-                        trek.gpxSource?.let { source ->
+                        if (trek.isUserCustom) {
                             TrailCodeBadge(
-                                text = source,
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                text = tr("Vlastní GPX", "Custom GPX"),
+                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer
                             )
+                        } else {
+                            trek.gpxSource?.let { source ->
+                                TrailCodeBadge(
+                                    text = source,
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            }
                         }
                     }
 
@@ -594,6 +671,26 @@ fun TrekDetailScreen(
                     )
 
                     FieldWarningBox(warnings = trek.localizedFieldWarnings(language))
+
+                    if (trek.isUserCustom) {
+                        OutlinedButton(
+                            onClick = onDeleteCustomTrekClick,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = MaterialTheme.colorScheme.error
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.DeleteOutline,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(tr("Smazat vlastní trasu", "Delete custom trail"))
+                        }
+                    }
 
                     Spacer(modifier = Modifier.height(12.dp))
                 }

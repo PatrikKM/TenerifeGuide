@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "island": "Tenerife",
-  "updatedAt": "2026-12-13",
+  "updatedAt": "2026-12-15",
   "treks": [
     {
       "id": "anaga_pr_tf_08_full",
@@ -2944,6 +2944,1095 @@
         "Offline QR & ID: Zero mobile signal inside the gorge — keep offline copies of permit, boat ticket, and passport/ID."
       ],
       "permitNoteEn": "WARNING: Paid permit via caminobarrancodemasca.com + mandatory pre-booked boat ticket to Los Gigantes required, arrive by TITSA bus (355) only, sturdy hiking boots, offline QR code & ID."
+    },
+    {
+      "id": "sc_north_pr_tf_25_1_las_raices",
+      "name": "PR-TF 25.1: Rekreační okruh Las Raíces (La Esperanza)",
+      "trailCode": "PR-TF 25.1",
+      "region": "SANTA_CRUZ_NORTH",
+      "routeType": "LOOP",
+      "distanceKm": 5.4,
+      "elevationGainM": 330,
+      "estimatedDurationMinutes": 130,
+      "difficulty": "EASY",
+      "startPointName": "Área Recreativa Las Raíces (La Esperanza)",
+      "endPointName": "Área Recreativa Las Raíces (okruh)",
+      "titsaBusLines": [],
+      "titsaAccessible": false,
+      "titsaAccessNotes": "Přímo do lesoparku Las Raíces pravidelná linka TITSA nezajíždí; využijte tramvaj/linky 014 nebo 015 mezi Santa Cruz a La Lagunou a dále místní spoj či auto směrem na La Esperanza.",
+      "description": "Příjemný borový okruh v lesích Monte de La Esperanza kousek nad Santa Cruz a La Lagunou. Cesta vede pod vzrostlými kanárskými borovicemi kolem Montaña Chica s výhledy na údolí Güímar.",
+      "fieldWarnings": [
+        "Nadmořská výška kolem 1 000 m: i když je u pobřeží teplo, v lese nad Santa Cruz bývá chladno a mlhavo.",
+        "Značení PR-TF 25.1 sleduje široké lesní cesty vhodné i pro méně zkušené turisty."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/pr_tf_25_1.gpx",
+      "coordinates": {
+        "start": {
+          "latitude": 28.4267,
+          "longitude": -16.3822
+        },
+        "end": {
+          "latitude": 28.4267,
+          "longitude": -16.3822
+        },
+        "waypoints": [
+          {
+            "latitude": 28.422,
+            "longitude": -16.386
+          },
+          {
+            "latitude": 28.4168,
+            "longitude": -16.3812
+          },
+          {
+            "latitude": 28.4182,
+            "longitude": -16.374
+          },
+          {
+            "latitude": 28.424,
+            "longitude": -16.3765
+          }
+        ]
+      },
+      "nameEn": "PR-TF 25.1: Las Raíces Forest Loop (La Esperanza)",
+      "startPointNameEn": "Las Raíces Recreational Area (La Esperanza)",
+      "endPointNameEn": "Las Raíces Recreational Area (loop)",
+      "titsaAccessNotesEn": "No direct regular TITSA route enters Las Raíces forest area; take lines 014 or 015 between Santa Cruz and La Laguna and continue uphill toward La Esperanza.",
+      "descriptionEn": "Pleasant pine-forest loop in Monte de La Esperanza above Santa Cruz and La Laguna, winding beneath tall Canary Island pines past Montaña Chica with views over the Güímar valley.",
+      "fieldWarningsEn": [
+        "Around 1,000 m elevation: cool temperatures and Trade Wind mist are common even on warm coastal days.",
+        "Follow white-yellow PR-TF 25.1 markers along wide shaded forest tracks."
+      ]
+    },
+    {
+      "id": "sc_north_malpais_de_guimar",
+      "name": "Malpaís de Güímar: Sopečný okruh k pobřeží",
+      "trailCode": "SL-TF · Malpaís",
+      "region": "SANTA_CRUZ_NORTH",
+      "routeType": "LOOP",
+      "distanceKm": 6.8,
+      "elevationGainM": 165,
+      "estimatedDurationMinutes": 140,
+      "difficulty": "EASY",
+      "startPointName": "El Puertito de Güímar (vstup do rezervace)",
+      "endPointName": "El Puertito de Güímar (okruh)",
+      "titsaBusLines": [
+        "120",
+        "121",
+        "128"
+      ],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Ze Santa Cruz jezdí autobusy TITSA 120 a 121 směrem na Güímar / Puertito de Güímar; místní spoj 128 obsluhuje údolí Güímar.",
+      "description": "Unikátní lávové pole na východním pobřeží mezi Santa Cruz a Candelarií/Güímarem. Trasa obkružuje sopečný kužel Montaña Grande mezi sukulentními pryšci a tabaibami až k oceánu.",
+      "fieldWarnings": [
+        "Přírodní rezervace: choďte výhradně po vyznačených stezkách a nevstupujte na křehké lišejníky na lávě.",
+        "Prakticky nulový stín a ostrý lávový povrch – vezměte pevnou obuv, pokrývku hlavy a dostatek vody."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/malpais_guimar.gpx",
+      "coordinates": {
+        "start": {
+          "latitude": 28.3017,
+          "longitude": -16.3775
+        },
+        "end": {
+          "latitude": 28.3017,
+          "longitude": -16.3775
+        },
+        "waypoints": [
+          {
+            "latitude": 28.3095,
+            "longitude": -16.3742
+          },
+          {
+            "latitude": 28.3168,
+            "longitude": -16.3688
+          },
+          {
+            "latitude": 28.315,
+            "longitude": -16.3635
+          },
+          {
+            "latitude": 28.3065,
+            "longitude": -16.3665
+          }
+        ]
+      },
+      "nameEn": "Malpaís de Güímar: Volcanic Reserve Coastal Loop",
+      "startPointNameEn": "El Puertito de Güímar (Reserve Entrance)",
+      "endPointNameEn": "El Puertito de Güímar (loop)",
+      "titsaAccessNotesEn": "From Santa Cruz, TITSA lines 120 and 121 head south toward Güímar / El Puertito; local line 128 connects Güímar and Candelaria.",
+      "descriptionEn": "Unique coastal lava field reserve between Santa Cruz and Güímar, circling the Montaña Grande cinder cone through endemic euphorbia scrub along the Atlantic shoreline.",
+      "fieldWarningsEn": [
+        "Special Nature Reserve: stay strictly on marked trails to protect fragile volcanic lichens.",
+        "No shade and abrasive basalt rock — bring sturdy shoes, sun protection, and plenty of water."
+      ]
+    },
+    {
+      "id": "sc_north_barranco_de_badajoz",
+      "name": "Barranco de Badajoz: Kaňonem nad Güímarem",
+      "trailCode": "PR-TF · Badajoz",
+      "region": "SANTA_CRUZ_NORTH",
+      "routeType": "LOOP",
+      "distanceKm": 6.5,
+      "elevationGainM": 340,
+      "estimatedDurationMinutes": 160,
+      "difficulty": "MODERATE",
+      "startPointName": "Vstup do Barranco de Badajoz (Güímar)",
+      "endPointName": "Vstup do Barranco de Badajoz (návrat stejnou cestou)",
+      "titsaBusLines": [
+        "120",
+        "121",
+        "128"
+      ],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Do centra Güímaru jedou linky 120, 121 ze Santa Cruz a 128 z Candelarie; od zastávky čeká asi 3 km výstup nebo krátká jízda taxi k ústí kaňonu.",
+      "description": "Dramatická rokle s vysokými kolmými skalními stěnami a starými vodními galeriemi na jihovýchodní straně ostrova. Trasa vede dnem kaňonu mezi endemickou květenou k historické čerpací stanici vody.",
+      "fieldWarnings": [
+        "Nevstupujte do bočních vodních štol a chraňte si hlavu v místech s možným pádem drobného kamení.",
+        "Za silných dešťů hrozí rozvodnění řečiště – v dešti túru nechoďte."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/barranco_de_badajoz.gpx",
+      "coordinates": {
+        "start": {
+          "latitude": 28.3036,
+          "longitude": -16.4342
+        },
+        "end": {
+          "latitude": 28.3036,
+          "longitude": -16.4342
+        },
+        "waypoints": [
+          {
+            "latitude": 28.3055,
+            "longitude": -16.4415
+          },
+          {
+            "latitude": 28.3075,
+            "longitude": -16.449
+          },
+          {
+            "latitude": 28.3095,
+            "longitude": -16.456
+          },
+          {
+            "latitude": 28.3075,
+            "longitude": -16.449
+          }
+        ]
+      },
+      "nameEn": "Barranco de Badajoz: Güímar Canyon Trail",
+      "startPointNameEn": "Barranco de Badajoz Trailhead (Güímar)",
+      "endPointNameEn": "Barranco de Badajoz Trailhead (out-and-back)",
+      "titsaAccessNotesEn": "Buses 120 and 121 from Santa Cruz or 128 from Candelaria reach Güímar town center, roughly 3 km below the canyon entrance.",
+      "descriptionEn": "Dramatic steep-walled gorge with old volcanic water galleries in the Güímar valley, following the canyon bed lined with endemic Canary flora.",
+      "fieldWarningsEn": [
+        "Do not enter abandoned water tunnels and beware of occasional loose rocks along cliff walls.",
+        "Avoid entering the canyon during heavy rainfall due to flash-runoff risk."
+      ]
+    },
+    {
+      "id": "sc_north_pr_tf_35_la_caldera",
+      "name": "PR-TF 35: La Caldera – Mamio (vavřínový okruh nad Orotavou)",
+      "trailCode": "PR-TF 35",
+      "region": "SANTA_CRUZ_NORTH",
+      "routeType": "LOOP",
+      "distanceKm": 5.7,
+      "elevationGainM": 285,
+      "estimatedDurationMinutes": 135,
+      "difficulty": "EASY",
+      "startPointName": "Área Recreativa La Caldera (Aguamansa)",
+      "endPointName": "Área Recreativa La Caldera (okruh)",
+      "titsaBusLines": [
+        "345",
+        "348"
+      ],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Linka TITSA 345 z Puerto de la Cruz / La Orotavy jede přímo na La Caldera / Aguamansa; linka 348 projíždí kolem při cestě na Teide.",
+      "description": "Zelený okruh v horní části údolí La Orotava propojující vavřínový a vřesovcový porost monteverde s borovým lesem a vodními kanály u Mamia.",
+      "fieldWarnings": [
+        "V oblasti pasátových mraků bývají kořeny a kámen kluzké.",
+        "Vezměte si vrstvu navíc – nad 1 100 m mívá les výrazně nižší teplotu než pobřeží Puerto de la Cruz."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/pr_tf_35.gpx",
+      "coordinates": {
+        "start": {
+          "latitude": 28.3614,
+          "longitude": -16.4986
+        },
+        "end": {
+          "latitude": 28.3614,
+          "longitude": -16.4986
+        },
+        "waypoints": [
+          {
+            "latitude": 28.3562,
+            "longitude": -16.4952
+          },
+          {
+            "latitude": 28.3522,
+            "longitude": -16.4895
+          },
+          {
+            "latitude": 28.3565,
+            "longitude": -16.482
+          },
+          {
+            "latitude": 28.3632,
+            "longitude": -16.489
+          }
+        ]
+      },
+      "nameEn": "PR-TF 35: La Caldera – Mamio Forest Loop (La Orotava)",
+      "startPointNameEn": "La Caldera Recreational Area (Aguamansa)",
+      "endPointNameEn": "La Caldera Recreational Area (loop)",
+      "titsaAccessNotesEn": "TITSA bus 345 from Puerto de la Cruz and La Orotava serves La Caldera / Aguamansa directly; line 348 passes nearby toward Teide.",
+      "descriptionEn": "Lush circular hike in upper La Orotava valley weaving through monteverde laurel-heather forest, Canary pines, and historic water channels near Mamio.",
+      "fieldWarningsEn": [
+        "Roots and stones can be slick under Trade Wind cloud moisture.",
+        "Bring an extra layer — forest temperatures above 1,100 m are much cooler than the coast."
+      ]
+    },
+    {
+      "id": "sc_north_rambla_de_castro",
+      "name": "Rambla de Castro: Pobřežní stezka palmami (Los Realejos)",
+      "trailCode": "SL-TF · Castro",
+      "region": "SANTA_CRUZ_NORTH",
+      "routeType": "ONE_WAY",
+      "distanceKm": 4.8,
+      "elevationGainM": 135,
+      "estimatedDurationMinutes": 110,
+      "difficulty": "EASY",
+      "startPointName": "Mirador de San Pedro (Los Realejos)",
+      "endPointName": "Playa de Los Roques / Punta Brava (Puerto de la Cruz)",
+      "titsaBusLines": [
+        "352",
+        "354",
+        "363"
+      ],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Linky 354 a 363 zastavují na Mirador de San Pedro (Los Realejos); zpět z Punta Brava / Puerto de la Cruz jezdí spoje 352, 354 i 363.",
+      "description": "Jedna z nejhezčích pobřežních procházek severního pobřeží nad útesy Atlantiku, mezi háji kanárských palem, historickou haciendou de Castro, vodní pumpou Gordejuela a pevností San Fernando.",
+      "fieldWarnings": [
+        "Stezka je snadná, ale místy vede nad srázy – dbejte zvýšené opatrnosti na vyhlídkách s dětmi.",
+        "Zřícenina Gordejuela je nepřístupná dovnitř kvůli statice – obdivujte ji jen z bezpečné stezky."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/rambla_de_castro.gpx",
+      "coordinates": {
+        "start": {
+          "latitude": 28.3932,
+          "longitude": -16.5974
+        },
+        "end": {
+          "latitude": 28.4046,
+          "longitude": -16.5702
+        },
+        "waypoints": [
+          {
+            "latitude": 28.3956,
+            "longitude": -16.59
+          },
+          {
+            "latitude": 28.3978,
+            "longitude": -16.5832
+          },
+          {
+            "latitude": 28.3996,
+            "longitude": -16.5772
+          }
+        ]
+      },
+      "nameEn": "Rambla de Castro: Coastal Palm & Cliff Trail (Los Realejos)",
+      "startPointNameEn": "Mirador de San Pedro Viewpoint (Los Realejos)",
+      "endPointNameEn": "Playa de Los Roques / Punta Brava (Puerto de la Cruz)",
+      "titsaAccessNotesEn": "Buses 354 and 363 stop at Mirador de San Pedro; return from Punta Brava / Puerto de la Cruz via 352, 354, or 363.",
+      "descriptionEn": "Scenic north-coast cliffside trail overlooking the Atlantic Ocean through wild Canary palm groves, past historic Hacienda de Castro, Gordejuela water elevator ruins, and Fort San Fernando.",
+      "fieldWarningsEn": [
+        "Easy trail overall, but keep away from unfenced cliff edges at coastal viewpoints.",
+        "Do not enter the unstable Gordejuela ruins; view them from the marked footpath."
+      ]
+    },
+    {
+      "id": "teide_alto_de_guajara",
+      "name": "PNT 15 / okruh: Výstup na Alto de Guajara (2 718 m)",
+      "trailCode": "PNT 15 · Guajara",
+      "region": "TEIDE",
+      "routeType": "LOOP",
+      "distanceKm": 11.2,
+      "elevationGainM": 590,
+      "estimatedDurationMinutes": 255,
+      "difficulty": "HARD",
+      "startPointName": "Parador de Las Cañadas (NP Teide)",
+      "endPointName": "Parador de Las Cañadas (okruh přes Degollada de Guajara)",
+      "titsaBusLines": [
+        "342",
+        "348"
+      ],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Přímo u hotelu Parador de Las Cañadas staví ranní/odpolední linky 342 (z Costa Adeje / Vilafloru) a 348 (z Puerto de la Cruz).",
+      "description": "Klasický hřebenový výstup na nejvyšší horu obvodového valu kaldery Las Cañadas (2 718 m) bez nutnosti jakéhokoli povolení, s panoramatem celé náhorní plošiny i sousedních ostrovů.",
+      "fieldWarnings": [
+        "Nadmořská výška přes 2 700 m: vysoké UV záření, chladný vítr a nutnost alespoň 2 litrů vody.",
+        "Výstup přes sopečnou suť vyžaduje pevnou kotníkovou obuv a opatrnost při sestupu k Degollada de Ucanca."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/alto_de_guajara.gpx",
+      "coordinates": {
+        "start": {
+          "latitude": 28.2238,
+          "longitude": -16.6269
+        },
+        "end": {
+          "latitude": 28.2238,
+          "longitude": -16.6269
+        },
+        "waypoints": [
+          {
+            "latitude": 28.2231,
+            "longitude": -16.6155
+          },
+          {
+            "latitude": 28.2228,
+            "longitude": -16.6097
+          },
+          {
+            "latitude": 28.2145,
+            "longitude": -16.6111
+          },
+          {
+            "latitude": 28.2121,
+            "longitude": -16.6225
+          },
+          {
+            "latitude": 28.2185,
+            "longitude": -16.6262
+          }
+        ]
+      },
+      "nameEn": "PNT 15 / Loop: Alto de Guajara Summit (2,718 m)",
+      "startPointNameEn": "Parador de Las Cañadas (Teide NP)",
+      "endPointNameEn": "Parador de Las Cañadas (loop via Degollada de Guajara)",
+      "titsaAccessNotesEn": "Both TITSA line 342 (from Costa Adeje / Vilaflor) and line 348 (from Puerto de la Cruz) stop directly at Parador de Las Cañadas.",
+      "descriptionEn": "Classic permit-free climb to the highest summit on the Las Cañadas caldera rim (2,718 m), offering sweeping views across the entire volcanic basin and neighboring islands.",
+      "fieldWarningsEn": [
+        "Altitude exceeds 2,700 m: strong UV, cold summit wind, and at least 2 L of water required.",
+        "Loose volcanic scree near the rim calls for ankle-supporting boots and careful footing."
+      ]
+    },
+    {
+      "id": "teide_pnt_13_samara",
+      "name": "NP Teide – PNT 13: Montaña Sámara (okruh lávovými kužely)",
+      "trailCode": "PNT 13",
+      "region": "TEIDE",
+      "routeType": "LOOP",
+      "distanceKm": 5.1,
+      "elevationGainM": 280,
+      "estimatedDurationMinutes": 125,
+      "difficulty": "EASY",
+      "startPointName": "Mirador de Sámara (silnice TF-38)",
+      "endPointName": "Mirador de Sámara (okruh)",
+      "titsaBusLines": [],
+      "titsaAccessible": false,
+      "titsaAccessNotes": "Po silnici TF-38 pravidelné linky TITSA nejezdí – nejbližší zastávky jsou na silnici TF-21 u Boca Tauce (linka 342) nebo v Chío (linka 460).",
+      "description": "Jedna z nejpůsobivějších krátkých tras západní části NP Teide. Okruh obepíná sopečný kráter Sámara přes černá pole lapilli, řídké kanárské borovice a výhledy na La Gomeru.",
+      "fieldWarnings": [
+        "Větrné sedlo v nadmořské výšce ~1 900 m: mějte větrovku i za slunečného počasí.",
+        "Při odbočce PNT 13.1 na vrchol kráteru držte trasu na vyznačeném picónovém chodníku."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/pnt_13_samara.gpx",
+      "coordinates": {
+        "start": {
+          "latitude": 28.2345,
+          "longitude": -16.7165
+        },
+        "end": {
+          "latitude": 28.2345,
+          "longitude": -16.7165
+        },
+        "waypoints": [
+          {
+            "latitude": 28.2382,
+            "longitude": -16.7118
+          },
+          {
+            "latitude": 28.2414,
+            "longitude": -16.7052
+          },
+          {
+            "latitude": 28.2375,
+            "longitude": -16.7018
+          },
+          {
+            "latitude": 28.2328,
+            "longitude": -16.7072
+          }
+        ]
+      },
+      "nameEn": "Teide NP – PNT 13: Montaña Sámara Lava Cones Loop",
+      "startPointNameEn": "Mirador de Sámara Trailhead (TF-38 road)",
+      "endPointNameEn": "Mirador de Sámara Trailhead (loop)",
+      "titsaAccessNotesEn": "No regular TITSA bus runs along TF-38; nearest bus access is at Boca Tauce (line 342) or Chío (line 460).",
+      "descriptionEn": "One of the most photogenic shorter hikes in western Teide National Park, looping around the Montaña Sámara cinder cone over black lapilli fields and lone pines toward La Gomera.",
+      "fieldWarningsEn": [
+        "Exposed ridge around 1,900 m: carry a windbreaker even in clear sunshine.",
+        "Stay on the marked volcanic gravel path on the crater rim spur."
+      ]
+    },
+    {
+      "id": "teide_vilaflor_pino_gordo_ifonche_imoque",
+      "name": "Vilaflor – Pino Gordo – Ifonche – Roque Imoque",
+      "trailCode": "PR-TF · Vilaflor",
+      "region": "TEIDE",
+      "routeType": "ONE_WAY",
+      "distanceKm": 12.6,
+      "elevationGainM": 490,
+      "estimatedDurationMinutes": 270,
+      "difficulty": "MODERATE",
+      "startPointName": "Vilaflor de Chasna / El Pino Gordo",
+      "endPointName": "Ifonche – vyhlídka Roque Imoque",
+      "titsaBusLines": [
+        "342",
+        "474",
+        "482"
+      ],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Do Vilafloru jezdí linky TITSA 482 (z Los Cristianos / Arony), 474 (z Granadilly) a 342 (směr Teide). Z Ifonche je nejbližší pěší sestup nebo taxi směrem na Aronu (480/482).",
+      "description": "Rozmanitá jihozápadní hřebenová trasa od legendární obří borovice Pino Gordo nad Vilaflorem přes staré královské stezky a borové hvozdy do venkovské oblasti Ifonche s výhledem na skalní věž Roque Imoque.",
+      "fieldWarnings": [
+        "Jednosměrný přechod – předem si naplánujte návrat z Ifonche nebo s sebou mějte časovou rezervu pro sestup do Arony.",
+        "Slunce v borových lesích na jižních svazích bývá ostré; na trase není veřejný zdroj vody."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/vilaflor_ifonche_imoque.gpx",
+      "coordinates": {
+        "start": {
+          "latitude": 28.1589,
+          "longitude": -16.6361
+        },
+        "end": {
+          "latitude": 28.1338,
+          "longitude": -16.6975
+        },
+        "waypoints": [
+          {
+            "latitude": 28.1631,
+            "longitude": -16.6352
+          },
+          {
+            "latitude": 28.1575,
+            "longitude": -16.654
+          },
+          {
+            "latitude": 28.151,
+            "longitude": -16.673
+          },
+          {
+            "latitude": 28.1462,
+            "longitude": -16.688
+          }
+        ]
+      },
+      "nameEn": "Vilaflor – Pino Gordo – Ifonche – Roque Imoque",
+      "startPointNameEn": "Vilaflor de Chasna / El Pino Gordo",
+      "endPointNameEn": "Ifonche – Roque Imoque Viewpoint",
+      "titsaAccessNotesEn": "Vilaflor is served by TITSA lines 482 (from Los Cristianos / Arona), 474 (from Granadilla), and 342 (toward Teide). From Ifonche, descend toward Arona bus stops (480/482) or arrange a taxi.",
+      "descriptionEn": "Scenic southwest mountain traverse starting near the giant Canary pine El Pino Gordo above Vilaflor, crossing royal cobbled trails and pine forests to rural Ifonche and rocky Roque Imoque.",
+      "fieldWarningsEn": [
+        "Point-to-point traverse — plan return transport from Ifonche or allow extra time to hike down to Arona.",
+        "No public drinking water along the forest stretch; carry sufficient fluids."
+      ]
+    },
+    {
+      "id": "teide_pr_tf_83_altos_granadilla",
+      "name": "PR-TF 83: Cruz de Tea – Altos de Granadilla (nad Vilaflorem)",
+      "trailCode": "PR-TF 83",
+      "region": "TEIDE",
+      "routeType": "ONE_WAY",
+      "distanceKm": 8.1,
+      "elevationGainM": 1060,
+      "estimatedDurationMinutes": 240,
+      "difficulty": "HARD",
+      "startPointName": "Cruz de Tea (Granadilla de Abona)",
+      "endPointName": "Altos de Granadilla / napojení na PR-TF 72 (Los Escurriales)",
+      "titsaBusLines": [
+        "408",
+        "416",
+        "474"
+      ],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Do Granadilly jezdí linky 408, 416 a 474; dále směrem k Cruz de Tea a Vilafloru navazuje linka 474 nebo místní spoje.",
+      "description": "Výživný výstup po historické Camino Real Madre del Agua z jižních teras u Cruz de Tea strmě vzhůru přes borové lesy Corona Forestal k hřebenovým partiím nedaleko Paisaje Lunar.",
+      "fieldWarnings": [
+        "Téměř nepřetržité stoupání přes 1 000 výškových metrů – nenechávejte start na pozdní odpoledne.",
+        "V horní části lze trasu napojit na okruh PR-TF 72 zpět dolů do Vilafloru (bus 342/474/482)."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/pr_tf_83.gpx",
+      "coordinates": {
+        "start": {
+          "latitude": 28.1494,
+          "longitude": -16.6122
+        },
+        "end": {
+          "latitude": 28.1985,
+          "longitude": -16.6215
+        },
+        "waypoints": [
+          {
+            "latitude": 28.161,
+            "longitude": -16.6138
+          },
+          {
+            "latitude": 28.1735,
+            "longitude": -16.6162
+          },
+          {
+            "latitude": 28.1855,
+            "longitude": -16.6188
+          }
+        ]
+      },
+      "nameEn": "PR-TF 83: Cruz de Tea – Altos de Granadilla (Corona Forestal)",
+      "startPointNameEn": "Cruz de Tea (Granadilla de Abona)",
+      "endPointNameEn": "Altos de Granadilla / PR-TF 72 junction (Los Escurriales)",
+      "titsaAccessNotesEn": "Reach Granadilla de Abona via TITSA lines 408, 416, or 474; line 474 continues along the upper mountain road toward Vilaflor.",
+      "descriptionEn": "Challenging historic climb via Camino Real Madre del Agua from Cruz de Tea straight up into the Corona Forestal pine belt toward the pumice ridges near Paisaje Lunar.",
+      "fieldWarningsEn": [
+        "Sustained >1,000 m ascent — start early with plenty of water.",
+        "At the upper junction you can link into PR-TF 72 to descend into Vilaflor (buses 342/474/482)."
+      ]
+    },
+    {
+      "id": "south_montana_roja_el_medano",
+      "name": "El Médano – Montaña Roja – La Tejita (pobřežní okruh)",
+      "trailCode": "SL-TF · Roja",
+      "region": "SOUTH_MEDANO",
+      "routeType": "LOOP",
+      "distanceKm": 6.4,
+      "elevationGainM": 175,
+      "estimatedDurationMinutes": 130,
+      "difficulty": "EASY",
+      "startPointName": "El Médano (promenáda u zátoky Playa Chica)",
+      "endPointName": "El Médano (okruh přes Montaña Roja a Playa de La Tejita)",
+      "titsaBusLines": [
+        "408",
+        "410",
+        "411",
+        "470"
+      ],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Do centra El Médana jezdí autobusy 408 a 410 (z Granadilly / San Isidra), 411 (okruh La Tejita – Montaña Roja) a 470 (z Los Cristianos).",
+      "description": "Vyhlídkový výstup na sopečný kužel Montaña Roja (171 m) přímo u El Médana s návratem přes písečné duny rezervace a zlatou pláž Playa de La Tejita.",
+      "fieldWarnings": [
+        "Přírodní rezervace Montaña Roja: choďte pouze po dřevěných chodnících a vymezené stezce (ochrana hnízdících ptáků).",
+        "V oblasti El Médana fouká silný pasát – vezměte si brýle proti písku a stabilní obuv na kluzký sypký tuf pod vrcholem."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/montana_roja_medano.gpx",
+      "coordinates": {
+        "start": {
+          "latitude": 28.0448,
+          "longitude": -16.5364
+        },
+        "end": {
+          "latitude": 28.0448,
+          "longitude": -16.5364
+        },
+        "waypoints": [
+          {
+            "latitude": 28.0392,
+            "longitude": -16.5418
+          },
+          {
+            "latitude": 28.0335,
+            "longitude": -16.5468
+          },
+          {
+            "latitude": 28.0297,
+            "longitude": -16.5494
+          },
+          {
+            "latitude": 28.0332,
+            "longitude": -16.5568
+          },
+          {
+            "latitude": 28.0395,
+            "longitude": -16.548
+          }
+        ]
+      },
+      "nameEn": "El Médano – Montaña Roja – La Tejita Coastal Loop",
+      "startPointNameEn": "El Médano (Playa Chica waterfront promenade)",
+      "endPointNameEn": "El Médano (loop via Montaña Roja and La Tejita Beach)",
+      "titsaAccessNotesEn": "El Médano is directly connected by TITSA buses 408 & 410 (Granadilla / San Isidro), 411 (La Tejita – Montaña Roja), and 470 (Los Cristianos).",
+      "descriptionEn": "Iconic climb up the reddish Montaña Roja volcanic cone (171 m) next to El Médano, returning past protected coastal dunes and sweeping Playa de La Tejita beach.",
+      "fieldWarningsEn": [
+        "Montaña Roja Special Reserve: stick strictly to boardwalks and marked footpaths to protect ground-nesting birds.",
+        "El Médano is famously windy; loose volcanic tuff near the summit can be slippery."
+      ]
+    },
+    {
+      "id": "south_montana_pelada_el_medano",
+      "name": "El Médano – Kráter Montaña Pelada (přírodní památka)",
+      "trailCode": "SL-TF · Pelada",
+      "region": "SOUTH_MEDANO",
+      "routeType": "LOOP",
+      "distanceKm": 4.9,
+      "elevationGainM": 130,
+      "estimatedDurationMinutes": 100,
+      "difficulty": "EASY",
+      "startPointName": "Playa de La Pelada / severní okraj El Médana",
+      "endPointName": "Playa de La Pelada (okruh po hraně kráteru)",
+      "titsaBusLines": [
+        "408",
+        "410",
+        "470"
+      ],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Z autobusové zastávky v El Médanu (linky 408, 410, 470) dojdete po pobřežní stezce k úpatí Montaña Pelada za 15 minut.",
+      "description": "Klidný pobřežní okruh kolem širokého sopečného tufového kráteru Montaña Pelada severně od El Médana s útesovými zátokami a starými pobřežními bunkry.",
+      "fieldWarnings": [
+        "Chráněná přírodní památka bez stromů a vody – vezměte pokrývku hlavy a opalovací krém.",
+        "Silné nárazy větru na severní hraně kráteru."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/montana_pelada_medano.gpx",
+      "coordinates": {
+        "start": {
+          "latitude": 28.0558,
+          "longitude": -16.5295
+        },
+        "end": {
+          "latitude": 28.0558,
+          "longitude": -16.5295
+        },
+        "waypoints": [
+          {
+            "latitude": 28.0608,
+            "longitude": -16.5255
+          },
+          {
+            "latitude": 28.0668,
+            "longitude": -16.521
+          },
+          {
+            "latitude": 28.0672,
+            "longitude": -16.5168
+          },
+          {
+            "latitude": 28.0618,
+            "longitude": -16.5175
+          }
+        ]
+      },
+      "nameEn": "El Médano – Montaña Pelada Coastal Crater Loop",
+      "startPointNameEn": "Playa de La Pelada / North El Médano",
+      "endPointNameEn": "Playa de La Pelada (crater rim loop)",
+      "titsaAccessNotesEn": "From El Médano bus stops (lines 408, 410, 470), walk north along the coastal boardwalk for 15 minutes to the Montaña Pelada trailhead.",
+      "descriptionEn": "Relaxed coastal loop circling the wide pale-tuff volcanic crater of Montaña Pelada north of El Médano, passing quiet cliff coves and historic coastal bunkers.",
+      "fieldWarningsEn": [
+        "Zero shade and no water services — bring sun protection and water.",
+        "Expect gusty coastal winds along the northern crater rim."
+      ]
+    },
+    {
+      "id": "south_roque_del_conde",
+      "name": "Arona (Vento) – Roque del Conde (stolová hora 1 001 m)",
+      "trailCode": "SL-TF · Conde",
+      "region": "SOUTH_MEDANO",
+      "routeType": "LOOP",
+      "distanceKm": 5.4,
+      "elevationGainM": 430,
+      "estimatedDurationMinutes": 150,
+      "difficulty": "MODERATE",
+      "startPointName": "Vento (nad Aronou / Costa Adeje)",
+      "endPointName": "Vento (návrat stejnou cestou)",
+      "titsaBusLines": [
+        "480",
+        "482"
+      ],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Do Arony jezdí autobusy 480 a 482 z Los Cristianos; od náměstí v Aroně dojdete do Venta za cca 20 minut pěšky.",
+      "description": "Výstup na nejvýraznější plochou stolovou horu jihu Tenerife s výhledem na celé Costa Adeje, Los Cristianos i ostrov La Gomera.",
+      "fieldWarnings": [
+        "Závěrečný úsek na plošinu je strmý po sypkém kameni a je úplně bez stínu.",
+        "Vyrazte časně ráno před poledním žárem jihu Tenerife."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/roque_del_conde.gpx",
+      "coordinates": {
+        "start": {
+          "latitude": 28.0974,
+          "longitude": -16.6838
+        },
+        "end": {
+          "latitude": 28.0974,
+          "longitude": -16.6838
+        },
+        "waypoints": [
+          {
+            "latitude": 28.0998,
+            "longitude": -16.6888
+          },
+          {
+            "latitude": 28.1022,
+            "longitude": -16.6942
+          },
+          {
+            "latitude": 28.1041,
+            "longitude": -16.6987
+          },
+          {
+            "latitude": 28.1012,
+            "longitude": -16.6915
+          }
+        ]
+      },
+      "nameEn": "Arona (Vento) – Roque del Conde Plateau (1,001 m)",
+      "startPointNameEn": "Vento hamlet (above Arona / Costa Adeje)",
+      "endPointNameEn": "Vento hamlet (out-and-back)",
+      "titsaAccessNotesEn": "TITSA buses 480 and 482 run from Los Cristianos to Arona town, a 20-minute walk from the Vento trailhead.",
+      "descriptionEn": "Climb onto the dramatic flat-topped basalt mesa overlooking Costa Adeje, Los Cristianos, and La Gomera in southern Tenerife.",
+      "fieldWarningsEn": [
+        "Steep rocky ascent onto the plateau with zero shade.",
+        "Start early morning to avoid intense afternoon heat on the southern slopes."
+      ]
+    },
+    {
+      "id": "south_montana_de_guaza",
+      "name": "Los Cristianos – Montaña de Guaza (výhled na moře a přístav)",
+      "trailCode": "SL-TF · Guaza",
+      "region": "SOUTH_MEDANO",
+      "routeType": "LOOP",
+      "distanceKm": 5.8,
+      "elevationGainM": 410,
+      "estimatedDurationMinutes": 150,
+      "difficulty": "MODERATE",
+      "startPointName": "Los Cristianos (okraj u cesty pod Montaña de Guaza)",
+      "endPointName": "Los Cristianos (okruh přes náhorní plošinu Guaza)",
+      "titsaBusLines": [
+        "467",
+        "470",
+        "110",
+        "111"
+      ],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Do Los Cristianos jezdí dálkové linky 110/111 ze Santa Cruz a lokální linky 467 či 470 (z El Médana).",
+      "description": "Okruh přes mohutný sopečný masiv přímo mezi Los Cristianos a Palm-Mar s kolmými útesy spadajícími do Atlantiku a dvěma krátery na náhorní plošině.",
+      "fieldWarnings": [
+        "Úvodní výstup nad silnicí je kamenitý a strmý; útesové okraje nejsou ohrazené.",
+        "Chráněné území – nechoďte mimo vyšlapané pěšiny."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/montana_de_guaza.gpx",
+      "coordinates": {
+        "start": {
+          "latitude": 28.0468,
+          "longitude": -16.7105
+        },
+        "end": {
+          "latitude": 28.0468,
+          "longitude": -16.7105
+        },
+        "waypoints": [
+          {
+            "latitude": 28.0445,
+            "longitude": -16.7038
+          },
+          {
+            "latitude": 28.041,
+            "longitude": -16.6968
+          },
+          {
+            "latitude": 28.0355,
+            "longitude": -16.6952
+          },
+          {
+            "latitude": 28.0398,
+            "longitude": -16.703
+          }
+        ]
+      },
+      "nameEn": "Los Cristianos – Montaña de Guaza Cliff Loop",
+      "startPointNameEn": "Los Cristianos (Montaña de Guaza trailhead)",
+      "endPointNameEn": "Los Cristianos (loop via Guaza plateau)",
+      "titsaAccessNotesEn": "Frequent TITSA lines 110/111 (from Santa Cruz) and 467/470 (from El Médano) serve Los Cristianos station.",
+      "descriptionEn": "Loop hike across the imposing volcanic mesa separating Los Cristianos and Palm-Mar, featuring towering sea cliffs and double craters on top.",
+      "fieldWarningsEn": [
+        "Steep rocky initial ascent; cliff edges are completely unfenced.",
+        "Protected monument — stay on established trails."
+      ]
+    },
+    {
+      "id": "teno_punta_de_teno_faro",
+      "name": "Punta de Teno: Faro de Teno – Punta del Fraile (nejzápadnější cíp)",
+      "trailCode": "TENO-FARO",
+      "region": "TENO",
+      "routeType": "LOOP",
+      "distanceKm": 3.4,
+      "elevationGainM": 85,
+      "estimatedDurationMinutes": 80,
+      "difficulty": "EASY",
+      "startPointName": "Punta de Teno (točna autobusu TITSA 369)",
+      "endPointName": "Punta de Teno (okruh přes maják a vyhlídku na Los Gigantes)",
+      "titsaBusLines": [
+        "369"
+      ],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Příjezd po uzavřené silnici TF-445 výhradně autobusem TITSA 369 z Buenavista del Norte (vjezd soukromých aut je v hlavních časech zakázán).",
+      "description": "Nejzápadnější výspa celého Tenerife s ikonickým červenobílým majákem Faro de Teno, lávovým molem, dřevěnými vyhlídkami na útesy Los Gigantes a kaktusovým poloostrovem Punta del Fraile.",
+      "fieldWarnings": [
+        "Předem si ověřte odjezd posledního autobusu TITSA 369 zpět do Buenavisty.",
+        "U moře bývají silné vlny a ostrý atlantický vítr – nevstupujte na mokré lávové plotny u příboje."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/punta_de_teno_faro.gpx",
+      "coordinates": {
+        "start": {
+          "latitude": 28.3422,
+          "longitude": -16.9225
+        },
+        "end": {
+          "latitude": 28.3422,
+          "longitude": -16.9225
+        },
+        "waypoints": [
+          {
+            "latitude": 28.3444,
+            "longitude": -16.9234
+          },
+          {
+            "latitude": 28.3402,
+            "longitude": -16.9204
+          },
+          {
+            "latitude": 28.3388,
+            "longitude": -16.9178
+          },
+          {
+            "latitude": 28.3458,
+            "longitude": -16.9152
+          }
+        ]
+      },
+      "nameEn": "Punta de Teno: Lighthouse & Far West Coastal Loop",
+      "startPointNameEn": "Punta de Teno (TITSA 369 bus turnaround)",
+      "endPointNameEn": "Punta de Teno (loop past the lighthouse and Los Gigantes cliffs)",
+      "titsaAccessNotesEn": "Reached exclusively via TITSA bus 369 from Buenavista del Norte along restricted road TF-445 (private cars barred during daytime hours).",
+      "descriptionEn": "Walk Tenerife's dramatic westernmost headland around iconic red-and-white Faro de Teno lighthouse, volcanic cove, wooden cliff boardwalks facing Los Gigantes, and Punta del Fraile.",
+      "fieldWarningsEn": [
+        "Check the last TITSA 369 bus departure back to Buenavista before setting off.",
+        "Strong ocean swells and Atlantic gusts — stay clear of wet lava shelves near breaking waves."
+      ]
+    },
+    {
+      "id": "teno_pr_tf_43_1_san_jose_chinyero",
+      "name": "PR-TF 43.1: San José de Los Llanos – sopka Chinyero",
+      "trailCode": "PR-TF 43.1",
+      "region": "TENO",
+      "routeType": "ONE_WAY",
+      "distanceKm": 4.6,
+      "elevationGainM": 295,
+      "estimatedDurationMinutes": 110,
+      "difficulty": "EASY",
+      "startPointName": "San José de Los Llanos (El Tanque)",
+      "endPointName": "Napojení na PR-TF 43 pod sopkou Chinyero",
+      "titsaBusLines": [
+        "325",
+        "460"
+      ],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Do El Tanque / Santiago del Teide jezdí linky 325 a 460; na odbočku k San José de Los Llanos lze přestoupit nebo dojít z horní silnice TF-373.",
+      "description": "Krásná západní borová spojka od vesničky San José de Los Llanos lávovými poli k nejmladšímu kráteru Tenerife z erupce v roce 1909.",
+      "fieldWarnings": [
+        "Jednosměrný nástup k okruhu Chinyero – ideální pro návrat zpět do Santiago del Teide po PR-TF 43.3 (bus 325/460).",
+        "V zimě a na jaře bývá kolem 1 200 m chladno."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/pr_tf_43_1.gpx",
+      "coordinates": {
+        "start": {
+          "latitude": 28.3292,
+          "longitude": -16.7833
+        },
+        "end": {
+          "latitude": 28.294,
+          "longitude": -16.7688
+        },
+        "waypoints": [
+          {
+            "latitude": 28.3208,
+            "longitude": -16.7805
+          },
+          {
+            "latitude": 28.3118,
+            "longitude": -16.7768
+          },
+          {
+            "latitude": 28.3025,
+            "longitude": -16.7728
+          }
+        ]
+      },
+      "nameEn": "PR-TF 43.1: San José de Los Llanos – Chinyero Volcano",
+      "startPointNameEn": "San José de Los Llanos (El Tanque)",
+      "endPointNameEn": "PR-TF 43 junction near Chinyero Volcano",
+      "titsaAccessNotesEn": "TITSA lines 325 and 460 serve El Tanque and Santiago del Teide near the TF-373 mountain access to San José de Los Llanos.",
+      "descriptionEn": "Scenic pine-forest approach from San José de Los Llanos across volcanic lapilli fields toward Chinyero, site of Tenerife's 1909 eruption.",
+      "fieldWarningsEn": [
+        "Connector trail into the Chinyero loop — pair with PR-TF 43.3 down to Santiago del Teide (buses 325/460).",
+        "Cool highland temperatures around 1,200 m outside summer."
+      ]
+    },
+    {
+      "id": "teno_pr_tf_43_garachico_chinyero",
+      "name": "PR-TF 43: Garachico – Montaña Negra – Chinyero",
+      "trailCode": "PR-TF 43",
+      "region": "TENO",
+      "routeType": "ONE_WAY",
+      "distanceKm": 18.7,
+      "elevationGainM": 1810,
+      "estimatedDurationMinutes": 420,
+      "difficulty": "HARD",
+      "startPointName": "Garachico (pobřeží / náměstí)",
+      "endPointName": "Sopka Chinyero / Arenas Negras (PR-TF 43)",
+      "titsaBusLines": [
+        "363",
+        "325",
+        "460"
+      ],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Do Garachica jezdí přímo pobřežní linka TITSA 363 z Puerto de la Cruz a Icodu; zpět ze Santiago del Teide (napojení PR-TF 43.3) jezdí linky 325 a 460.",
+      "description": "Královský severozápadní přechod z historického přístavu Garachico (od hladiny oceánu) po stopách lávového proudu z roku 1706 vzhůru borovicemi kolem Arenas Negras až ke kráteru Chinyero.",
+      "fieldWarnings": [
+        "Extrémní převýšení přes 1 800 m při cestě do kopce – jen pro velmi dobře trénované turisty nebo jděte opačným směrem shora dolů.",
+        "Vezměte alespoň 3 litry vody, po cestě nad San Juan del Reparo nejsou obchody."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/pr_tf_43_garachico.gpx",
+      "coordinates": {
+        "start": {
+          "latitude": 28.3736,
+          "longitude": -16.7644
+        },
+        "end": {
+          "latitude": 28.2925,
+          "longitude": -16.7645
+        },
+        "waypoints": [
+          {
+            "latitude": 28.361,
+            "longitude": -16.7685
+          },
+          {
+            "latitude": 28.3465,
+            "longitude": -16.7712
+          },
+          {
+            "latitude": 28.328,
+            "longitude": -16.769
+          },
+          {
+            "latitude": 28.3095,
+            "longitude": -16.767
+          }
+        ]
+      },
+      "nameEn": "PR-TF 43: Garachico – Montaña Negra – Chinyero",
+      "startPointNameEn": "Garachico (coastal town center)",
+      "endPointNameEn": "Chinyero Volcano / Arenas Negras (PR-TF 43)",
+      "titsaAccessNotesEn": "Garachico is served directly by TITSA bus 363 from Puerto de la Cruz and Icod; return from Santiago del Teide via PR-TF 43.3 using lines 325 or 460.",
+      "descriptionEn": "Epic northwest climb from sea level in historic Garachico, tracing the 1706 lava flow uphill through Arenas Negras pine forests all the way to the Chinyero crater.",
+      "fieldWarningsEn": [
+        "Massive >1,800 m climb uphill — recommended only for fit hikers, or walk in reverse descending toward Garachico.",
+        "Carry at least 3 liters of water; no shops above San Juan del Reparo."
+      ]
+    },
+    {
+      "id": "los_gigantes_pr_tf_70_guia_boca_tauce",
+      "name": "PR-TF 70: Guía de Isora – Tágara – Boca Tauce",
+      "trailCode": "PR-TF 70",
+      "region": "LOS_GIGANTES",
+      "routeType": "ONE_WAY",
+      "distanceKm": 14.5,
+      "elevationGainM": 1620,
+      "estimatedDurationMinutes": 350,
+      "difficulty": "HARD",
+      "startPointName": "Guía de Isora (centrum)",
+      "endPointName": "Boca Tauce (hranice NP Teide, TF-21 / TF-38)",
+      "titsaBusLines": [
+        "462",
+        "460",
+        "342"
+      ],
+      "titsaAccessible": true,
+      "titsaAccessNotes": "Guía de Isora obsluhují linky 460 a 462 (ze Santiago del Teide / Los Gigantes / Costa Adeje); z Boca Tauce jede linka 342 dolů do Costa Adeje a Vilafloru.",
+      "description": "Výrazná západní výstupová trasa z městečka Guía de Isora borovým lesem kolem pramenů v Tágara přes staré kamenné cesty až na náhorní křižovatku Boca Tauce u okraje kaldery.",
+      "fieldWarnings": [
+        "Při výstupu nastoupáte přes 1 600 m do výšky 2 078 m; opačný směr z Boca Tauce dolů do Guía de Isora výrazně šetří síly.",
+        "Ověřte si předem odpolední odjezd spoje 342 z Boca Tauce."
+      ],
+      "permitFree": true,
+      "gpxSource": "Offline GPX",
+      "gpxFile": "gpx/pr_tf_70.gpx",
+      "coordinates": {
+        "start": {
+          "latitude": 28.2116,
+          "longitude": -16.7797
+        },
+        "end": {
+          "latitude": 28.2226,
+          "longitude": -16.6685
+        },
+        "waypoints": [
+          {
+            "latitude": 28.2178,
+            "longitude": -16.7685
+          },
+          {
+            "latitude": 28.2202,
+            "longitude": -16.7485
+          },
+          {
+            "latitude": 28.2215,
+            "longitude": -16.722
+          },
+          {
+            "latitude": 28.2222,
+            "longitude": -16.694
+          }
+        ]
+      },
+      "nameEn": "PR-TF 70: Guía de Isora – Tágara – Boca Tauce",
+      "startPointNameEn": "Guía de Isora (town center)",
+      "endPointNameEn": "Boca Tauce (Teide NP junction, TF-21 / TF-38)",
+      "titsaAccessNotesEn": "Guía de Isora is served by TITSA lines 460 and 462 (from Santiago del Teide / Los Gigantes / Costa Adeje); catch bus 342 from Boca Tauce back down toward Costa Adeje.",
+      "descriptionEn": "Grand western mountain route climbing from Guía de Isora through pine woodlands around Tágara up ancient stone paths to the Boca Tauce high-altitude crossroads.",
+      "fieldWarningsEn": [
+        "Climbing up gains over 1,600 m up to 2,078 m elevation; hiking downhill from Boca Tauce to Guía de Isora is much gentler.",
+        "Check afternoon departure times for TITSA line 342 from Boca Tauce in advance."
+      ]
     }
   ]
 }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>NP Teide – PNT 13: Montaña Sámara (okruh lávovými kužely)</name></metadata>
+  <trk><name>PNT 13</name><trkseg>
+    <trkpt lat="28.2345" lon="-16.7165"><ele>1875</ele></trkpt>
+    <trkpt lat="28.2382" lon="-16.7118"><ele>1935</ele></trkpt>
+    <trkpt lat="28.2414" lon="-16.7052"><ele>2060</ele></trkpt>
+    <trkpt lat="28.2375" lon="-16.7018"><ele>1990</ele></trkpt>
+    <trkpt lat="28.2328" lon="-16.7072"><ele>1920</ele></trkpt>
+    <trkpt lat="28.2345" lon="-16.7165"><ele>1875</ele></trkpt>
+  </trkseg></trk>
+</gpx>

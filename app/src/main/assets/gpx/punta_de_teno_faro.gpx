@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Punta de Teno: Faro de Teno – Punta del Fraile (nejzápadnější cíp)</name></metadata>
+  <trk><name>TENO-FARO</name><trkseg>
+    <trkpt lat="28.3422" lon="-16.9225"><ele>18</ele></trkpt>
+    <trkpt lat="28.3444" lon="-16.9234"><ele>22</ele></trkpt>
+    <trkpt lat="28.3402" lon="-16.9204"><ele>14</ele></trkpt>
+    <trkpt lat="28.3388" lon="-16.9178"><ele>28</ele></trkpt>
+    <trkpt lat="28.3458" lon="-16.9152"><ele>16</ele></trkpt>
+    <trkpt lat="28.3422" lon="-16.9225"><ele>18</ele></trkpt>
+  </trkseg></trk>
+</gpx>

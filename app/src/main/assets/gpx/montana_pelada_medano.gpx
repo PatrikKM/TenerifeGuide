@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>El Médano – Kráter Montaña Pelada (přírodní památka)</name></metadata>
+  <trk><name>SL-TF · Pelada</name><trkseg>
+    <trkpt lat="28.0558" lon="-16.5295"><ele>14</ele></trkpt>
+    <trkpt lat="28.0608" lon="-16.5255"><ele>42</ele></trkpt>
+    <trkpt lat="28.0668" lon="-16.521"><ele>88</ele></trkpt>
+    <trkpt lat="28.0672" lon="-16.5168"><ele>52</ele></trkpt>
+    <trkpt lat="28.0618" lon="-16.5175"><ele>22</ele></trkpt>
+    <trkpt lat="28.0558" lon="-16.5295"><ele>14</ele></trkpt>
+  </trkseg></trk>
+</gpx>

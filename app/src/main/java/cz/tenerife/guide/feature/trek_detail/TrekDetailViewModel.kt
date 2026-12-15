@@ -11,6 +11,7 @@ import cz.tenerife.guide.core.model.treks.TrekRepository
 import cz.tenerife.guide.core.navigation.TrekDetailRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -24,7 +25,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class TrekDetailViewModel @Inject constructor(
-    trekRepository: TrekRepository,
+    private val trekRepository: TrekRepository,
     private val userPreferencesRepository: TrekPreferencesRepository,
     private val buildMapyComUrl: BuildMapyComUrlUseCase,
     private val savedStateHandle: SavedStateHandle
@@ -32,6 +33,7 @@ class TrekDetailViewModel @Inject constructor(
 
     private val route: TrekDetailRoute = savedStateHandle.toRoute()
     private val trekId: String = route.trekId
+    private val isCustomDeleted = MutableStateFlow(false)
 
     private val autoNavigateOverride = savedStateHandle.getStateFlow<Boolean?>(
         key = KEY_AUTO_NAVIGATE,
@@ -55,10 +57,15 @@ class TrekDetailViewModel @Inject constructor(
     val uiState: StateFlow<TrekDetailUiState> = combine(
         trekRepository.observeTrekById(trekId),
         userPreferencesRepository.observePreferences(),
-        autoNavigateOverride
-    ) { trek, preferences, overrideNavigate ->
+        autoNavigateOverride,
+        isCustomDeleted
+    ) { trek, preferences, overrideNavigate, deleted ->
         if (trek == null) {
-            TrekDetailUiState.Error("Trasa s ID \"$trekId\" nebyla v offline katalogu nalezena.")
+            if (deleted) {
+                TrekDetailUiState.Loading
+            } else {
+                TrekDetailUiState.Error("Trasa s ID \"$trekId\" nebyla v offline katalogu nalezena.")
+            }
         } else {
             val autoNavigate = overrideNavigate ?: preferences.autoNavigateDefault
             val mapyUrl = buildMapyComUrl(
@@ -118,6 +125,28 @@ class TrekDetailViewModel @Inject constructor(
 
             is TrekDetailUiEvent.OpenTitsaLine -> {
                 _effects.tryEmit(TrekDetailUiEffect.NavigateToTitsaLine(event.lineNumber))
+            }
+
+            TrekDetailUiEvent.DeleteCustomTrek -> {
+                val current = uiState.value as? TrekDetailUiState.Success ?: return
+                if (!current.trek.isUserCustom) return
+                viewModelScope.launch {
+                    trekRepository.deleteCustomTrek(trekId)
+                        .onSuccess {
+                            isCustomDeleted.value = true
+                            if (current.isFavorite) {
+                                userPreferencesRepository.toggleFavorite(trekId)
+                            }
+                            _effects.tryEmit(TrekDetailUiEffect.CustomTrekDeleted(current.trek.name))
+                        }
+                        .onFailure { error ->
+                            _effects.tryEmit(
+                                TrekDetailUiEffect.CustomTrekDeleteError(
+                                    error.message ?: "Failed to delete custom trail."
+                                )
+                            )
+                        }
+                }
             }
         }
     }

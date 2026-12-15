@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>PR-TF 70: Guía de Isora – Tágara – Boca Tauce</name></metadata>
+  <trk><name>PR-TF 70</name><trkseg>
+    <trkpt lat="28.2116" lon="-16.7797"><ele>590</ele></trkpt>
+    <trkpt lat="28.2178" lon="-16.7685"><ele>860</ele></trkpt>
+    <trkpt lat="28.2202" lon="-16.7485"><ele>1180</ele></trkpt>
+    <trkpt lat="28.2215" lon="-16.722"><ele>1520</ele></trkpt>
+    <trkpt lat="28.2222" lon="-16.694"><ele>1840</ele></trkpt>
+    <trkpt lat="28.2226" lon="-16.6685"><ele>2065</ele></trkpt>
+  </trkseg></trk>
+</gpx>

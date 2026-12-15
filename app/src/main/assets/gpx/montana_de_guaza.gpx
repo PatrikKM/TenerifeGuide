@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Los Cristianos – Montaña de Guaza (výhled na moře a přístav)</name></metadata>
+  <trk><name>SL-TF · Guaza</name><trkseg>
+    <trkpt lat="28.0468" lon="-16.7105"><ele>45</ele></trkpt>
+    <trkpt lat="28.0445" lon="-16.7038"><ele>195</ele></trkpt>
+    <trkpt lat="28.041" lon="-16.6968"><ele>412</ele></trkpt>
+    <trkpt lat="28.0355" lon="-16.6952"><ele>428</ele></trkpt>
+    <trkpt lat="28.0398" lon="-16.703"><ele>315</ele></trkpt>
+    <trkpt lat="28.0468" lon="-16.7105"><ele>45</ele></trkpt>
+  </trkseg></trk>
+</gpx>

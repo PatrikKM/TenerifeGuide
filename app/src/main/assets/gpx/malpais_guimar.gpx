@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Malpaís de Güímar: Sopečný okruh k pobřeží</name></metadata>
+  <trk><name>SL-TF · Malpaís</name><trkseg>
+    <trkpt lat="28.3017" lon="-16.3775"><ele>18</ele></trkpt>
+    <trkpt lat="28.3095" lon="-16.3742"><ele>72</ele></trkpt>
+    <trkpt lat="28.3168" lon="-16.3688"><ele>122</ele></trkpt>
+    <trkpt lat="28.315" lon="-16.3635"><ele>35</ele></trkpt>
+    <trkpt lat="28.3065" lon="-16.3665"><ele>12</ele></trkpt>
+    <trkpt lat="28.3017" lon="-16.3775"><ele>18</ele></trkpt>
+  </trkseg></trk>
+</gpx>

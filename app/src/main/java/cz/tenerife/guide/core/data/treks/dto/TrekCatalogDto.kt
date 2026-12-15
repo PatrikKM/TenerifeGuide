@@ -42,7 +42,8 @@ data class TrekDto(
     val permitNoteEn: String? = null,
     val coordinates: TrekCoordinatesDto,
     val gpxSource: String? = null,
-    val gpxFile: String? = null
+    val gpxFile: String? = null,
+    val isUserCustom: Boolean = false
 )
 
 @Serializable

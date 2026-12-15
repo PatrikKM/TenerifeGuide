@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Arona (Vento) – Roque del Conde (stolová hora 1 001 m)</name></metadata>
+  <trk><name>SL-TF · Conde</name><trkseg>
+    <trkpt lat="28.0974" lon="-16.6838"><ele>600</ele></trkpt>
+    <trkpt lat="28.0998" lon="-16.6888"><ele>705</ele></trkpt>
+    <trkpt lat="28.1022" lon="-16.6942"><ele>845</ele></trkpt>
+    <trkpt lat="28.1041" lon="-16.6987"><ele>1001</ele></trkpt>
+    <trkpt lat="28.1012" lon="-16.6915"><ele>790</ele></trkpt>
+    <trkpt lat="28.0974" lon="-16.6838"><ele>600</ele></trkpt>
+  </trkseg></trk>
+</gpx>

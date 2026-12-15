@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>PR-TF 43: Garachico – Montaña Negra – Chinyero</name></metadata>
+  <trk><name>PR-TF 43</name><trkseg>
+    <trkpt lat="28.3736" lon="-16.7644"><ele>15</ele></trkpt>
+    <trkpt lat="28.361" lon="-16.7685"><ele>420</ele></trkpt>
+    <trkpt lat="28.3465" lon="-16.7712"><ele>810</ele></trkpt>
+    <trkpt lat="28.328" lon="-16.769"><ele>1185</ele></trkpt>
+    <trkpt lat="28.3095" lon="-16.767"><ele>1380</ele></trkpt>
+    <trkpt lat="28.2925" lon="-16.7645"><ele>1485</ele></trkpt>
+  </trkseg></trk>
+</gpx>

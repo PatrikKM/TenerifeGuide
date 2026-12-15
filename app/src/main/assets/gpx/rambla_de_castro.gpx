@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Rambla de Castro: Pobřežní stezka palmami (Los Realejos)</name></metadata>
+  <trk><name>SL-TF · Castro</name><trkseg>
+    <trkpt lat="28.3932" lon="-16.5974"><ele>155</ele></trkpt>
+    <trkpt lat="28.3956" lon="-16.59"><ele>95</ele></trkpt>
+    <trkpt lat="28.3978" lon="-16.5832"><ele>80</ele></trkpt>
+    <trkpt lat="28.3996" lon="-16.5772"><ele>62</ele></trkpt>
+    <trkpt lat="28.4046" lon="-16.5702"><ele>24</ele></trkpt>
+  </trkseg></trk>
+</gpx>

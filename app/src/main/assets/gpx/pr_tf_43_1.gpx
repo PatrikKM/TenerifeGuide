@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>PR-TF 43.1: San José de Los Llanos – sopka Chinyero</name></metadata>
+  <trk><name>PR-TF 43.1</name><trkseg>
+    <trkpt lat="28.3292" lon="-16.7833"><ele>1106</ele></trkpt>
+    <trkpt lat="28.3208" lon="-16.7805"><ele>1190</ele></trkpt>
+    <trkpt lat="28.3118" lon="-16.7768"><ele>1275</ele></trkpt>
+    <trkpt lat="28.3025" lon="-16.7728"><ele>1345</ele></trkpt>
+    <trkpt lat="28.294" lon="-16.7688"><ele>1394</ele></trkpt>
+  </trkseg></trk>
+</gpx>

@@ -8,6 +8,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.DirectionsBus
@@ -38,6 +41,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -89,11 +94,26 @@ fun TreksRouteScreen(
     viewModel: TreksViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    var showAddGpxDialog by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.effects.collect { effect ->
             when (effect) {
                 is TreksUiEffect.NavigateToDetail -> onNavigateToDetail(effect.trekId)
+                is TreksUiEffect.CustomTrekAdded -> {
+                    showAddGpxDialog = false
+                    snackbarHostState.showSnackbar(
+                        tr(
+                            language,
+                            "Trasa \"${effect.trekName}\" byla uložena.",
+                            "Trail \"${effect.trekName}\" saved."
+                        )
+                    )
+                }
+                is TreksUiEffect.CustomTrekError -> {
+                    snackbarHostState.showSnackbar(effect.message)
+                }
             }
         }
     }
@@ -101,6 +121,8 @@ fun TreksRouteScreen(
     TreksScreen(
         uiState = uiState,
         onEvent = viewModel::onEvent,
+        snackbarHostState = snackbarHostState,
+        onAddCustomGpxClick = { showAddGpxDialog = true },
         favoriteCount = favoriteCount,
         language = language,
         onToggleLanguage = onToggleLanguage,
@@ -111,13 +133,25 @@ fun TreksRouteScreen(
         onBackClick = onBackClick,
         onRequestExit = onRequestExit
     )
+
+    if (showAddGpxDialog) {
+        AddCustomTrekDialog(
+            language = language,
+            onDismiss = { showAddGpxDialog = false },
+            onSave = { input ->
+                viewModel.onEvent(TreksUiEvent.AddCustomTrek(input))
+            }
+        )
+    }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun TreksScreen(
     uiState: TreksUiState,
     onEvent: (TreksUiEvent) -> Unit,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    onAddCustomGpxClick: () -> Unit = {},
     favoriteCount: Int = 0,
     language: AppLanguage = LocalAppLanguage.current,
     onToggleLanguage: () -> Unit = {},
@@ -181,6 +215,7 @@ fun TreksScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
@@ -191,7 +226,7 @@ fun TreksScreen(
                             style = MaterialTheme.typography.titleLarge
                         )
                         Text(
-                            text = tr("Anaga, Teide, Teno · Offline", "Anaga, Teide, Teno · Offline"),
+                            text = tr("Celé Tenerife · Offline", "All Tenerife · Offline"),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -302,12 +337,12 @@ fun TreksScreen(
                         onEvent = onEvent
                     )
 
-                    Row(
+                    FlowRow(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         OutlinedButton(
                             onClick = {
@@ -345,11 +380,32 @@ fun TreksScreen(
                             )
                         }
 
+                        OutlinedButton(
+                            onClick = onAddCustomGpxClick,
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Add,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = tr(
+                                    "Přidat GPX trasu",
+                                    "Add GPX trail"
+                                ),
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+
                         if (demoModeEnabled) {
                             Text(
                                 text = "Demo: Santa Cruz",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.align(Alignment.CenterVertically)
                             )
                         }
                     }

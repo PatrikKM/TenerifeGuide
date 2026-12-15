@@ -15,6 +15,8 @@ fun TrekRegion.localizedLabel(language: AppLanguage): String = when (this) {
     TrekRegion.LOS_GIGANTES -> "Los Gigantes"
     TrekRegion.TEIDE -> tr(language, "NP Teide", "Teide NP")
     TrekRegion.TENO -> tr(language, "Pohoří Teno", "Teno Mountains")
+    TrekRegion.SANTA_CRUZ_NORTH -> tr(language, "Santa Cruz & Sever", "Santa Cruz & North")
+    TrekRegion.SOUTH_MEDANO -> tr(language, "Jih & El Médano", "South & El Médano")
 }
 
 fun TrekRegion.czechLabel(): String = localizedLabel(AppLanguage.CS)

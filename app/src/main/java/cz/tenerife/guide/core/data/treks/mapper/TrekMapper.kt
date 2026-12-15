@@ -41,7 +41,8 @@ fun TrekDto.toDomain(): Trek = Trek(
     permitNoteEn = permitNoteEn,
     coordinates = coordinates.toDomain(),
     gpxSource = gpxSource,
-    gpxFile = gpxFile
+    gpxFile = gpxFile,
+    isUserCustom = isUserCustom
 )
 
 private fun TrekCoordinatesDto.toDomain(): TrekCoordinates = TrekCoordinates(
@@ -60,6 +61,8 @@ private fun parseRegion(raw: String): TrekRegion = when (raw.uppercase()) {
     "LOS_GIGANTES" -> TrekRegion.LOS_GIGANTES
     "TEIDE" -> TrekRegion.TEIDE
     "TENO" -> TrekRegion.TENO
+    "SANTA_CRUZ_NORTH" -> TrekRegion.SANTA_CRUZ_NORTH
+    "SOUTH_MEDANO" -> TrekRegion.SOUTH_MEDANO
     else -> throw IllegalArgumentException("Unsupported trek region: $raw")
 }
 
@@ -75,3 +78,49 @@ private fun parseDifficulty(raw: String): TrekDifficulty = when (raw.uppercase()
     "HARD" -> TrekDifficulty.HARD
     else -> throw IllegalArgumentException("Unsupported trek difficulty: $raw")
 }
+
+/**
+ * Serializes a domain [Trek] back into [TrekDto] for offline custom trail storage.
+ */
+fun Trek.toDto(): TrekDto = TrekDto(
+    id = id,
+    name = name,
+    nameEn = nameEn,
+    trailCode = trailCode,
+    region = region.name,
+    routeType = routeType.name,
+    distanceKm = distanceKm,
+    elevationGainM = elevationGainM,
+    estimatedDurationMinutes = estimatedDurationMinutes,
+    difficulty = difficulty.name,
+    startPointName = startPointName,
+    startPointNameEn = startPointNameEn,
+    endPointName = endPointName,
+    endPointNameEn = endPointNameEn,
+    titsaBusLines = titsaBusLines,
+    titsaAccessible = titsaAccessible,
+    titsaAccessNotes = titsaAccessNotes,
+    titsaAccessNotesEn = titsaAccessNotesEn,
+    description = description,
+    descriptionEn = descriptionEn,
+    fieldWarnings = fieldWarnings,
+    fieldWarningsEn = fieldWarningsEn,
+    permitFree = permitFree,
+    permitNote = permitNote,
+    permitNoteEn = permitNoteEn,
+    coordinates = coordinates.toDto(),
+    gpxSource = gpxSource,
+    gpxFile = gpxFile,
+    isUserCustom = isUserCustom
+)
+
+private fun TrekCoordinates.toDto(): TrekCoordinatesDto = TrekCoordinatesDto(
+    start = start.toDto(),
+    end = end.toDto(),
+    waypoints = waypoints.map { it.toDto() }
+)
+
+private fun GeoPoint.toDto(): GeoPointDto = GeoPointDto(
+    latitude = latitude,
+    longitude = longitude
+)

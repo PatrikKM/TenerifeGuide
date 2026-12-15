@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>PNT 15 / okruh: Výstup na Alto de Guajara (2 718 m)</name></metadata>
+  <trk><name>PNT 15 · Guajara</name><trkseg>
+    <trkpt lat="28.2238" lon="-16.6269"><ele>2155</ele></trkpt>
+    <trkpt lat="28.2231" lon="-16.6155"><ele>2240</ele></trkpt>
+    <trkpt lat="28.2228" lon="-16.6097"><ele>2378</ele></trkpt>
+    <trkpt lat="28.2145" lon="-16.6111"><ele>2718</ele></trkpt>
+    <trkpt lat="28.2121" lon="-16.6225"><ele>2410</ele></trkpt>
+    <trkpt lat="28.2185" lon="-16.6262"><ele>2220</ele></trkpt>
+    <trkpt lat="28.2238" lon="-16.6269"><ele>2155</ele></trkpt>
+  </trkseg></trk>
+</gpx>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>PR-TF 83: Cruz de Tea – Altos de Granadilla (nad Vilaflorem)</name></metadata>
+  <trk><name>PR-TF 83</name><trkseg>
+    <trkpt lat="28.1494" lon="-16.6122"><ele>895</ele></trkpt>
+    <trkpt lat="28.161" lon="-16.6138"><ele>1140</ele></trkpt>
+    <trkpt lat="28.1735" lon="-16.6162"><ele>1390</ele></trkpt>
+    <trkpt lat="28.1855" lon="-16.6188"><ele>1655</ele></trkpt>
+    <trkpt lat="28.1985" lon="-16.6215"><ele>1860</ele></trkpt>
+  </trkseg></trk>
+</gpx>

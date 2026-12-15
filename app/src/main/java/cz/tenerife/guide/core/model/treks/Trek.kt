@@ -9,7 +9,9 @@ enum class TrekRegion {
     ANAGA,
     LOS_GIGANTES,
     TEIDE,
-    TENO
+    TENO,
+    SANTA_CRUZ_NORTH,
+    SOUTH_MEDANO
 }
 
 /**
@@ -77,7 +79,8 @@ data class Trek(
     val permitNoteEn: String? = null,
     val coordinates: TrekCoordinates,
     val gpxSource: String? = null,
-    val gpxFile: String? = null
+    val gpxFile: String? = null,
+    val isUserCustom: Boolean = false
 ) {
     fun localizedName(language: AppLanguage): String =
         if (language == AppLanguage.EN && !nameEn.isNullOrBlank()) nameEn else name

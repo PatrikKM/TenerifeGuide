@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TenerifeGuide Offline" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Vilaflor – Pino Gordo – Ifonche – Roque Imoque</name></metadata>
+  <trk><name>PR-TF · Vilaflor</name><trkseg>
+    <trkpt lat="28.1589" lon="-16.6361"><ele>1405</ele></trkpt>
+    <trkpt lat="28.1631" lon="-16.6352"><ele>1435</ele></trkpt>
+    <trkpt lat="28.1575" lon="-16.654"><ele>1465</ele></trkpt>
+    <trkpt lat="28.151" lon="-16.673"><ele>1340</ele></trkpt>
+    <trkpt lat="28.1462" lon="-16.688"><ele>1185</ele></trkpt>
+    <trkpt lat="28.1338" lon="-16.6975"><ele>1107</ele></trkpt>
+  </trkseg></trk>
+</gpx>

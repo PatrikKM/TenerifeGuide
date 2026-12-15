@@ -5,9 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cz.tenerife.guide.core.domain.treks.FilterAndSortTreksUseCase
 import cz.tenerife.guide.core.domain.treks.TrekPreferencesRepository
+import cz.tenerife.guide.core.model.treks.NewCustomTrekInput
 import cz.tenerife.guide.core.model.treks.RegionFilter
 import cz.tenerife.guide.core.model.treks.RouteType
 import cz.tenerife.guide.core.model.treks.TrekFilter
+import cz.tenerife.guide.core.model.treks.TrekRegion
 import cz.tenerife.guide.core.model.treks.TrekRepository
 import cz.tenerife.guide.core.model.treks.TrekSortOption
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -136,12 +138,58 @@ class TreksViewModel @Inject constructor(
             is TreksUiEvent.OpenTrek -> {
                 _effects.tryEmit(TreksUiEffect.NavigateToDetail(event.trekId))
             }
+            is TreksUiEvent.AddCustomTrek -> {
+                viewModelScope.launch {
+                    trekRepository.addCustomTrek(event.input)
+                        .onSuccess { savedTrek ->
+                            ensureFilterShowsNewTrek(savedTrek.region, savedTrek.routeType, savedTrek.titsaAccessible)
+                            _effects.tryEmit(TreksUiEffect.CustomTrekAdded(savedTrek.name))
+                        }
+                        .onFailure { error ->
+                            _effects.tryEmit(
+                                TreksUiEffect.CustomTrekError(
+                                    error.message ?: "Failed to save custom GPX trail."
+                                )
+                            )
+                        }
+                }
+            }
             TreksUiEvent.Retry -> {
                 viewModelScope.launch {
                     trekRepository.refresh()
                     reloadTrigger.value += 1
                 }
             }
+        }
+    }
+
+    private fun ensureFilterShowsNewTrek(
+        region: TrekRegion,
+        routeType: RouteType,
+        titsaAccessible: Boolean
+    ) {
+        val currentRegion = enumValueOrDefault(
+            savedStateHandle.get<String>(KEY_REGION) ?: RegionFilter.ANAGA.name,
+            RegionFilter.ANAGA
+        )
+        val regionMatches = when (currentRegion) {
+            RegionFilter.ALL -> true
+            RegionFilter.ANAGA -> region == TrekRegion.ANAGA
+            RegionFilter.LOS_GIGANTES -> region == TrekRegion.LOS_GIGANTES || region == TrekRegion.TENO
+            RegionFilter.OTHER -> region != TrekRegion.ANAGA && region != TrekRegion.LOS_GIGANTES
+        }
+        if (!regionMatches) {
+            savedStateHandle[KEY_REGION] = RegionFilter.ALL.name
+        }
+        val activeType = savedStateHandle.get<String>(KEY_ROUTE_TYPE).orEmpty()
+        if (activeType.isNotEmpty() && activeType != routeType.name) {
+            savedStateHandle[KEY_ROUTE_TYPE] = ""
+        }
+        if (savedStateHandle.get<Boolean>(KEY_TITSA_ONLY) == true && !titsaAccessible) {
+            savedStateHandle[KEY_TITSA_ONLY] = false
+        }
+        if (savedStateHandle.get<Boolean>(KEY_FAVORITES_ONLY) == true) {
+            savedStateHandle[KEY_FAVORITES_ONLY] = false
         }
     }
 

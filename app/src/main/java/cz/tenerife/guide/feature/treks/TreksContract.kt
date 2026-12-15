@@ -1,5 +1,6 @@
 package cz.tenerife.guide.feature.treks
 
+import cz.tenerife.guide.core.model.treks.NewCustomTrekInput
 import cz.tenerife.guide.core.model.treks.RegionFilter
 import cz.tenerife.guide.core.model.treks.RouteType
 import cz.tenerife.guide.core.model.treks.Trek
@@ -30,9 +31,12 @@ sealed interface TreksUiEvent {
     data class ToggleFavorite(val trekId: String) : TreksUiEvent
     data object ToggleHighContrast : TreksUiEvent
     data class OpenTrek(val trekId: String) : TreksUiEvent
+    data class AddCustomTrek(val input: NewCustomTrekInput) : TreksUiEvent
     data object Retry : TreksUiEvent
 }
 
 sealed interface TreksUiEffect {
     data class NavigateToDetail(val trekId: String) : TreksUiEffect
+    data class CustomTrekAdded(val trekName: String) : TreksUiEffect
+    data class CustomTrekError(val message: String) : TreksUiEffect
 }

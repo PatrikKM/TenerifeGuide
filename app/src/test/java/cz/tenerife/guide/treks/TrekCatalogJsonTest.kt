@@ -22,24 +22,26 @@ class TrekCatalogJsonTest {
     private val buildMapyComUrl = BuildMapyComUrlUseCase()
 
     @Test
-    fun `bundled treks json parses cleanly with 46 treks, local GPX files and valid Tenerife coordinates`() {
+    fun `bundled treks json parses cleanly with 63 treks, local GPX files and valid Tenerife coordinates`() {
         val assetFile = locateCatalogAsset()
         val assetsRoot = assetFile.parentFile
         val catalog = json.decodeFromString<TrekCatalogDto>(assetFile.readText(Charsets.UTF_8))
 
         assertEquals(1, catalog.schemaVersion)
         assertEquals("Tenerife", catalog.island)
-        assertEquals(46, catalog.treks.size)
+        assertEquals(63, catalog.treks.size)
 
         val treks = catalog.treks.map { it.toDomain() }
         assertEquals(treks.size, treks.map { it.id }.toSet().size)
         assertEquals(23, treks.count { it.region == TrekRegion.ANAGA })
-        assertEquals(7, treks.count { it.region == TrekRegion.LOS_GIGANTES })
-        assertEquals(4, treks.count { it.region == TrekRegion.TEIDE })
-        assertEquals(12, treks.count { it.region == TrekRegion.TENO })
+        assertEquals(8, treks.count { it.region == TrekRegion.LOS_GIGANTES })
+        assertEquals(8, treks.count { it.region == TrekRegion.TEIDE })
+        assertEquals(15, treks.count { it.region == TrekRegion.TENO })
+        assertEquals(5, treks.count { it.region == TrekRegion.SANTA_CRUZ_NORTH })
+        assertEquals(4, treks.count { it.region == TrekRegion.SOUTH_MEDANO })
         assertEquals(8, treks.count { it.gpxSource == "Wikiloc GPX" })
-        assertEquals(20, treks.count { it.gpxSource == "Offline GPX" })
-        assertEquals(43, treks.count { it.permitFree })
+        assertEquals(37, treks.count { it.gpxSource == "Offline GPX" })
+        assertEquals(60, treks.count { it.permitFree })
 
         val permitRequiredIds = treks.filterNot { it.permitFree }.map { it.id }.toSet()
         assertEquals(
