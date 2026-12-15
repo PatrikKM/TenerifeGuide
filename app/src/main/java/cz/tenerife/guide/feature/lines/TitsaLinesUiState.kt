@@ -2,6 +2,7 @@ package cz.tenerife.guide.feature.lines
 
 import cz.tenerife.guide.core.data.transport.gtfs.TitsaTextMatcher
 import cz.tenerife.guide.core.data.transport.weather.StationWeatherInfo
+import cz.tenerife.guide.core.model.treks.GeoPoint
 import cz.tenerife.guide.core.ui.i18n.AppLanguage
 import cz.tenerife.guide.core.ui.i18n.tr
 
@@ -56,6 +57,10 @@ data class TitsaLinesUiState(
     val isPlanningJourney: Boolean = false,
     val plannerHasSearched: Boolean = false,
     val activeJourneyForDiagram: PlannedJourney? = null,
+    val nearestStops: List<NearestBusStop> = emptyList(),
+    val nearestStopsOrigin: GeoPoint? = null,
+    val nearestStopsUsingDemoLocation: Boolean = false,
+    val isLoadingNearestStops: Boolean = false,
     val favoriteLines: Set<String> = emptySet(),
     val favoriteStationIds: Set<String> = emptySet(),
     val stationWeatherMap: Map<String, StationWeatherInfo> = emptyMap()

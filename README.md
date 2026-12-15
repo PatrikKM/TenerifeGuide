@@ -16,7 +16,7 @@
 - **100% Bilingual UI (🇨🇿 Czech / 🇬🇧 English)**: Both flags (`🇨🇿` and `🇬🇧`) are visible side-by-side on the top bar of every screen (and in Settings) for instant one-tap language switching across UI, GTFS statuses, corridor labels, and all **63 hiking trails**.
 - **TITSA Island & City Bus Network**:
   - **Departures Board**: Live & offline GTFS departures, add custom GTFS stations, independent Tenerife-wide search across all lines (e.g. `110`, `076`, `077`, `355`, `945`) and smaller stops.
-  - **From–To Transfer Planner**: Offline direct & multi-transfer route finder between any two island stops.
+  - **From–To Transfer Planner**: Offline direct & multi-transfer route finder between any two island stops, plus a standalone **3 nearest stops from my location** option opening zero-API walking routes in **Mapy.com** or **Google Maps**.
   - **Interactive Island Diagram & Lines List**: Pinch-to-zoom schematic of `(T)` transfer hubs and key destinations, fullscreen island diagram, and per-line fullscreen route maps with every intermediate stop.
   - **Outside Tenerife? (VPN & Demo Mode)**: TITSA servers often geo-block queries from IP addresses outside Tenerife/Spain. The app explains this clearly and provides one-tap **Demo Mode** (sample departures + simulated Santa Cruz de Tenerife origin) or recommends a **Spain VPN** to sync live/GTFS data.
   - **Offline Weather on `(T)` Hubs**: Temperature and weather condition badges computed locally from a Tenerife altitude and microclimate model with zero paid APIs.
@@ -67,7 +67,7 @@ Offline-first Android aplikace v Kotlinu + Jetpack Compose spojující městskou
 - **100% dvoujazyčné rozhraní (🇨🇿 Čeština / 🇬🇧 English)**: Na horní liště každé obrazovky (i v Nastavení) jsou vždy zobrazené **obě vlaječky (`🇨🇿` a `🇬🇧`)** vedle sebe pro okamžité přepnutí celého rozhraní i všech **63 treků**.
 - **MHD & meziměstská doprava TITSA**:
   - **Tabule odjezdů**: Živé i offline GTFS odjezdy, přidávání vlastních stanic, nezávislé vyhledávání všech linek (např. `110`, `076`, `077`, `355`, `945`…) i malých zastávek po celém ostrově.
-  - **Plánovač Od–Do**: Offline vyhledávač přímých i přestupních tras mezi libovolnými zastávkami.
+  - **Plánovač Od–Do**: Offline vyhledávač přímých i přestupních tras mezi libovolnými zastávkami, včetně samostatné volby **3 nejbližší zastávky od mé polohy** s otevřením pěší trasy v **Mapy.com** nebo **Google Maps** bez API.
   - **Interaktivní diagram & Seznam linek**: Zvětšovací schéma hlavních přestupních uzlů `(T)` a důležitých cílů v režimu celé obrazovky i detailní trasa každé linky včetně všech mezizastávek.
   - **Geo-omezení TITSA mimo Tenerife & Demo režim**: Oficiální servery TITSA mohou mimo Tenerife/Španělsko dotazy blokovat. Aplikace to přehledně vysvětlí a nabízí **španělskou VPN** nebo vestavěný **Demo režim** s ukázkovými odjezdy i simulací polohy v Santa Cruz de Tenerife.
   - **Počasí na `(T)` stanicích bez API**: Teplota a ikonka oblohy vypočtená lokálně z nadmořské výšky a mikroklimatu Tenerife.

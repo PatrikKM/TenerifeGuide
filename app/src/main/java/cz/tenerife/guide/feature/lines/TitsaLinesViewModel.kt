@@ -12,6 +12,7 @@ import cz.tenerife.guide.core.data.transport.local.RawTripStopRow
 import cz.tenerife.guide.core.data.transport.weather.StationWeatherInfo
 import cz.tenerife.guide.core.data.transport.weather.TenerifeStationWeatherProvider
 import cz.tenerife.guide.core.domain.transport.TransportPreferencesRepository
+import cz.tenerife.guide.core.model.treks.GeoPoint
 import cz.tenerife.guide.core.time.CanaryClock
 import cz.tenerife.guide.core.time.SystemCanaryClock
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -86,6 +87,7 @@ class TitsaLinesViewModel(
     private var plannerOriginSearchJob: Job? = null
     private var plannerDestSearchJob: Job? = null
     private var diagramSearchJob: Job? = null
+    private var nearestStopsJob: Job? = null
 
     init {
         observeGtfsAndLoad()
@@ -918,6 +920,68 @@ class TitsaLinesViewModel(
 
     fun onDismissJourneyDiagram() {
         _uiState.update { it.copy(activeJourneyForDiagram = null) }
+    }
+
+    fun onFindNearestStops(origin: GeoPoint, isDemoLocation: Boolean = false) {
+        nearestStopsJob?.cancel()
+        _uiState.update {
+            it.copy(
+                isLoadingNearestStops = true,
+                nearestStopsOrigin = origin,
+                nearestStopsUsingDemoLocation = isDemoLocation
+            )
+        }
+        nearestStopsJob = activeScope.launch {
+            val resolved = try {
+                withContext(ioDispatcher) {
+                    val gtfsStops = gtfsDao.getAllStops()
+                    val nearestGtfs = TitsaNearestStopFinder.findNearestFromGtfsStops(
+                        origin = origin,
+                        stops = gtfsStops,
+                        limit = 3
+                    )
+                    if (nearestGtfs.isNotEmpty()) {
+                        nearestGtfs.map { stop ->
+                            val servingLines = stop.stopIds
+                                .chunked(SQL_CHUNK_SIZE)
+                                .flatMap { chunk -> gtfsDao.getRoutesServingStopIds(chunk) }
+                                .filter { route ->
+                                    TitsaBusLineFilter.isBusRoute(
+                                        routeType = route.routeType,
+                                        shortName = route.routeShortName,
+                                        longName = route.routeLongName
+                                    )
+                                }
+                                .map { it.routeShortName.trim() }
+                                .filter { it.isNotEmpty() }
+                                .distinct()
+                                .sortedWith(compareBy { TitsaBusLineFilter.naturalRouteSortKey(it).first })
+                                .take(6)
+                            stop.copy(linesPreview = servingLines)
+                        }
+                    } else {
+                        TitsaNearestStopFinder.findNearestFromOfflineFallback(
+                            origin = origin,
+                            limit = 3
+                        )
+                    }
+                }
+            } catch (c: CancellationException) {
+                throw c
+            } catch (_: Exception) {
+                TitsaNearestStopFinder.findNearestFromOfflineFallback(
+                    origin = origin,
+                    limit = 3
+                )
+            }
+
+            _uiState.update {
+                it.copy(
+                    nearestStops = resolved,
+                    isLoadingNearestStops = false
+                )
+            }
+        }
     }
 
     private suspend fun enrichJourneysWithTimes(

@@ -1,5 +1,12 @@
 package cz.tenerife.guide.feature.lines
 
+import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -26,12 +33,17 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material.icons.outlined.FullscreenExit
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.SwapVert
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Navigation
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -59,15 +71,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.activity.compose.BackHandler
 import cz.tenerife.guide.core.data.transport.weather.StationWeatherInfo
 import cz.tenerife.guide.core.di.BoardLineLaunchRequest
 import cz.tenerife.guide.core.di.TransitNavigationBridge
+import cz.tenerife.guide.core.location.TenerifeLocationHelper
+import cz.tenerife.guide.core.model.treks.GeoPoint
 import cz.tenerife.guide.core.ui.theme.BoardMonoStyles
 import cz.tenerife.guide.core.ui.components.AppTopBarBackButton
 import cz.tenerife.guide.core.ui.components.AppTopBarStandardActions
@@ -84,6 +99,7 @@ import cz.tenerife.guide.core.ui.i18n.localizeTransportText
 import cz.tenerife.guide.core.ui.i18n.tr
 import cz.tenerife.guide.core.ui.theme.TenerifeGuideTheme
 import cz.tenerife.guide.feature.lines.components.SelectedRouteMapCanvas
+import kotlin.math.roundToInt
 
 /**
  * Standalone top-level `Od–Do` trip planner screen with direct and multi-transfer TITSA routing.
@@ -129,6 +145,7 @@ fun TripPlannerRouteScreen(
         onSwapPlaces = viewModel::onSwapPlannerPlaces,
         onSwapAndReplan = viewModel::onSwapAndReplanJourney,
         onPlanJourney = viewModel::onPlanJourney,
+        onFindNearestStops = viewModel::onFindNearestStops,
         onShowJourneyOnDiagram = viewModel::onShowJourneyOnDiagram,
         onDismissJourneyDiagram = viewModel::onDismissJourneyDiagram,
         onToggleFavoriteLine = viewModel::onToggleFavoriteLine,
@@ -165,6 +182,7 @@ fun TripPlannerScreen(
     onSwapPlaces: () -> Unit,
     onSwapAndReplan: () -> Unit = onSwapPlaces,
     onPlanJourney: () -> Unit,
+    onFindNearestStops: (GeoPoint, Boolean) -> Unit = { _, _ -> },
     onShowJourneyOnDiagram: (PlannedJourney) -> Unit,
     onDismissJourneyDiagram: () -> Unit,
     onToggleFavoriteLine: (String) -> Unit,
@@ -183,11 +201,74 @@ fun TripPlannerScreen(
     modifier: Modifier = Modifier
 ) {
     val colors = TenerifeGuideTheme.colors
+    val context = LocalContext.current
+    val language = LocalAppLanguage.current
     var contextLineTarget by remember { mutableStateOf<Pair<String, String?>?>(null) }
     var showResultsFullscreen by rememberSaveable { mutableStateOf(false) }
+    var showNearestStopsFullscreen by rememberSaveable { mutableStateOf(false) }
     var activePickerField by remember { mutableStateOf<PlannerPickerField?>(null) }
     var pickerSnapshotQuery by remember { mutableStateOf("") }
     var pickerSnapshotPlace by remember { mutableStateOf<PlannerPlace?>(null) }
+    var nearestOutsideTenerifePrompt by remember { mutableStateOf<Pair<GeoPoint, Int>?>(null) }
+    var nearestGpsUnavailablePrompt by remember { mutableStateOf(false) }
+    var pendingMapyUrlForInstallPrompt by remember { mutableStateOf<String?>(null) }
+
+    fun launchExternalMapUrl(url: String) {
+        val intent = Intent(Intent.ACTION_VIEW, url.toUri())
+        try {
+            context.startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(
+                context,
+                tr(
+                    language,
+                    "V zařízení nebyla nalezena aplikace pro otevření mapového odkazu.",
+                    "No app found on device to open the map link."
+                ),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    fun openMapyOrPrompt(url: String) {
+        if (TenerifeLocationHelper.isMapyComInstalled(context)) {
+            launchExternalMapUrl(url)
+        } else {
+            pendingMapyUrlForInstallPrompt = url
+        }
+    }
+
+    fun triggerNearestStopsLookupNow() {
+        if (demoModeEnabled) {
+            onFindNearestStops(TenerifeLocationHelper.DEMO_LOCATION_SANTA_CRUZ, true)
+            showNearestStopsFullscreen = true
+            return
+        }
+        val loc = TenerifeLocationHelper.getBestLastKnownLocation(context)
+        if (loc == null) {
+            nearestGpsUnavailablePrompt = true
+            return
+        }
+        if (TenerifeLocationHelper.isOnTenerife(loc)) {
+            onFindNearestStops(loc, false)
+            showNearestStopsFullscreen = true
+        } else {
+            val distKm = TenerifeLocationHelper
+                .distanceKm(loc, TenerifeLocationHelper.DEMO_LOCATION_SANTA_CRUZ)
+                .roundToInt()
+            nearestOutsideTenerifePrompt = loc to distKm
+        }
+    }
+
+    val nearestLocationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        if (grants.values.any { it }) {
+            triggerNearestStopsLookupNow()
+        } else {
+            nearestGpsUnavailablePrompt = true
+        }
+    }
 
     BackHandler(enabled = uiState.activeJourneyForDiagram != null) {
         onDismissJourneyDiagram()
@@ -294,7 +375,20 @@ fun TripPlannerScreen(
                         onPlanJourney()
                         showResultsFullscreen = true
                     },
-                    onShowExistingResults = { showResultsFullscreen = true }
+                    onShowExistingResults = { showResultsFullscreen = true },
+                    onFindNearestStopsClick = {
+                        if (demoModeEnabled || TenerifeLocationHelper.getBestLastKnownLocation(context) != null) {
+                            triggerNearestStopsLookupNow()
+                        } else {
+                            nearestLocationPermissionLauncher.launch(
+                                arrayOf(
+                                    Manifest.permission.ACCESS_FINE_LOCATION,
+                                    Manifest.permission.ACCESS_COARSE_LOCATION
+                                )
+                            )
+                        }
+                    },
+                    onShowExistingNearestStops = { showNearestStopsFullscreen = true }
                 )
             }
         }
@@ -552,6 +646,235 @@ fun TripPlannerScreen(
         }
     }
 
+    if (showNearestStopsFullscreen) {
+        val activeOrigin = uiState.nearestStopsOrigin
+        FullscreenResultsHeaderDialog(
+            title = tr("3 nejbližší zastávky", "3 nearest stops"),
+            subtitle = buildString {
+                append(
+                    if (uiState.nearestStopsUsingDemoLocation) {
+                        tr("Výchozí poloha: Demo (Santa Cruz)", "Origin: Demo (Santa Cruz)")
+                    } else {
+                        tr("Výchozí poloha: GPS zařízení", "Origin: Device GPS")
+                    }
+                )
+                append(" · ")
+                append(
+                    if (uiState.hasGtfsData) {
+                        tr("všechny zastávky GTFS", "all GTFS stops")
+                    } else {
+                        tr("základní síť ostrova", "core island network")
+                    }
+                )
+            },
+            onBackClick = { showNearestStopsFullscreen = false }
+        ) {
+            when {
+                uiState.isLoadingNearestStops -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            CircularProgressIndicator(color = colors.accentAmber)
+                            Text(
+                                text = tr("Hledám 3 nejbližší zastávky…", "Finding 3 nearest stops…"),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.textSecondary
+                            )
+                        }
+                    }
+                }
+
+                uiState.nearestStops.isEmpty() -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = tr(
+                                "Nepodařilo se najít nejbližší zastávky pro zvolenou polohu.",
+                                "Could not find nearby stops for the selected location."
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textSecondary
+                        )
+                    }
+                }
+
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(
+                            items = uiState.nearestStops.withIndex().toList(),
+                            key = { (_, stop) -> stop.id }
+                        ) { (index, stop) ->
+                            NearestBusStopCard(
+                                rank = index + 1,
+                                stop = stop,
+                                origin = activeOrigin,
+                                onOpenMapyCom = {
+                                    val originPoint = activeOrigin ?: stop.coordinates
+                                    openMapyOrPrompt(
+                                        TenerifeLocationHelper.buildMapyComWalkingRouteUrl(
+                                            origin = originPoint,
+                                            destination = stop.coordinates,
+                                            navigate = true
+                                        )
+                                    )
+                                },
+                                onOpenGoogleMaps = {
+                                    val originPoint = activeOrigin ?: stop.coordinates
+                                    launchExternalMapUrl(
+                                        TenerifeLocationHelper.buildGoogleMapsWalkingRouteUrl(
+                                            origin = originPoint,
+                                            destination = stop.coordinates
+                                        )
+                                    )
+                                },
+                                onUseAsOrigin = {
+                                    onSelectOrigin(stop.toPlannerPlace())
+                                    showNearestStopsFullscreen = false
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    pendingMapyUrlForInstallPrompt?.let { pendingUrl ->
+        AlertDialog(
+            onDismissRequest = { pendingMapyUrlForInstallPrompt = null },
+            title = {
+                Text(
+                    text = tr("Aplikace Mapy.com není nainstalována", "Mapy.com app not installed"),
+                    style = MaterialTheme.typography.titleLarge
+                )
+            },
+            text = {
+                Text(
+                    text = tr(
+                        "Pro pěší navigaci v Mapy.com doporučujeme stáhnout bezplatnou aplikaci z Google Play. Chcete ji stáhnout, nebo otevřít trasu v prohlížeči?",
+                        "For walking navigation in Mapy.com, download the free app from Google Play. Download Mapy.com or open in browser?"
+                    ),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        pendingMapyUrlForInstallPrompt = null
+                        launchExternalMapUrl(TenerifeLocationHelper.MAPY_COM_PLAY_STORE_URL)
+                    }
+                ) {
+                    Text(tr("Stáhnout Mapy.com", "Download Mapy.com"))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        pendingMapyUrlForInstallPrompt = null
+                        launchExternalMapUrl(pendingUrl)
+                    }
+                ) {
+                    Text(tr("Otevřít v prohlížeči", "Open in browser"))
+                }
+            }
+        )
+    }
+
+    nearestOutsideTenerifePrompt?.let { (loc, distKm) ->
+        AlertDialog(
+            onDismissRequest = { nearestOutsideTenerifePrompt = null },
+            title = {
+                Text(
+                    text = tr("Nacházíte se mimo Tenerife", "You are outside Tenerife"),
+                    style = MaterialTheme.typography.titleLarge
+                )
+            },
+            text = {
+                Text(
+                    text = tr(
+                        "Vaše aktuální GPS poloha je přibližně $distKm km od Tenerife. Chcete zapnout ukázkový Demo režim (Santa Cruz de Tenerife), nebo hledat z vaší polohy?",
+                        "Your current GPS location is about $distKm km away from Tenerife. Enable Showcase Demo Mode (Santa Cruz de Tenerife) or search from your location anyway?"
+                    ),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        nearestOutsideTenerifePrompt = null
+                        onToggleDemoMode(true)
+                        onFindNearestStops(TenerifeLocationHelper.DEMO_LOCATION_SANTA_CRUZ, true)
+                        showNearestStopsFullscreen = true
+                    }
+                ) {
+                    Text(tr("Zapnout Demo (Santa Cruz)", "Enable Demo (Santa Cruz)"))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        nearestOutsideTenerifePrompt = null
+                        onFindNearestStops(loc, false)
+                        showNearestStopsFullscreen = true
+                    }
+                ) {
+                    Text(tr("Hledat i tak", "Search anyway"))
+                }
+            }
+        )
+    }
+
+    if (nearestGpsUnavailablePrompt) {
+        AlertDialog(
+            onDismissRequest = { nearestGpsUnavailablePrompt = false },
+            title = {
+                Text(
+                    text = tr("GPS poloha nedostupná", "GPS location unavailable"),
+                    style = MaterialTheme.typography.titleLarge
+                )
+            },
+            text = {
+                Text(
+                    text = tr(
+                        "Nepodařilo se získat aktuální GPS polohu zařízení nebo nebylo uděleno oprávnění. Můžete zapnout ukázkový Demo režim (Santa Cruz de Tenerife).",
+                        "Could not acquire current GPS location or permission was denied. You can enable Showcase Demo Mode (Santa Cruz de Tenerife)."
+                    ),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        nearestGpsUnavailablePrompt = false
+                        onToggleDemoMode(true)
+                        onFindNearestStops(TenerifeLocationHelper.DEMO_LOCATION_SANTA_CRUZ, true)
+                        showNearestStopsFullscreen = true
+                    }
+                ) {
+                    Text(tr("Zapnout Demo (Santa Cruz)", "Enable Demo (Santa Cruz)"))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { nearestGpsUnavailablePrompt = false }) {
+                    Text(tr("Zavřít", "Close"))
+                }
+            }
+        )
+    }
+
     val activeJourney = uiState.activeJourneyForDiagram
     if (activeJourney != null) {
         JourneyMapFullscreenDialog(
@@ -604,7 +927,9 @@ private fun TripPlannerContent(
     onSelectDestination: (PlannerPlace) -> Unit,
     onSwapPlaces: () -> Unit,
     onPlanJourney: () -> Unit,
-    onShowExistingResults: () -> Unit
+    onShowExistingResults: () -> Unit,
+    onFindNearestStopsClick: () -> Unit,
+    onShowExistingNearestStops: () -> Unit
 ) {
     val colors = TenerifeGuideTheme.colors
     LazyColumn(
@@ -775,6 +1100,246 @@ private fun TripPlannerContent(
                             )
                         }
                     }
+                }
+            }
+        }
+
+        item(key = "nearest_stops_card") {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = colors.boardSurface,
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, colors.boardBorder)
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.MyLocation,
+                            contentDescription = null,
+                            tint = colors.accentAmber,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = tr("3 nejbližší zastávky od mé polohy", "3 nearest stops from my location"),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colors.textPrimary
+                        )
+                    }
+                    Text(
+                        text = tr(
+                            "Samostatná volba bez API: najde 3 nejbližší autobusové zastávky a otevře pěší trasu v Mapy.com nebo Google Maps.",
+                            "Standalone zero-API option: finds the 3 closest bus stops and opens walking routes in Mapy.com or Google Maps."
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary
+                    )
+                    Button(
+                        onClick = onFindNearestStopsClick,
+                        enabled = !uiState.isLoadingNearestStops,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.accentAmber,
+                            contentColor = colors.boardBackground
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.MyLocation,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = tr("Najít 3 nejbližší zastávky", "Find 3 nearest stops"),
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+                    if (uiState.nearestStops.isNotEmpty() && !uiState.isLoadingNearestStops) {
+                        OutlinedButton(
+                            onClick = onShowExistingNearestStops,
+                            modifier = Modifier.fillMaxWidth(),
+                            border = BorderStroke(1.dp, colors.accentAmber.copy(alpha = 0.7f)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentAmber)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Fullscreen,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = tr(
+                                    "Zobrazit 3 nejbližší zastávky",
+                                    "Show 3 nearest stops"
+                                ),
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NearestBusStopCard(
+    rank: Int,
+    stop: NearestBusStop,
+    origin: GeoPoint?,
+    onOpenMapyCom: () -> Unit,
+    onOpenGoogleMaps: () -> Unit,
+    onUseAsOrigin: () -> Unit
+) {
+    val colors = TenerifeGuideTheme.colors
+    val language = LocalAppLanguage.current
+    val distanceText = if (stop.distanceKm < 1.0) {
+        "${(stop.distanceKm * 1000.0).roundToInt().coerceAtLeast(10)} m"
+    } else {
+        String.format(java.util.Locale.US, "%.1f km", stop.distanceKm)
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = colors.boardSurface,
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, colors.boardBorder)
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Surface(
+                        color = colors.accentAmberContainer,
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = "#$rank",
+                            style = BoardMonoStyles.lineBadge,
+                            color = colors.accentAmber,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                    Column {
+                        Text(
+                            text = stop.name,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = colors.textPrimary,
+                            softWrap = true,
+                            maxLines = Int.MAX_VALUE
+                        )
+                        val meta = buildList {
+                            if (stop.isTransferHub) add(tr(language, "Přestupní uzel (T)", "Transfer hub (T)"))
+                            stop.stopCode?.let { add("#$it") }
+                        }.joinToString(" · ")
+                        if (meta.isNotEmpty()) {
+                            Text(
+                                text = meta,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.textSecondary
+                            )
+                        }
+                    }
+                }
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.DirectionsWalk,
+                    contentDescription = null,
+                    tint = colors.accentAmber,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = tr(
+                        language,
+                        "Vzdálenost: $distanceText · ~${stop.walkingMinutes} min chůze",
+                        "Distance: $distanceText · ~${stop.walkingMinutes} min walk"
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textPrimary
+                )
+            }
+
+            if (stop.linesPreview.isNotEmpty()) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    stop.linesPreview.forEach { line ->
+                        LineNumberBadge(lineNumber = line, colorHex = 0xFF38BDF8)
+                    }
+                }
+            }
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(
+                    onClick = onOpenMapyCom,
+                    enabled = origin != null,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colors.accentAmber,
+                        contentColor = colors.boardBackground
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Navigation,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Mapy.com", style = MaterialTheme.typography.labelMedium)
+                }
+
+                OutlinedButton(
+                    onClick = onOpenGoogleMaps,
+                    enabled = origin != null,
+                    border = BorderStroke(1.dp, colors.accentAmber)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Map,
+                        contentDescription = null,
+                        tint = colors.accentAmber,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Google Maps",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.accentAmber
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = onUseAsOrigin,
+                    border = BorderStroke(1.dp, colors.boardBorder)
+                ) {
+                    Text(
+                        text = tr(language, "Použít jako Odkud", "Set as From"),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.textPrimary
+                    )
                 }
             }
         }

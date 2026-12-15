@@ -7,9 +7,11 @@ import android.location.Location
 import android.location.LocationManager
 import android.os.Build
 import cz.tenerife.guide.core.model.treks.GeoPoint
+import java.util.Locale
 import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -80,5 +82,73 @@ object TenerifeLocationHelper {
             }
             true
         }.getOrDefault(false)
+    }
+
+    /**
+     * Estimates walking time in minutes at ~4.5 km/h.
+     */
+    fun estimateWalkingMinutes(distanceKm: Double): Int {
+        if (!distanceKm.isFinite() || distanceKm <= 0.0) return 1
+        return ((distanceKm / 4.5) * 60.0).roundToInt().coerceAtLeast(1)
+    }
+
+    /**
+     * Builds a zero-API Mapy.com pedestrian walking route URL (`LON,LAT` order).
+     */
+    fun buildMapyComWalkingRouteUrl(
+        origin: GeoPoint,
+        destination: GeoPoint,
+        navigate: Boolean = true
+    ): String {
+        validatePoint(origin, "origin")
+        validatePoint(destination, "destination")
+        return buildString {
+            append("https://mapy.com/fnc/v1/route?mapset=outdoor&routeType=foot_fast")
+            append("&start=").append(formatLonLat(origin))
+            append("&end=").append(formatLonLat(destination))
+            if (navigate) {
+                append("&navigate=true")
+            }
+        }
+    }
+
+    /**
+     * Builds a zero-API Google Maps Universal walking direction URL (`LAT,LON` order).
+     */
+    fun buildGoogleMapsWalkingRouteUrl(
+        origin: GeoPoint,
+        destination: GeoPoint
+    ): String {
+        validatePoint(origin, "origin")
+        validatePoint(destination, "destination")
+        return buildString {
+            append("https://www.google.com/maps/dir/?api=1")
+            append("&origin=").append(formatLatLon(origin))
+            append("&destination=").append(formatLatLon(destination))
+            append("&travelmode=walking")
+        }
+    }
+
+    private fun validatePoint(point: GeoPoint, label: String) {
+        require(point.latitude.isFinite() && point.latitude in -90.0..90.0) {
+            "Invalid latitude for $label: ${point.latitude}"
+        }
+        require(point.longitude.isFinite() && point.longitude in -180.0..180.0) {
+            "Invalid longitude for $label: ${point.longitude}"
+        }
+    }
+
+    private fun formatLonLat(point: GeoPoint): String =
+        "${formatCoord(point.longitude)},${formatCoord(point.latitude)}"
+
+    private fun formatLatLon(point: GeoPoint): String =
+        "${formatCoord(point.latitude)},${formatCoord(point.longitude)}"
+
+    private fun formatCoord(value: Double): String {
+        val normalized = if (value == 0.0) 0.0 else value
+        val formatted = String.format(Locale.US, "%.6f", normalized)
+            .trimEnd('0')
+            .trimEnd('.')
+        return if (formatted == "-0") "0" else formatted
     }
 }
